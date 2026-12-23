@@ -1,0 +1,36 @@
+name: HVACPro CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run AutoLISP, DCL, Encoding & HVAC Physics test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify dual-encoding CAD plugin release build
+        run: python3 scripts/build_release.py --out /tmp/HVACPro_CAD_Plugin
+
+      - name: Verify generated bundle structure
+        run: |
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/PackageContents.xml
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/core/utf8/00_compat.lsp
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/core/gbk/00_compat.lsp
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/ui/utf8/hvacpro.dcl
+          test -f /tmp/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/ui/gbk/hvacpro.dcl
+          test -f /tmp/HVACPro_CAD_Plugin/拖入CAD安装.lsp
+          test -f /tmp/HVACPro_CAD_Plugin/一键安装.bat

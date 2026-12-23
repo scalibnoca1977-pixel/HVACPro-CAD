@@ -1,0 +1,187 @@
+;;; ============================================================================
+;;; HVACPro - Universal Entry Loader (Pure 7-bit ASCII)
+;;; Compatible with: AutoCAD 2004-2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD, BricsCAD
+;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules.
+;;; ============================================================================
+
+(defun hvac:normalize-dir (path / len ch res i c)
+  (if (and path (= (type path) 'STR) (> (strlen path) 0))
+    (progn
+      (setq res "" i 1 len (strlen path))
+      (while (<= i len)
+        (setq c (substr path i 1))
+        (if (= c "\\") (setq c "/"))
+        (setq res (strcat res c))
+        (setq i (1+ i))
+      )
+      (setq len (strlen res))
+      (setq ch (substr res len 1))
+      (if (= ch "/") res (strcat res "/"))
+    )
+    ""
+  )
+)
+
+(defun hvac:dir-of-file (filepath / norm i last-slash)
+  (setq norm (hvac:normalize-dir filepath))
+  ;; strip trailing slash added by normalize-dir
+  (if (and (> (strlen norm) 0) (= (substr norm (strlen norm) 1) "/"))
+    (setq norm (substr norm 1 (1- (strlen norm))))
+  )
+  (setq i 1 last-slash 0)
+  (while (<= i (strlen norm))
+    (if (= (substr norm i 1) "/") (setq last-slash i))
+    (setq i (1+ i))
+  )
+  (if (> last-slash 0)
+    (substr norm 1 last-slash)
+    ""
+  )
+)
+
+(defun hvac:detect-root (/ found)
+  (cond
+    ((and *hvac-root* (= (type *hvac-root*) 'STR) (> (strlen *hvac-root*) 0)
+          (or (findfile (strcat *hvac-root* "core/utf8/00_compat.lsp"))
+              (findfile (strcat *hvac-root* "core/gbk/00_compat.lsp"))
+              (findfile (strcat *hvac-root* "core/00_compat.lsp"))))
+     (hvac:normalize-dir *hvac-root*)
+    )
+    ((setq found (findfile "HVACPro.lsp"))
+     (hvac:dir-of-file found)
+    )
+    ((setq found (findfile "Contents/HVACPro.lsp"))
+     (hvac:dir-of-file found)
+    )
+    ((setq found (findfile "HVACPro.bundle/Contents/HVACPro.lsp"))
+     (hvac:dir-of-file found)
+    )
+    (T "")
+  )
+)
+
+(defun hvac:detect-encoding (/ lispsys)
+  ;; AutoCAD 2021+ / AutoCAD LT 2024+ / ZWCAD 2025+ with Unicode LISP engine set LISPSYS=1 or 2.
+  ;; AutoCAD 2004-2020, AutoCAD with LISPSYS=0, ZWCAD <=2024, GstarCAD ANSI use GBK (CP936).
+  (if (and *hvac-force-encoding*
+           (member *hvac-force-encoding* '("utf8" "gbk")))
+    *hvac-force-encoding*
+    (progn
+      (setq lispsys (getvar "LISPSYS"))
+      (if (and (numberp lispsys) (> lispsys 0))
+        "utf8"
+        "gbk"
+      )
+    )
+  )
+)
+
+(defun hvac:resolve-module (root enc fname / p1 p2 p3)
+  (setq p1 (strcat root "core/" enc "/" fname))
+  (setq p2 (strcat root "core/" fname))
+  (setq p3 (strcat root fname))
+  (cond
+    ((findfile p1) p1)
+    ((findfile p2) p2)
+    ((findfile p3) p3)
+    (T nil)
+  )
+)
+
+(defun hvac:resolve-dcl-path (/ p1 p2)
+  (setq p1 (strcat *hvac-root* "ui/" *hvac-encoding* "/hvacpro.dcl"))
+  (setq p2 (strcat *hvac-root* "ui/hvacpro.dcl"))
+  (cond
+    ((findfile p1) p1)
+    ((findfile p2) p2)
+    ((findfile "hvacpro.dcl") (findfile "hvacpro.dcl"))
+    (T nil)
+  )
+)
+
+(defun hvac:resolve-menu-path (/ p1 p2)
+  (setq p1 (strcat *hvac-root* "menu/" *hvac-encoding* "/HVACPro.mnu"))
+  (setq p2 (strcat *hvac-root* "menu/HVACPro.mnu"))
+  (cond
+    ((findfile p1) p1)
+    ((findfile p2) p2)
+    (T nil)
+  )
+)
+
+(defun hvac:try-load-menu (/ mnu)
+  (if (null (menugroup "HVACPRO"))
+    (if (setq mnu (hvac:resolve-menu-path))
+      (progn
+        (setvar "CMDECHO" 0)
+        (if (and command-s (= (type command-s) 'SUBR))
+          (command-s "_.MENULOAD" mnu)
+          (command "_.MENULOAD" mnu)
+        )
+      )
+    )
+  )
+  (princ)
+)
+
+(defun hvac:bootstrap (/ root enc modules mod path ok-cnt fail-cnt)
+  (setq root (hvac:detect-root))
+  (setq *hvac-root* root)
+  (setq enc (hvac:detect-encoding))
+  (setq *hvac-encoding* enc)
+  (setq *hvac-version* "1.0.0")
+  (setq modules
+    (list
+      "00_compat.lsp"
+      "01_standards.lsp"
+      "02_settings.lsp"
+      "03_duct.lsp"
+      "04_terminal.lsp"
+      "05_pipe.lsp"
+      "06_calc_hvac.lsp"
+      "07_smoke.lsp"
+      "08_annotate.lsp"
+      "09_schematic.lsp"
+      "10_takeoff.lsp"
+      "11_audit.lsp"
+      "12_utils.lsp"
+    )
+  )
+  (setq ok-cnt 0 fail-cnt 0)
+  (foreach mod modules
+    (setq path (hvac:resolve-module root enc mod))
+    (if path
+      (progn
+        (load path)
+        (setq ok-cnt (1+ ok-cnt))
+      )
+      (progn
+        (princ (strcat "\n[HVACPro] Warning: Missing module " mod))
+        (setq fail-cnt (1+ fail-cnt))
+      )
+    )
+  )
+  (if (and (= fail-cnt 0) hvac:init-defaults)
+    (hvac:init-defaults)
+  )
+  (if (and (= fail-cnt 0) hvac:print-banner)
+    (hvac:print-banner ok-cnt enc)
+    (princ (strcat "\n[HVACPro v" *hvac-version* "] Loaded " (itoa ok-cnt) " modules (" enc "). Type HV to open toolbox."))
+  )
+  (princ)
+)
+
+(defun c:HVRELOAD ()
+  (hvac:bootstrap)
+  (princ)
+)
+
+(defun c:HVMENU ()
+  (hvac:try-load-menu)
+  (princ "\n[HVACPro] Menu check completed.")
+  (princ)
+)
+
+;; Auto-bootstrap on load
+(hvac:bootstrap)
+(princ)

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Build & release output
+dist/
+build/
+HVACPro_CAD_Plugin/
+
+# CAD runtime & backup files
+*.bak
+*.sv$
+*.dwl
+*.dwl2
+*.err
+*.log
+*.mnc
+*.mnr
+*.mns
+*.cuix
+hvac_config.cfg
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

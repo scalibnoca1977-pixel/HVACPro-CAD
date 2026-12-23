@@ -1,0 +1,375 @@
+;;; ============================================================================
+;;; HVACPro - 02_settings.lsp
+;;; 系统总览导航 (HV/HVAC)、全局绘图参数设置 (HVSET)、国标图层一键初始化 (HVLAY)、
+;;; 编码诊断与切换 (HVENC)、配置文件读写
+;;; ============================================================================
+
+;; ----------------------------------------------------------------------------
+;; 1. 全局默认工程参数初始化
+;; ----------------------------------------------------------------------------
+
+(defun hvac:init-defaults ()
+  (if (null *hvac-scale*)      (setq *hvac-scale* 100.0))     ;; 默认出图比例 1:100
+  (if (null *hvac-text-h*)     (setq *hvac-text-h* 3.0))      ;; 图纸打印字高 3.0mm (1:100即300)
+  (if (null *hvac-textstyle*)  (setq *hvac-textstyle* "HVAC_TEXT"))
+  (if (null *hvac-duct-sys*)   (setq *hvac-duct-sys* "SF"))
+  (if (null *hvac-duct-shape*) (setq *hvac-duct-shape* "RECT"))
+  (if (null *hvac-duct-w*)     (setq *hvac-duct-w* 800.0))
+  (if (null *hvac-duct-h*)     (setq *hvac-duct-h* 400.0))
+  (if (null *hvac-duct-el*)    (setq *hvac-duct-el* 3.20))    ;; 中心标高(m)
+  (if (null *hvac-duct-align*) (setq *hvac-duct-align* "C"))  ;; C=中心 L=左齐 R=右齐
+  (if (null *hvac-duct-ins*)   (setq *hvac-duct-ins* 0.0))    ;; 保温厚(mm)
+  (if (null *hvac-duct-q*)     (setq *hvac-duct-q* 5000.0))   ;; 风量(m3/h)
+  (if (null *hvac-pipe-sys*)   (setq *hvac-pipe-sys* "LDG"))
+  (if (null *hvac-pipe-dn*)    (setq *hvac-pipe-dn* 50))
+  (if (null *hvac-pipe-el*)    (setq *hvac-pipe-el* 3.10))
+  (if (null *hvac-pipe-gap*)   (setq *hvac-pipe-gap* 150.0))  ;; 多管绘制间距(mm)
+  (if (null *hvac-pipe-cnt*)   (setq *hvac-pipe-cnt* 2))      ;; 默认双管(供回水)
+  (if (null *hvac-tag-prefix*) (setq *hvac-tag-prefix* "FCU-"))
+  (if (null *hvac-tag-num*)    (setq *hvac-tag-num* 1))
+  (if (null *hvac-riser-num*)  (setq *hvac-riser-num* 1))
+  (hvac:load-config)
+)
+
+(defun hvac:config-path ()
+  (if (and *hvac-root* (> (strlen *hvac-root*) 0))
+    (strcat *hvac-root* "hvac_config.cfg")
+    nil
+  )
+)
+
+(defun hvac:save-config (/ p f)
+  (if (and (setq p (hvac:config-path)) (setq f (open p "w")))
+    (progn
+      (write-line (strcat "SCALE=" (hvac:num-str *hvac-scale* 1)) f)
+      (write-line (strcat "TEXTH=" (hvac:num-str *hvac-text-h* 2)) f)
+      (write-line (strcat "DUCT_SYS=" *hvac-duct-sys*) f)
+      (write-line (strcat "DUCT_W=" (hvac:num-str *hvac-duct-w* 0)) f)
+      (write-line (strcat "DUCT_H=" (hvac:num-str *hvac-duct-h* 0)) f)
+      (write-line (strcat "DUCT_EL=" (hvac:num-str *hvac-duct-el* 2)) f)
+      (write-line (strcat "PIPE_SYS=" *hvac-pipe-sys*) f)
+      (write-line (strcat "PIPE_DN=" (itoa *hvac-pipe-dn*)) f)
+      (write-line (strcat "PIPE_EL=" (hvac:num-str *hvac-pipe-el* 2)) f)
+      (write-line (strcat "PIPE_GAP=" (hvac:num-str *hvac-pipe-gap* 0)) f)
+      (close f)
+      T
+    )
+    nil
+  )
+)
+
+(defun hvac:load-config (/ p f line eqp k v)
+  (if (and (setq p (hvac:config-path)) (findfile p) (setq f (open p "r")))
+    (progn
+      (while (setq line (read-line f))
+        (if (setq eqp (hvac:str-pos "=" line))
+          (progn
+            (setq k (substr line 1 (1- eqp))
+                  v (substr line (1+ eqp)))
+            (cond
+              ((= k "SCALE")    (if (> (atof v) 0.0) (setq *hvac-scale* (atof v))))
+              ((= k "TEXTH")    (if (> (atof v) 0.0) (setq *hvac-text-h* (atof v))))
+              ((= k "DUCT_SYS") (setq *hvac-duct-sys* v))
+              ((= k "DUCT_W")   (if (> (atof v) 0.0) (setq *hvac-duct-w* (atof v))))
+              ((= k "DUCT_H")   (if (> (atof v) 0.0) (setq *hvac-duct-h* (atof v))))
+              ((= k "DUCT_EL")  (setq *hvac-duct-el* (atof v)))
+              ((= k "PIPE_SYS") (setq *hvac-pipe-sys* v))
+              ((= k "PIPE_DN")  (if (> (atoi v) 0) (setq *hvac-pipe-dn* (atoi v))))
+              ((= k "PIPE_EL")  (setq *hvac-pipe-el* (atof v)))
+              ((= k "PIPE_GAP") (if (> (atof v) 0.0) (setq *hvac-pipe-gap* (atof v))))
+            )
+          )
+        )
+      )
+      (close f)
+    )
+  )
+)
+
+(defun hvac:th ()
+  ;; 当前出图比例下的图纸模型空间字高
+  (* (float *hvac-text-h*) (float *hvac-scale*))
+)
+
+(defun hvac:print-banner (mod-cnt enc)
+  (princ "\n=================================================================")
+  (princ (strcat "\n  HVACPro 暖通设计工具箱 v" *hvac-version* " 已就绪 (" (itoa mod-cnt) "个模块 | 编码:" (strcase enc) ")"))
+  (princ (strcat "\n  当前出图比例 1:" (itoa (fix *hvac-scale*)) " | 常用命令: HV(功能总览) FD(风管) SG(水管) FK(风口)"))
+  (princ "\n  计算命令: FLJS(风管计算) SLJS(水管计算) PYJS(排烟) JYJS(加压) FHJS(负荷)")
+  (princ "\n=================================================================")
+  (princ)
+)
+
+;; ----------------------------------------------------------------------------
+;; 2. 命令: HVLAY - 一键创建全套国标暖通图层
+;; ----------------------------------------------------------------------------
+
+(defun c:HVLAY (/ item cnt)
+  (hvac:begin-cmd)
+  (setq cnt 0)
+  (foreach item *hvac-std-layers*
+    (hvac:ensure-layer (nth 0 item) (nth 1 item) (nth 2 item) (nth 3 item))
+    (setq cnt (1+ cnt))
+  )
+  (hvac:ensure-textstyle *hvac-textstyle*)
+  (princ (strcat "\n[HVACPro] 已初始化/检查 " (itoa cnt) " 个国标暖通图层 (GB/T 50114-2010)。"))
+  (hvac:end-cmd)
+)
+
+;; ----------------------------------------------------------------------------
+;; 3. 命令: HVSET - 全局参数与出图比例设置
+;; ----------------------------------------------------------------------------
+
+(defun c:HVSET (/ dcl-id res sc-list sc-idx new-sc new-th new-sys new-w new-h new-el new-dn)
+  (hvac:init-defaults)
+  (setq sc-list '("50" "100" "150" "200" "300" "500"))
+  (setq dcl-id (hvac:open-dialog "hvac_settings"))
+  (if dcl-id
+    (progn
+      (hvac:populate-list "ed_scale_pop" sc-list)
+      (setq sc-idx (hvac:list-index (itoa (fix *hvac-scale*)) sc-list))
+      (set_tile "ed_scale_pop" (if sc-idx (itoa sc-idx) "1"))
+      (set_tile "ed_scale" (itoa (fix *hvac-scale*)))
+      (set_tile "ed_texth" (hvac:num-str *hvac-text-h* 1))
+      (set_tile "ed_duct_w" (itoa (fix *hvac-duct-w*)))
+      (set_tile "ed_duct_h" (itoa (fix *hvac-duct-h*)))
+      (set_tile "ed_duct_el" (hvac:num-str *hvac-duct-el* 2))
+      (set_tile "ed_pipe_dn" (itoa *hvac-pipe-dn*))
+      (set_tile "ed_pipe_gap" (itoa (fix *hvac-pipe-gap*)))
+      (action_tile "ed_scale_pop" "(set_tile \"ed_scale\" (nth (atoi $value) sc-list))")
+      (action_tile "accept"
+        (strcat
+          "(setq new-sc (atof (get_tile \"ed_scale\"))"
+          "      new-th (atof (get_tile \"ed_texth\"))"
+          "      new-w  (atof (get_tile \"ed_duct_w\"))"
+          "      new-h  (atof (get_tile \"ed_duct_h\"))"
+          "      new-el (atof (get_tile \"ed_duct_el\"))"
+          "      new-dn (atoi (get_tile \"ed_pipe_dn\"))"
+          "      *hvac-pipe-gap* (max 50.0 (atof (get_tile \"ed_pipe_gap\"))))"
+          "(done_dialog 1)"
+        )
+      )
+      (action_tile "cancel" "(done_dialog 0)")
+      (setq res (start_dialog))
+      (unload_dialog dcl-id)
+      (if (= res 1)
+        (progn
+          (if (> new-sc 0.0) (setq *hvac-scale* new-sc))
+          (if (> new-th 0.0) (setq *hvac-text-h* new-th))
+          (if (> new-w 0.0)  (setq *hvac-duct-w* new-w))
+          (if (> new-h 0.0)  (setq *hvac-duct-h* new-h))
+          (setq *hvac-duct-el* new-el)
+          (if (> new-dn 0)   (setq *hvac-pipe-dn* new-dn))
+          (hvac:save-config)
+          (princ (strcat "\n[HVACPro] 参数已更新并保存: 比例 1:" (itoa (fix *hvac-scale*))
+                         " 字高 " (hvac:num-str *hvac-text-h* 1) "mm 默认风管 "
+                         (itoa (fix *hvac-duct-w*)) "x" (itoa (fix *hvac-duct-h*))
+                         " 默认水管 DN" (itoa *hvac-pipe-dn*)))
+        )
+      )
+    )
+    ;; CLI 备用模式
+    (progn
+      (setq new-sc (getreal (strcat "\n请输入出图比例分母 <" (itoa (fix *hvac-scale*)) ">: ")))
+      (if (and new-sc (> new-sc 0.0)) (setq *hvac-scale* new-sc))
+      (setq new-th (getreal (strcat "\n请输入图纸打印字高(mm) <" (hvac:num-str *hvac-text-h* 1) ">: ")))
+      (if (and new-th (> new-th 0.0)) (setq *hvac-text-h* new-th))
+      (hvac:save-config)
+      (princ (strcat "\n[HVACPro] 已更新比例 1:" (itoa (fix *hvac-scale*))))
+    )
+  )
+  (princ)
+)
+
+;; ----------------------------------------------------------------------------
+;; 4. 命令: HVENC - 编码检测与手动切换
+;; ----------------------------------------------------------------------------
+
+(defun c:HVENC (/ ans)
+  (princ (strcat "\n当前运行编码: " (strcase *hvac-encoding*)
+                 " | ACADVER=" (if (getvar "ACADVER") (getvar "ACADVER") "未知")
+                 " | LISPSYS=" (if (getvar "LISPSYS") (itoa (getvar "LISPSYS")) "未定义(旧版CAD)")))
+  (initget "Auto UTF8 GBK")
+  (setq ans (getkword "\n选择编码模式 [自动(Auto)/UTF8/GBK] <Auto>: "))
+  (cond
+    ((= ans "UTF8") (setq *hvac-force-encoding* "utf8") (hvac:bootstrap))
+    ((= ans "GBK")  (setq *hvac-force-encoding* "gbk")  (hvac:bootstrap))
+    ((= ans "Auto") (setq *hvac-force-encoding* nil)    (hvac:bootstrap))
+  )
+  (princ)
+)
+
+;; ----------------------------------------------------------------------------
+;; 5. 命令: HV / HVAC - 简洁工程风主功能导航面板
+;; ----------------------------------------------------------------------------
+
+(setq *hvac-cmd-catalog*
+  '(
+    ("1. 风管系统"
+      ("FD    - 绘制双线风管 (矩形/圆形/弯头)" . "FD")
+      ("FDS   - 单线中心线批量转双线风管"     . "FDS")
+      ("FDWT  - 绘制标准风管弯头"             . "FDWT")
+      ("FDST  - 绘制风管三通 / 四通"          . "FDST")
+      ("FDBJ  - 绘制风管变径大小头 / 天圆地方" . "FDBJ")
+      ("FDBW  - 风管一键添加 / 删除保温层"    . "FDBW")
+      ("FDLG  - 绘制立风管及上下方向符号"     . "FDLG")
+      ("FDRG  - 绘制波纹软风管"               . "FDRG")
+      ("FDFW  - 风管局部翻弯绕梁避让"         . "FDFW")
+      ("FDJY  - 一键绘制消声静压箱"           . "FDJY")
+      ("FDFL  - 风管标准模数法兰分节线"       . "FDFL")
+      ("FDED  - 编辑风管工程属性 / 风管刷"    . "FDED")
+    )
+    ("2. 风口阀门与设备"
+      ("FK    - 布置常用国标风口"             . "FK")
+      ("FKJB  - 房间风口智能矩形均布"         . "FKJB")
+      ("FVAL  - 插入防火阀 / 调节阀 / 消声器" . "FVAL")
+      ("FP    - 风机盘管 (FCU) 选型与布置"    . "FP")
+      ("FJ    - 插入空调机组 / 风机 / 水泵库" . "FJ")
+      ("SBJC  - 快速绘制设备混凝土基础"       . "SBJC")
+      ("PYAN  - 绘制排烟阀手动执行机构按钮"   . "PYAN")
+      ("FKLG  - 风口与主风管自动连支管"       . "FKLG")
+    )
+    ("3. 水管采暖与多联机"
+      ("SG    - 绘制单管 / 双管 / 三管水管"   . "SG")
+      ("SGLG  - 布置水管立管并自动递增编号"   . "SGLG")
+      ("SVAL  - 插入水阀 / 过滤器 / 平衡阀"   . "SVAL")
+      ("SRQ   - 散热器按负荷选型并沿窗布置"   . "SRQ")
+      ("DNPG  - 地暖盘管自动绘制与管长统计"   . "DNPG")
+      ("VRV   - 多联机布置 / 冷媒管 / 分歧管" . "VRV")
+      ("SGZD  - 管线交叉自动遮挡打断"         . "SGZD")
+      ("SGTG  - 绘制穿墙套管与预留洞口"       . "SGTG")
+    )
+    ("4. 暖通专业计算"
+      ("FLJS  - 风管水力计算与国标截面选型"   . "FLJS")
+      ("SLJS  - 空调/采暖水管水力与管径计算"  . "SLJS")
+      ("FHJS  - 房间冷热负荷与新风快速估算"   . "FHJS")
+      ("HXJS  - 湿空气焓湿图状态点计算器"     . "HXJS")
+      ("SBJS  - 水泵扬程 / 风机功率 / 膨胀水箱" . "SBJS")
+    )
+    ("5. 防排烟专项(GB51251)"
+      ("PYJS  - 机械排烟量 / 补风量 / Vmax计算" . "PYJS")
+      ("JYJS  - 机械加压送风量计算与查表校核" . "JYJS")
+      ("ZRPY  - 自然排烟开窗面积与储烟仓计算" . "ZRPY")
+      ("FYSC  - 30m保护半径核查与强条自检"    . "FYSC")
+    )
+    ("6. 专业标注与编号"
+      ("FDBZ  - 风管智能引出标注"             . "FDBZ")
+      ("SGBZ  - 水管管径 / 标高 / 坡度标注"   . "SGBZ")
+      ("FJBZ  - 房间面积 / 通风量批量标注"    . "FJBZ")
+      ("FKBZ  - 风口与设备规格引注"           . "FKBZ")
+      ("BGBZ  - 标高符号绘制与批量升降标高"   . "BGBZ")
+      ("FLJT  - 气流 / 水流方向箭头"          . "FLJT")
+      ("SBBH  - 设备 / 风口递增编号标注"      . "SBBH")
+      ("BZDQ  - 标注文字一键对齐整理"         . "BZDQ")
+    )
+    ("7. 系统图与原理图"
+      ("XTPY  - 防排烟立管系统图一键生成"     . "XTPY")
+      ("XTLRY - 冷热源机房水系统原理图生成"   . "XTLRY")
+      ("XTCN  - 采暖 / 空调水立管系统图生成"  . "XTCN")
+      ("XTVRV - 多联机 (VRV) 系统原理图生成"  . "XTVRV")
+    )
+    ("8. 材料统计与设计说明"
+      ("CLFG  - 风管面积 / 钢板厚度统计+CSV"  . "CLFG")
+      ("CLSG  - 水管分系统管径长度统计+CSV"   . "CLSG")
+      ("CLSB  - 设备 / 风口 / 阀门材料表+CSV" . "CLSB")
+      ("CLTJ  - 通用图元总长度与总面积统计"   . "CLTJ")
+      ("SJSM  - 一键生成国标暖通设计说明"     . "SJSM")
+    )
+    ("9. 管井校核与底图工具"
+      ("GJJC  - 多楼层管井对齐与风速校核"     . "GJJC")
+      ("CGJC  - 重管 / 重线检测与高亮标记"    . "CGJC")
+      ("TZKD  - 提资预留洞口汇总表+CSV"       . "TZKD")
+      ("DTCL  - 建筑底图一键变灰锁定"         . "DTCL")
+      ("Z0    - 全图 / 框选 Z 轴一键归零"     . "Z0")
+      ("ZTTH  - 批量字体替换与问号修复"       . "ZTTH")
+      ("QLTU  - 深度清图与垃圾清理"           . "QLTU")
+      ("TCGB  - 点选关闭图层"                 . "TCGB")
+      ("TCGD  - 框选孤立图层"                 . "TCGD")
+      ("TCKQ  - 全开并解锁所有图层"           . "TCKQ")
+      ("TCJD  - 点选冻结图层"                 . "TCJD")
+      ("TCCZ  - 一键仅显示暖通图层 (H-*)"     . "TCCZ")
+      ("WZJS  - 图面数字批量求和与加减乘除"   . "WZJS")
+      ("TKCR  - 国标图框插入与图纸目录生成"   . "TKCR")
+      ("HVSET - 系统全局比例与默认参数设置"   . "HVSET")
+      ("HVLAY - 一键初始化全套国标暖通图层"   . "HVLAY")
+      ("HVMENU - 加载顶部暖通下拉菜单与工具栏" . "HVMENU")
+      ("HVENC - 编码模式诊断与切换"           . "HVENC")
+    )
+  )
+)
+
+(defun hvac:run-cmd-by-name (cmd-name / fn-sym)
+  (if (and cmd-name (> (strlen cmd-name) 0))
+    (progn
+      (setq fn-sym (read (strcat "c:" cmd-name)))
+      (if (and fn-sym (eval fn-sym))
+        (eval (list fn-sym))
+        (princ (strcat "\n[HVACPro] 未找到命令函数: " cmd-name))
+      )
+    )
+  )
+)
+
+(defun hvac:catalog-count (/ tot cat)
+  (setq tot 0)
+  (foreach cat *hvac-cmd-catalog*
+    (setq tot (+ tot (length (cdr cat))))
+  )
+  tot
+)
+
+(defun c:HV (/ dcl-id cat-names cur-cat cur-items res chosen-cmd)
+  (hvac:init-defaults)
+  (setq cat-names (mapcar 'car *hvac-cmd-catalog*))
+  (setq cur-cat 0 chosen-cmd nil)
+  (setq dcl-id (hvac:open-dialog "hvac_main"))
+  (if dcl-id
+    (progn
+      (hvac:populate-list "lst_cat" cat-names)
+      (set_tile "lst_cat" "0")
+      (setq cur-items (cdr (nth 0 *hvac-cmd-catalog*)))
+      (hvac:populate-list "lst_cmd" (mapcar 'car cur-items))
+      (set_tile "lst_cmd" "0")
+      (set_tile "txt_info" (strcat "比例 1:" (itoa (fix *hvac-scale*))
+                                   " | 编码:" (strcase *hvac-encoding*)
+                                   " | 共" (itoa (hvac:catalog-count)) "个专业功能"))
+      (action_tile "lst_cat"
+        (strcat
+          "(setq cur-cat (atoi $value))"
+          "(setq cur-items (cdr (nth cur-cat *hvac-cmd-catalog*)))"
+          "(hvac:populate-list \"lst_cmd\" (mapcar 'car cur-items))"
+          "(set_tile \"lst_cmd\" \"0\")"
+        )
+      )
+      (action_tile "lst_cmd"
+        "(if (= $reason 4) (progn (setq chosen-cmd (cdr (nth (atoi $value) cur-items))) (done_dialog 1)))"
+      )
+      (action_tile "btn_run"
+        "(setq chosen-cmd (cdr (nth (atoi (get_tile \"lst_cmd\")) cur-items))) (done_dialog 1)"
+      )
+      (action_tile "btn_set" "(setq chosen-cmd \"HVSET\") (done_dialog 1)")
+      (action_tile "btn_lay" "(setq chosen-cmd \"HVLAY\") (done_dialog 1)")
+      (action_tile "cancel"  "(done_dialog 0)")
+      (setq res (start_dialog))
+      (unload_dialog dcl-id)
+      (if (and (= res 1) chosen-cmd)
+        (hvac:run-cmd-by-name chosen-cmd)
+      )
+    )
+    ;; 如果 DCL 不可用则在命令行打印完整快捷键列表
+    (progn
+      (princ "\n--- HVACPro 暖通设计工具箱 常用快捷键 ---")
+      (foreach cat *hvac-cmd-catalog*
+        (princ (strcat "\n[" (car cat) "]"))
+        (foreach item (cdr cat)
+          (princ (strcat "\n  " (car item)))
+        )
+      )
+    )
+  )
+  (princ)
+)
+
+(defun c:HVAC () (c:HV))
+
+(princ)

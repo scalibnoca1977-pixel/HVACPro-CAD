@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0"
+                    AutodeskProduct="AutoCAD"
+                    Name="HVACPro 暖通设计工具箱"
+                    Description="建筑设计院暖通空调全专业CAD插件 - 支持AutoCAD全版本及AutoCAD LT 2024+"
+                    AppVersion="1.0.0"
+                    Author="HVACPro Open Source Contributors"
+                    ProductType="Application"
+                    ProductCode="{9D4E72C1-8B1A-4A5E-9F23-10A2B3C4D5E6}"
+                    UpgradeCode="{7A2B8F04-3C91-4E12-B845-9E8D7C6B5A4F}">
+  <CompanyDetails Name="HVACPro"
+                  Url="https://github.com/hvacpro/HVACPro-CAD"
+                  Email="support@hvacpro.local" />
+  <RuntimeRequirements OS="Win32|Win64|MacOS"
+                       Platform="AutoCAD*"
+                       SeriesMin="R18.2" />
+  <Components Description="HVACPro Core AutoLISP Engine (All Versions R18.2+ including 2025/2026+)">
+    <RuntimeRequirements OS="Win32|Win64|MacOS"
+                         Platform="AutoCAD*"
+                         SeriesMin="R18.2" />
+    <ComponentEntry AppName="HVACProCore"
+                    Version="1.0.0"
+                    ModuleName="./Contents/HVACPro.lsp"
+                    AppDescription="HVACPro Universal AutoLISP Loader (UTF-8 / GBK Auto-Detect)"
+                    LoadOnAutoCADStartup="True"
+                    PerDocument="True">
+      <Commands GroupName="HVACPRO">
+        <Command Local="HV" Global="HV" />
+        <Command Local="HVAC" Global="HVAC" />
+        <Command Local="HVSET" Global="HVSET" />
+        <Command Local="HVLAY" Global="HVLAY" />
+        <Command Local="HVENC" Global="HVENC" />
+        <Command Local="HVMENU" Global="HVMENU" />
+        <Command Local="HVRELOAD" Global="HVRELOAD" />
+        <Command Local="FD" Global="FD" />
+        <Command Local="FDS" Global="FDS" />
+        <Command Local="FDWT" Global="FDWT" />
+        <Command Local="FDST" Global="FDST" />
+        <Command Local="FDBJ" Global="FDBJ" />
+        <Command Local="FDBW" Global="FDBW" />
+        <Command Local="FDLG" Global="FDLG" />
+        <Command Local="FDRG" Global="FDRG" />
+        <Command Local="FDFW" Global="FDFW" />
+        <Command Local="FDJY" Global="FDJY" />
+        <Command Local="FDFL" Global="FDFL" />
+        <Command Local="FDED" Global="FDED" />
+        <Command Local="FK" Global="FK" />
+        <Command Local="FKJB" Global="FKJB" />
+        <Command Local="FVAL" Global="FVAL" />
+        <Command Local="FP" Global="FP" />
+        <Command Local="FJ" Global="FJ" />
+        <Command Local="SBJC" Global="SBJC" />
+        <Command Local="PYAN" Global="PYAN" />
+        <Command Local="FKLG" Global="FKLG" />
+        <Command Local="SG" Global="SG" />
+        <Command Local="SGLG" Global="SGLG" />
+        <Command Local="SVAL" Global="SVAL" />
+        <Command Local="SRQ" Global="SRQ" />
+        <Command Local="DNPG" Global="DNPG" />
+        <Command Local="VRV" Global="VRV" />
+        <Command Local="SGZD" Global="SGZD" />
+        <Command Local="SGTG" Global="SGTG" />
+        <Command Local="FLJS" Global="FLJS" />
+        <Command Local="SLJS" Global="SLJS" />
+        <Command Local="FHJS" Global="FHJS" />
+        <Command Local="HXJS" Global="HXJS" />
+        <Command Local="SBJS" Global="SBJS" />
+        <Command Local="PYJS" Global="PYJS" />
+        <Command Local="JYJS" Global="JYJS" />
+        <Command Local="ZRPY" Global="ZRPY" />
+        <Command Local="FYSC" Global="FYSC" />
+        <Command Local="FDBZ" Global="FDBZ" />
+        <Command Local="SGBZ" Global="SGBZ" />
+        <Command Local="FJBZ" Global="FJBZ" />
+        <Command Local="FKBZ" Global="FKBZ" />
+        <Command Local="BGBZ" Global="BGBZ" />
+        <Command Local="FLJT" Global="FLJT" />
+        <Command Local="SBBH" Global="SBBH" />
+        <Command Local="BZDQ" Global="BZDQ" />
+        <Command Local="XTPY" Global="XTPY" />
+        <Command Local="XTLRY" Global="XTLRY" />
+        <Command Local="XTCN" Global="XTCN" />
+        <Command Local="XTVRV" Global="XTVRV" />
+        <Command Local="CLFG" Global="CLFG" />
+        <Command Local="CLSG" Global="CLSG" />
+        <Command Local="CLSB" Global="CLSB" />
+        <Command Local="CLTJ" Global="CLTJ" />
+        <Command Local="SJSM" Global="SJSM" />
+        <Command Local="GJJC" Global="GJJC" />
+        <Command Local="CGJC" Global="CGJC" />
+        <Command Local="TZKD" Global="TZKD" />
+        <Command Local="DTCL" Global="DTCL" />
+        <Command Local="Z0" Global="Z0" />
+        <Command Local="ZTTH" Global="ZTTH" />
+        <Command Local="QLTU" Global="QLTU" />
+        <Command Local="TCGB" Global="TCGB" />
+        <Command Local="TCGD" Global="TCGD" />
+        <Command Local="TCKQ" Global="TCKQ" />
+        <Command Local="TCJD" Global="TCJD" />
+        <Command Local="TCCZ" Global="TCCZ" />
+        <Command Local="WZJS" Global="WZJS" />
+        <Command Local="TKCR" Global="TKCR" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+</ApplicationPackage>
