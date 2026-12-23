@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HVACPro Studio v2.0 - 专业暖通焓湿图与工程计算工作站</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --border: #cbd5e1;
+    --header: #1e293b;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-hover: #0369a1;
+    --danger: #dc2626;
+    --ok: #15803d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    background: var(--header);
+    color: #fff;
+    padding: 0 18px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--accent);
+  }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .brand span.badge { background: var(--accent); font-size: 11px; padding: 2px 7px; border-radius: 3px; font-weight: 600; }
+  nav { display: flex; gap: 4px; height: 100%; align-items: flex-end; }
+  nav button {
+    background: transparent;
+    color: #cbd5e1;
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+  }
+  nav button:hover { color: #fff; }
+  nav button.active { color: #fff; border-bottom-color: #38bdf8; background: rgba(255,255,255,0.06); }
+  .btn-exit {
+    background: #334155; color: #e2e8f0; border: 1px solid #475569;
+    padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;
+  }
+  .btn-exit:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  .tab-page { display: none; padding: 12px 16px; }
+  .tab-page.active { display: block; }
+
+  .layout-psy { display: grid; grid-template-columns: 335px 1fr; gap: 12px; align-items: start; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .card h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    padding-bottom: 7px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
+  .form-row label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  input, select {
+    padding: 5px 7px;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn-sec { background: #475569; }
+  .btn-sec:hover { background: #334155; }
+  .btn-ok { background: var(--ok); }
+  .btn-ok:hover { background: #166534; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 10px; margin-bottom: 8px; font-size: 12px;
+  }
+  .toolbar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  canvas { display: block; width: 100%; cursor: crosshair; }
+
+  .hud-bar {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    background: #0f172a; color: #f8fafc; padding: 7px 10px;
+    font-family: "Consolas", "SFMono-Regular", monospace; font-size: 12px;
+  }
+  .hud-bar span b { color: #38bdf8; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; font-variant-numeric: tabular-nums; }
+  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+  .kv-box { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 2px; }
+  .kv-box .k { font-size: 11px; color: var(--muted); }
+  .kv-box .v { font-size: 13px; font-weight: 700; color: var(--text); font-family: "Consolas", monospace; }
+
+  .warn-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 7px 10px; border-radius: 3px; margin-top: 6px; font-weight: 600; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mono { font-family: "Consolas", "SFMono-Regular", monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>HVACPro Studio</span>
+    <span class="badge">v2.0 专业暖通焓湿图与计算工作站</span>
+    <span style="font-size:11px;color:#94a3b8;font-weight:400;">ASHRAE Hyland-Wexler 真实气体算法 · 国标 GB 50736 / GB 50176 / GB 50243</span>
+  </div>
+  <nav>
+    <button class="active" onclick="switchTab('psy', this)">焓湿图交互工作台</button>
+    <button onclick="switchTab('state', this)">6模式状态求解器</button>
+    <button onclick="switchTab('cities', this)">358城气象库(GB50736)</button>
+    <button onclick="switchTab('ref', this)">10种制冷剂压焓图</button>
+    <button onclick="switchTab('eng', this)">水力平衡与热工套件</button>
+  </nav>
+  <button class="btn-exit" onclick="shutdownApp()">退出工作站</button>
+</header>
+
+<!-- ================= TAB 1: INTERACTIVE PSYCHROMETRIC CHART ================= -->
+<div id="tab-psy" class="tab-page active">
+  <div class="layout-psy">
+    <div>
+      <div class="card">
+        <h3>1. 坐标系、海拔与城市同步</h3>
+        <div class="form-row">
+          <label>焓湿图坐标系</label>
+          <select id="coordMode" onchange="redrawChart()">
+            <option value="gb_id">中国国标 / 莫里哀 135° 斜角 i-d 图 (设计院标准)</option>
+            <option value="ashrae">ASHRAE 正交坐标系 t-d 焓湿图 (欧美标准)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>工程海拔高度 (m)</label>
+            <input type="number" id="altM" value="0" min="-200" max="5000" step="50" onchange="onAltChange()">
+          </div>
+          <div class="form-row">
+            <label>对应大气压 (kPa)</label>
+            <input type="text" id="patmOut" value="101.325" readonly style="background:#f8fafc;">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>快速套用全国城市室外工况 (共358城)</label>
+          <select id="quickCity" onchange="applyQuickCity()"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. 空调空气处理过程 (全部12种)</h3>
+        <div class="form-row">
+          <label>处理过程类型</label>
+          <select id="procType" onchange="runProcess()">
+            <option value="summer_1ret">1. 夏季一次回风全流程 (W-C-L-O-N)</option>
+            <option value="summer_2ret">2. 夏季二次回风零再热过程 (W-C1-L-C2-N)</option>
+            <option value="doas_fcu">3. 新风 + 风机盘管过程 (DOAS + FCU)</option>
+            <option value="winter_heat_hum">4. 冬季一次回风加热与加湿 (Dw-C-H-O-N)</option>
+            <option value="cool_dehum_adp">5. 表冷冷却除湿 + 机器露点ADP / 旁通ABF</option>
+            <option value="desiccant">6. 转轮除湿 + 前后表冷低露点工艺</option>
+            <option value="heat_recovery">7. 全热/显热回收 (ERV/HRV) 与冬季防霜</option>
+            <option value="mixing">8. 两股湿空气绝热混合与结雾校核</option>
+            <option value="sensible_heat">9. 等湿显热加热过程</option>
+            <option value="sensible_cool">10. 干工况显热冷却过程</option>
+            <option value="steam_humidify">11. 干蒸汽等温加湿过程</option>
+            <option value="adiabatic_humidify">12. 湿膜/喷淋等焓加湿(直接蒸发冷)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-row"><label>初态/室外干球 t1 (℃)</label><input type="number" id="p_t1" value="33.5" step="0.5"></div>
+          <div class="form-row"><label>初态/室外湿度 RH1 (%)</label><input type="number" id="p_rh1" value="65" step="1"></div>
+          <div class="form-row"><label>室内/气流2干球 t2 (℃)</label><input type="number" id="p_t2" value="26.0" step="0.5"></div>
+          <div class="form-row"><label>室内/气流2湿度 RH2 (%)</label><input type="number" id="p_rh2" value="55" step="1"></div>
+          <div class="form-row"><label>总处理风量 Q (m3/h)</label><input type="number" id="p_q" value="15000" step="500"></div>
+          <div class="form-row"><label>新风比 / 气流1占比 (%)</label><input type="number" id="p_far" value="25" step="5"></div>
+          <div class="form-row"><label>送风温差 dT (℃)</label><input type="number" id="p_dt" value="10" step="1"></div>
+          <div class="form-row"><label>目标温度 / 表冷出风 (℃)</label><input type="number" id="p_ttgt" value="14.0" step="0.5"></div>
+          <div class="form-row"><label>二次回风比 (%) / 效率</label><input type="number" id="p_r2" value="25" step="5"></div>
+          <div class="form-row"><label>转轮目标含湿量 (g/kg)</label><input type="number" id="p_dtgt" value="3.5" step="0.5"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="runProcess()">计算并绘入焓湿图</button>
+          <button class="btn btn-sec" onclick="clearPins()">清除自定义落点</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. 工程成果一键导出</h3>
+        <div class="btn-row">
+          <button class="btn btn-ok" onclick="exportDXF()">导出 AutoCAD 矢量 DXF</button>
+          <button class="btn" onclick="exportPNG()">导出高清 PNG 图</button>
+          <button class="btn btn-sec" onclick="exportCSV()">导出过程表 CSV</button>
+        </div>
+        <div style="font-size:11px;color:#64748b;margin-top:6px;">
+          提示：在右侧焓湿图上移动鼠标可实时读取 15 项湿空气物性；左键单击图面可直接钉入自定义状态点。
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="toolbar">
+        <label><input type="checkbox" id="chkComfort" checked onchange="redrawChart()"> GB 50736 冬/夏舒适区</label>
+        <label><input type="checkbox" id="chkAshrae55" onchange="redrawChart()"> ASHRAE 55 舒适区</label>
+        <label><input type="checkbox" id="chkDC" onchange="redrawChart()"> ASHRAE TC 9.9 数据中心区</label>
+        <label><input type="checkbox" id="chkVol" checked onchange="redrawChart()"> 等比容线 v</label>
+        <label><input type="checkbox" id="chkTwb" checked onchange="redrawChart()"> 等湿球线 tw</label>
+        <label><input type="checkbox" id="chkProtractor" checked onchange="redrawChart()"> 热湿比/SHR量角器</label>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="psyCanvas" width="1060" height="630"></canvas>
+        <div class="hud-bar" id="hudBar">
+          <span>干球 t: <b id="h_t">--</b> ℃</span>
+          <span>湿球 tw: <b id="h_tw">--</b> ℃</span>
+          <span>露点 td: <b id="h_td">--</b> ℃</span>
+          <span>湿度 RH: <b id="h_rh">--</b> %</span>
+          <span>含湿量 d: <b id="h_d">--</b> g/kg</span>
+          <span>比焓 h: <b id="h_h">--</b> kJ/kg</span>
+          <span>水汽压 Pw: <b id="h_pw">--</b> kPa</span>
+          <span>饱和压 Pws: <b id="h_pws">--</b> kPa</span>
+          <span>比容 v: <b id="h_v">--</b> m3/kg</span>
+          <span>密度 ρ: <b id="h_rho">--</b> kg/m3</span>
+          <span>定压比热 cp: <b id="h_cp">--</b></span>
+          <span>大气压 B: <b id="h_p">101.33</b> kPa</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <h3><span id="procTitle">空调空气处理过程计算汇总</span><span id="procAltTag" style="font-size:11px;color:#64748b;">海拔 0m | 101.325 kPa</span></h3>
+        <div id="procWarnings"></div>
+        <div class="summary-grid" id="procSummary"></div>
+        <table>
+          <thead>
+            <tr><th>点号</th><th>物理说明</th><th>干球 t(℃)</th><th>湿球 tw(℃)</th><th>露点 td(℃)</th><th>RH(%)</th><th>含湿量 d(g/kg)</th><th>比焓 h(kJ/kg)</th><th>比容 v(m3/kg)</th><th>密度(kg/m3)</th></tr>
+          </thead>
+          <tbody id="procTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TAB 2: 6-MODE STATE SOLVER ================= -->
+<div id="tab-state" class="tab-page">
+  <div class="two-col">
+    <div class="card">
+      <h3>湿空气 6 种独立输入组合全能求解 (ASHRAE Hyland-Wexler)</h3>
+      <div class="form-row">
+        <label>已知参数输入模式</label>
+        <select id="s_mode" onchange="updateStateLabels()">
+          <option value="tdb_rh">1. 干球温度 t (℃) + 相对湿度 RH (%)</option>
+          <option value="tdb_twb">2. 干球温度 t (℃) + 湿球温度 tw (℃)</option>
+          <option value="tdb_tdp">3. 干球温度 t (℃) + 露点温度 td (℃)</option>
+          <option value="tdb_d">4. 干球温度 t (℃) + 含湿量 d (g/kg)</option>
+          <option value="tdb_h">5. 干球温度 t (℃) + 比焓 h (kJ/kg)</option>
+          <option value="h_d">6. 比焓 h (kJ/kg) + 含湿量 d (g/kg)</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label id="lbl_v1">干球温度 t (℃)</label><input type="number" id="s_v1" value="25.0" step="0.1"></div>
+        <div class="form-row"><label id="lbl_v2">相对湿度 RH (%)</label><input type="number" id="s_v2" value="50.0" step="0.5"></div>
+        <div class="form-row"><label>海拔高度 (m)</label><input type="number" id="s_alt" value="0" step="50"></div>
+        <div class="form-row"><label>状态点代号</label><input type="text" id="s_lbl" value="P1"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="solveSingleState()">计算 15 项全部热力物性</button>
+        <button class="btn btn-ok" onclick="pinSolvedState()">落点到焓湿图</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>求解结果 (全部 15 项湿空气物性参数)</h3>
+      <div class="summary-grid" id="singleStateOut"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TAB 3: 358 CITIES GB 50736 ================= -->
+<div id="tab-cities" class="tab-page">
+  <div class="card">
+    <h3>中国 358 城市暖通空调室外气象设计参数查询 (GB 50736-2012)</h3>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <input type="text" id="citySearch" placeholder="输入城市名、省份或气候区 (如 北京 / 成都 / 拉萨 / 严寒)..." style="flex:1;" oninput="renderCityTable()">
+      <select id="zoneFilter" onchange="renderCityTable()">
+        <option value="">全部气候区</option>
+        <option value="严寒地区">严寒地区</option>
+        <option value="寒冷地区">寒冷地区</option>
+        <option value="夏热冬冷">夏热冬冷</option>
+        <option value="夏热冬暖">夏热冬暖</option>
+        <option value="温和地区">温和地区</option>
+      </select>
+    </div>
+    <div style="max-height:580px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr><th>省份</th><th>城市</th><th>气候区</th><th>海拔(m)</th><th>大气压(kPa)</th><th>夏空调干球</th><th>夏空调湿球</th><th>冬空调干球</th><th>冬供暖干球</th><th>冬RH%</th><th>HDD18</th><th>CDD26</th><th>操作</th></tr>
+        </thead>
+        <tbody id="cityTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TAB 4: 10 REFRIGERANTS P-h DIAGRAM ================= -->
+<div id="tab-ref" class="tab-page">
+  <div class="layout-psy">
+    <div class="card">
+      <h3>制冷循环工况设置 (10种主流制冷剂)</h3>
+      <div class="form-row">
+        <label>制冷剂工质</label>
+        <select id="refCode" onchange="runCycle()"></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-row"><label>蒸发温度 te (℃)</label><input type="number" id="r_te" value="5.0" step="1"></div>
+        <div class="form-row"><label>冷凝温度 tc (℃)</label><input type="number" id="r_tc" value="45.0" step="1"></div>
+        <div class="form-row"><label>吸气过热度 (K)</label><input type="number" id="r_sh" value="5.0" step="1"></div>
+        <div class="form-row"><label>液体过冷度 (K)</label><input type="number" id="r_sc" value="5.0" step="1"></div>
+        <div class="form-row"><label>压缩机等熵效率</label><input type="number" id="r_eta" value="0.78" step="0.02"></div>
+        <div class="form-row"><label>制冷量 Qe (kW)</label><input type="number" id="r_cap" value="350" step="50"></div>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="runCycle()">计算蒸气压缩循环并绘压焓图</button></div>
+      <div class="summary-grid" id="refSummary" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <h3>制冷剂 lgP-h 压焓图与单级压缩制冷循环 (1-2-3-4)</h3>
+      <canvas id="phCanvas" width="980" height="540" style="border:1px solid #cbd5e1;background:#fff;"></canvas>
+      <table>
+        <thead><tr><th>状态点</th><th>位置说明</th><th>温度 (℃)</th><th>压力 (kPa)</th><th>比焓 (kJ/kg)</th></tr></thead>
+        <tbody id="cycleTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TAB 5: HYDRAULICS & THERMAL ================= -->
+<div id="tab-eng" class="tab-page">
+  <div class="two-col">
+    <div class="card">
+      <h3>风管水力与 GB 50243 钢板厚度计算</h3>
+      <div class="form-grid">
+        <div class="form-row"><label>风量 Q (m3/h)</label><input type="number" id="d_q" value="8000"></div>
+        <div class="form-row"><label>风管断面</label><select id="d_shp"><option value="RECT">矩形风管</option><option value="ROUND">圆形风管</option></select></div>
+        <div class="form-row"><label>宽 W / 直径 D (mm)</label><input type="number" id="d_w" value="800"></div>
+        <div class="form-row"><label>高 H (mm)</label><input type="number" id="d_h" value="400"></div>
+        <div class="form-row"><label>管段长 (m)</label><input type="number" id="d_len" value="25"></div>
+        <div class="form-row"><label>局部阻力系数 Σζ</label><input type="number" id="d_z" value="3.5" step="0.5"></div>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="calcDuctAPI()">计算风管水力</button></div>
+      <div class="summary-grid" id="ductOut"></div>
+    </div>
+
+    <div class="card">
+      <h3>GB 50176 围护结构 K 值与内表面防结露验算</h3>
+      <div class="form-grid">
+        <div class="form-row"><label>主体层厚(mm) / λ</label><div style="display:flex;gap:4px;"><input id="t_h1" type="number" value="200" style="width:50%"><input id="t_l1" type="number" value="0.22" step="0.01" style="width:50%"></div></div>
+        <div class="form-row"><label>保温层厚(mm) / λ</label><div style="display:flex;gap:4px;"><input id="t_h2" type="number" value="60" style="width:50%"><input id="t_l2" type="number" value="0.030" step="0.002" style="width:50%"></div></div>
+        <div class="form-row"><label>室内温度 ti (℃)</label><input id="t_ti" type="number" value="20"></div>
+        <div class="form-row"><label>室外温度 to (℃)</label><input id="t_to" type="number" value="-10"></div>
+        <div class="form-row"><label>室内相对湿度 (%)</label><input id="t_rh" type="number" value="55"></div>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="calcThermalAPI()">计算传热系数与结露</button></div>
+      <div class="summary-grid" id="thermalOut"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>GB 50736 多支路水系统水力平衡与平衡阀 Kv 选型</h3>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+      <label><input type="radio" name="wtemp" value="cold" checked> 空调冷冻水 (7/12℃)</label>
+      <label><input type="radio" name="wtemp" value="hot"> 采暖热水 (50/40℃)</label>
+      <button class="btn" onclick="calcPipeBalanceAPI()">计算多支路平衡与 Kv 值</button>
+    </div>
+    <table>
+      <thead><tr><th>支路名</th><th>流量(m3/h)</th><th>管径 DN</th><th>管长(m)</th><th>Σζ</th><th>末端阻力(kPa)</th><th>流速(m/s)</th><th>比摩阻(Pa/m)</th><th>总阻(kPa)</th><th>富裕压头(kPa)</th><th>平衡阀 Kv</th><th>校核结论</th></tr></thead>
+      <tbody id="pipeBalBody"></tbody>
+    </table>
+    <div id="pipeBalSummary" style="margin-top:8px;font-weight:700;"></div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// Client-side Hyland-Wexler fast mirror for 60fps Canvas & live HUD
+// =========================================================================
+let CITIES = [];
+let LAST_PROC = null;
+let LAST_SINGLE = null;
+let PINNED_POINTS = [];
+let CHART_BOX = { l: 64, r: 58, t: 36, b: 48, w: 1060, h: 630 };
+
+function altToPatm(alt) {
+  alt = Math.max(-500, Math.min(6000, alt || 0));
+  return 101.325 * Math.pow(1 - 2.25577e-5 * alt, 5.2559);
+}
+function hwPws(t) {
+  const tk = t + 273.15;
+  let lnP;
+  if (tk < 273.15) {
+    lnP = -5674.5359/tk + 6.3925247 - 0.9677843e-2*tk + 0.62215701e-6*tk*tk
+        + 0.20747825e-8*tk*tk*tk - 0.9484024e-12*Math.pow(tk,4) + 4.1635019*Math.log(tk);
+  } else {
+    lnP = -5800.2206/tk + 1.3914993 - 0.048640239*tk + 0.41764768e-4*tk*tk
+        - 0.14452093e-7*tk*tk*tk + 6.5459673*Math.log(tk);
+  }
+  return Math.exp(lnP) / 1000.0;
+}
+function enhFactor(t, p) { return 1.00062 + 3.14e-5 * p + 5.6e-7 * t * t; }
+function dFromPw(pw, patm) { pw = Math.max(0, Math.min(patm - 0.05, pw)); return 621.945 * pw / (patm - pw); }
+function pwFromD(d, patm) { const w = Math.max(0, d / 1000.0); return patm * w / (0.621945 + w); }
+function hFromTD(t, d) { const w = d / 1000.0; return 1.006 * t + w * (2501.0 + 1.86 * t); }
+function tFromHD(h, d) { const w = d / 1000.0; return (h - 2501.0 * w) / (1.006 + 1.86 * w); }
+
+function fastStateFromTD(t, d, patm) {
+  const f = enhFactor(t, patm);
+  const pws = hwPws(t) * f;
+  const dsat = dFromPw(pws, patm);
+  if (d > dsat || d < 0) return null;
+  const pw = pwFromD(d, patm);
+  const rh = Math.min(100, Math.max(0, 100 * pw / pws));
+  const h = hFromTD(t, d);
+  const w = d / 1000.0;
+  const v = 0.287042 * (t + 273.15) * (1 + 1.607858 * w) / patm;
+  const rho = (1 + w) / v;
+  const cp = 1.006 + 1.86 * w;
+  const alpha = Math.log(Math.max(1e-5, pw / f) / 0.61078);
+  const tdp = (237.3 * alpha) / (17.27 - alpha);
+  const twb = t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh)
+            - Math.atan(rh - 1.676331) + 0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+  return { tdb: t, twb, tdp, rh, d, h, pws, pw, v, rho, cp, patm };
+}
+
+// Coordinate projection (both GB 135-deg oblique i-d AND ASHRAE orthogonal t-d)
+function projectPt(t, d, mode, box) {
+  const iw = box.w - box.l - box.r;
+  const ih = box.h - box.t - box.b;
+  if (mode === "ashrae") {
+    // t in [-10, 50], d in [0, 32]
+    const x = box.l + ((t + 10) / 60) * iw;
+    const y = box.h - box.b - (d / 32) * ih;
+    return [x, y];
+  } else {
+    // Chinese GB 135-degree oblique i-d chart:
+    // x = d in [0, 32], y_phys = h - 2.0*d in [-10, 62] (so constant h has slope -2.0 -> 135 deg!)
+    const h = hFromTD(t, d);
+    const yPhys = h - 2.0 * d;
+    const x = box.l + (d / 32) * iw;
+    const y = box.h - box.b - ((yPhys + 12) / 72) * ih;
+    return [x, y];
+  }
+}
+
+function unprojectPt(px, py, mode, box) {
+  const iw = box.w - box.l - box.r;
+  const ih = box.h - box.t - box.b;
+  if (mode === "ashrae") {
+    const t = -10 + ((px - box.l) / iw) * 60;
+    const d = ((box.h - box.b - py) / ih) * 32;
+    return [t, d];
+  } else {
+    const d = ((px - box.l) / iw) * 32;
+    const yPhys = -12 + ((box.h - box.b - py) / ih) * 72;
+    const h = yPhys + 2.0 * d;
+    const t = tFromHD(h, d);
+    return [t, d];
+  }
+}
+
+function redrawChart(hoverPt) {
+  const canvas = document.getElementById("psyCanvas");
+  const ctx = canvas.getContext("2d");
+  const mode = document.getElementById("coordMode").value;
+  const alt = parseFloat(document.getElementById("altM").value) || 0;
+  const patm = altToPatm(alt);
+  const box = CHART_BOX;
+  ctx.clearRect(0, 0, box.w, box.h);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, box.w, box.h);
+
+  const tMin = -10, tMax = 50, dMax = 32;
+
+  // Clip inside plot area
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.l, box.t, box.w - box.l - box.r, box.h - box.t - box.b);
+  ctx.clip();
+
+  // 1. Humidity ratio d lines (every 1 g/kg)
+  for (let d = 0; d <= dMax; d += 1) {
+    const pw = pwFromD(d, patm);
+    const alpha = Math.log(Math.max(1e-5, pw) / 0.61078);
+    const tSat = Math.max(tMin, (237.3 * alpha) / (17.27 - alpha));
+    if (tSat < tMax) {
+      const [x1, y1] = projectPt(tSat, d, mode, box);
+      const [x2, y2] = projectPt(tMax, d, mode, box);
+      ctx.beginPath();
+      ctx.strokeStyle = (d % 5 === 0) ? "#cbd5e1" : "#f1f5f9";
+      ctx.lineWidth = (d % 5 === 0) ? 1.0 : 0.7;
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+  }
+
+  // 2. Dry-bulb temperature lines (every 1 C)
+  for (let t = tMin; t <= tMax; t += 1) {
+    const dsat = Math.min(dMax, dFromPw(hwPws(t) * enhFactor(t, patm), patm));
+    const [x1, y1] = projectPt(t, 0, mode, box);
+    const [x2, y2] = projectPt(t, dsat, mode, box);
+    ctx.beginPath();
+    ctx.strokeStyle = (t % 5 === 0) ? "#cbd5e1" : "#f1f5f9";
+    ctx.lineWidth = (t % 5 === 0) ? 1.0 : 0.7;
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  // 3. Constant Enthalpy lines (-10 to 130 step 5 kJ/kg)
+  for (let h = -10; h <= 130; h += 5) {
+    ctx.beginPath();
+    ctx.strokeStyle = (h % 20 === 0) ? "rgba(217,119,6,0.55)" : "rgba(217,119,6,0.22)";
+    ctx.lineWidth = (h % 20 === 0) ? 1.0 : 0.7;
+    ctx.setLineDash(h % 20 === 0 ? [] : [4, 3]);
+    let started = false, lastP = null;
+    for (let d = 0; d <= dMax; d += 0.5) {
+      const t = tFromHD(h, d);
+      if (t >= tMin && t <= tMax) {
+        const dsat = dFromPw(hwPws(t) * enhFactor(t, patm), patm);
+        if (d <= dsat + 0.08) {
+          const p = projectPt(t, d, mode, box);
+          if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else { ctx.lineTo(p[0], p[1]); }
+          lastP = p;
+        }
+      }
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    if (h % 20 === 0 && lastP) {
+      ctx.fillStyle = "#b45309";
+      ctx.font = "10px Consolas, monospace";
+      ctx.fillText("h=" + h, lastP[0] + 3, lastP[1] - 3);
+    }
+  }
+
+  // 4. Constant Specific Volume v lines (0.76..0.98)
+  if (document.getElementById("chkVol").checked) {
+    ctx.strokeStyle = "rgba(124,58,237,0.35)";
+    ctx.lineWidth = 0.8;
+    ctx.setLineDash([5, 4]);
+    for (let v = 0.76; v <= 0.99; v += 0.02) {
+      ctx.beginPath();
+      let started = false, labelP = null;
+      for (let d = 0; d <= dMax; d += 1) {
+        const t = v * patm / (0.287042 * (1 + 1.607858 * d / 1000)) - 273.15;
+        if (t >= tMin && t <= tMax) {
+          const dsat = dFromPw(hwPws(t) * enhFactor(t, patm), patm);
+          if (d <= dsat + 0.05) {
+            const p = projectPt(t, d, mode, box);
+            if (!started) { ctx.moveTo(p[0], p[1]); started = true; labelP = p; } else { ctx.lineTo(p[0], p[1]); }
+          }
+        }
+      }
+      ctx.stroke();
+      if (labelP) {
+        ctx.fillStyle = "#6d28d9";
+        ctx.font = "10px Consolas, monospace";
+        ctx.fillText("v=" + v.toFixed(2), labelP[0] + 2, labelP[1] - 4);
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
+  // 5. Constant Wet-Bulb lines (every 5 C)
+  if (document.getElementById("chkTwb").checked) {
+    ctx.strokeStyle = "rgba(13,148,136,0.35)";
+    ctx.lineWidth = 0.85;
+    for (let tw = -5; tw <= 35; tw += 5) {
+      const dsat = dFromPw(hwPws(tw) * enhFactor(tw, patm), patm);
+      if (dsat > dMax) continue;
+      const hSat = hFromTD(tw, dsat);
+      const p1 = projectPt(tw, dsat, mode, box);
+      const tEnd = Math.min(tMax, hSat / 1.006);
+      const p2 = projectPt(tEnd, Math.max(0, (hSat - 1.006 * tEnd) / (2.501 + 0.00186 * tEnd)), mode, box);
+      ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    }
+  }
+
+  // 6. Standard Comfort & Data Center Overlays
+  function drawZone(t1, t2, r1, r2, fill, stroke, name) {
+    ctx.beginPath();
+    let first = true;
+    for (let t = t1; t <= t2 + 0.01; t += 0.5) {
+      const d = dFromPw((r1 / 100) * hwPws(t) * enhFactor(t, patm), patm);
+      const p = projectPt(t, d, mode, box);
+      if (first) { ctx.moveTo(p[0], p[1]); first = false; } else ctx.lineTo(p[0], p[1]);
+    }
+    for (let t = t2; t >= t1 - 0.01; t -= 0.5) {
+      const d = dFromPw((r2 / 100) * hwPws(t) * enhFactor(t, patm), patm);
+      const p = projectPt(t, d, mode, box);
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke();
+    const tm = 0.5 * (t1 + t2), rm = 0.5 * (r1 + r2);
+    const dm = dFromPw((rm / 100) * hwPws(tm) * enhFactor(tm, patm), patm);
+    const pm = projectPt(tm, dm, mode, box);
+    ctx.fillStyle = stroke; ctx.font = "bold 11px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(name, pm[0], pm[1] + 4); ctx.textAlign = "left";
+  }
+
+  if (document.getElementById("chkComfort").checked) {
+    drawZone(24, 26, 40, 60, "rgba(22,163,74,0.16)", "#15803d", "GB夏舒适区");
+    drawZone(20, 24, 30, 60, "rgba(2,132,199,0.14)", "#0369a1", "GB冬舒适区");
+  }
+  if (document.getElementById("chkAshrae55").checked) {
+    drawZone(22.5, 26.8, 30, 65, "rgba(234,88,12,0.13)", "#c2410c", "ASHRAE 55");
+  }
+  if (document.getElementById("chkDC").checked) {
+    drawZone(18, 27, 20, 60, "rgba(147,51,234,0.13)", "#7e22ce", "TC9.9数据中心推荐区");
+  }
+
+  // 7. Constant RH curves 10%..100%
+  for (let rh = 10; rh <= 100; rh += 10) {
+    ctx.beginPath();
+    ctx.strokeStyle = (rh === 100) ? "#0f172a" : "#0284c7";
+    ctx.lineWidth = (rh === 100) ? 2.2 : 1.0;
+    let started = false, lblPt = null;
+    for (let t = tMin; t <= tMax; t += 0.5) {
+      const d = dFromPw((rh / 100) * hwPws(t) * enhFactor(t, patm), patm);
+      if (d <= dMax + 0.1) {
+        const p = projectPt(t, Math.min(dMax, d), mode, box);
+        if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]);
+        if (Math.abs(t - 34) < 0.3 || (rh >= 70 && Math.abs(t - 24) < 0.3)) lblPt = p;
+      }
+    }
+    ctx.stroke();
+    if (lblPt && rh < 100) {
+      ctx.fillStyle = "#0369a1"; ctx.font = "bold 10px Consolas, monospace";
+      ctx.fillText(rh + "%", lblPt[0] + 2, lblPt[1] - 3);
+    }
+  }
+
+  // 8. Active HVAC Air-Handling Process Curves & Arrows
+  if (LAST_PROC && LAST_PROC.points) {
+    const ptMap = {};
+    LAST_PROC.points.forEach(pp => { ptMap[pp.state.label] = pp.state; });
+    (LAST_PROC.segments || []).forEach(seg => {
+      const s1 = ptMap[seg.from], s2 = ptMap[seg.to];
+      if (!s1 || !s2) return;
+      ctx.beginPath();
+      ctx.strokeStyle = seg.color || "#dc2626";
+      ctx.lineWidth = 2.6;
+      const p1 = projectPt(s1.tdb, s1.d, mode, box);
+      const p2 = projectPt(s2.tdb, s2.d, mode, box);
+      if (seg.curved) {
+        ctx.moveTo(p1[0], p1[1]);
+        for (let k = 1; k <= 12; k++) {
+          const f = k / 12;
+          const tm = s1.tdb + f * (s2.tdb - s1.tdb);
+          const dm = s1.d + Math.pow(f, 1.35) * (s2.d - s1.d);
+          const pm = projectPt(tm, dm, mode, box);
+          ctx.lineTo(pm[0], pm[1]);
+        }
+      } else {
+        ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+      }
+      ctx.stroke();
+      // Midpoint arrow
+      const mx = 0.5 * (p1[0] + p2[0]), my = 0.5 * (p1[1] + p2[1]);
+      const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
+      ctx.fillStyle = seg.color || "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(mx + 6*Math.cos(ang), my + 6*Math.sin(ang));
+      ctx.lineTo(mx - 6*Math.cos(ang - 0.45), my - 6*Math.sin(ang - 0.45));
+      ctx.lineTo(mx - 6*Math.cos(ang + 0.45), my - 6*Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+    });
+
+    LAST_PROC.points.forEach(pp => {
+      const st = pp.state;
+      const [x, y] = projectPt(st.tdb, st.d, mode, box);
+      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#dc2626"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Microsoft YaHei, sans-serif";
+      ctx.fillText(st.label + " (" + st.tdb.toFixed(1) + "℃/" + st.rh.toFixed(0) + "%)", x + 8, y - 5);
+    });
+  }
+
+  // 9. User Pinned Custom Points
+  PINNED_POINTS.forEach(st => {
+    const [x, y] = projectPt(st.tdb, st.d, mode, box);
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#7c3aed"; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#5b21b6"; ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillText(st.label + " (" + st.tdb.toFixed(1) + "℃)", x + 7, y + 4);
+  });
+
+  // 10. SHR Protractor Mini-Overlay
+  if (document.getElementById("chkProtractor").checked) {
+    const cx = box.l + 68, cy = box.t + 68, rad = 46;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.beginPath(); ctx.arc(cx, cy, rad + 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px Consolas"; ctx.textAlign = "center";
+    ctx.fillText("SHR 量角器", cx, cy - rad - 11);
+    [1.0, 0.8, 0.6, 0.4, 0.2].forEach(shr => {
+      // Approximate angle for visual SHR guide
+      const a = (1 - shr) * 1.15;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#0369a1"; ctx.font = "9px Consolas";
+      ctx.fillText(shr.toFixed(1), cx + (rad + 2) * Math.cos(a), cy + (rad + 2) * Math.sin(a) + 3);
+    });
+    ctx.textAlign = "left";
+  }
+
+  // 11. Hover crosshair
+  if (hoverPt) {
+    ctx.strokeStyle = "rgba(15,23,42,0.45)";
+    ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(hoverPt[0], box.t); ctx.lineTo(hoverPt[0], box.h - box.b); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(box.l, hoverPt[1]); ctx.lineTo(box.w - box.r, hoverPt[1]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.restore();
+
+  // Frame border & axes ticks outside clip
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5;
+  ctx.strokeRect(box.l, box.t, box.w - box.l - box.r, box.h - box.t - box.b);
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Microsoft YaHei, sans-serif";
+  const titleStr = (mode === "gb_id" ? "中国国标 135° 斜角湿空气焓湿图 (i-d)" : "ASHRAE 正交湿空气焓湿图 (t-d)")
+                 + `  |  海拔 ${alt.toFixed(0)} m  |  大气压 ${patm.toFixed(2)} kPa`;
+  ctx.fillText(titleStr, box.l, 22);
+
+  ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#334155";
+  if (mode === "ashrae") {
+    for (let t = -10; t <= 50; t += 5) {
+      const [x] = projectPt(t, 0, mode, box);
+      ctx.fillText(t + "℃", x - 12, box.h - box.b + 16);
+    }
+    for (let d = 0; d <= 32; d += 4) {
+      const [, y] = projectPt(50, d, mode, box);
+      ctx.fillText(d + "g", box.w - box.r + 6, y + 4);
+    }
+    ctx.fillText("干球温度 t (℃)", box.w / 2 - 40, box.h - 10);
+  } else {
+    for (let d = 0; d <= 32; d += 4) {
+      const [x] = projectPt(50, d, mode, box);
+      ctx.fillText(d + "g", x - 10, box.h - box.b + 16);
+    }
+    for (let t = -10; t <= 50; t += 5) {
+      const [, y] = projectPt(t, 0, mode, box);
+      if (y >= box.t && y <= box.h - box.b) ctx.fillText(t + "℃", 14, y + 4);
+    }
+    ctx.fillText("含湿量 d (g/kg 干空气)", box.w / 2 - 60, box.h - 10);
+  }
+}
+
+function bindCanvasEvents() {
+  const canvas = document.getElementById("psyCanvas");
+  canvas.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const mode = document.getElementById("coordMode").value;
+    const alt = parseFloat(document.getElementById("altM").value) || 0;
+    const patm = altToPatm(alt);
+    const [t, d] = unprojectPt(px, py, mode, CHART_BOX);
+    const st = fastStateFromTD(t, d, patm);
+    if (st) {
+      document.getElementById("h_t").textContent = st.tdb.toFixed(2);
+      document.getElementById("h_tw").textContent = st.twb.toFixed(2);
+      document.getElementById("h_td").textContent = st.tdp.toFixed(2);
+      document.getElementById("h_rh").textContent = st.rh.toFixed(1);
+      document.getElementById("h_d").textContent = st.d.toFixed(2);
+      document.getElementById("h_h").textContent = st.h.toFixed(2);
+      document.getElementById("h_pw").textContent = st.pw.toFixed(3);
+      document.getElementById("h_pws").textContent = st.pws.toFixed(3);
+      document.getElementById("h_v").textContent = st.v.toFixed(4);
+      document.getElementById("h_rho").textContent = st.rho.toFixed(3);
+      document.getElementById("h_cp").textContent = st.cp.toFixed(3);
+      document.getElementById("h_p").textContent = patm.toFixed(2);
+      redrawChart([px, py]);
+    }
+  });
+  canvas.addEventListener("click", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const mode = document.getElementById("coordMode").value;
+    const patm = altToPatm(parseFloat(document.getElementById("altM").value) || 0);
+    const [t, d] = unprojectPt(px, py, mode, CHART_BOX);
+    const st = fastStateFromTD(t, d, patm);
+    if (st) {
+      st.label = "U" + (PINNED_POINTS.length + 1);
+      PINNED_POINTS.push(st);
+      redrawChart();
+    }
+  });
+}
+
+function getProcessPayload() {
+  return {
+    process_type: document.getElementById("procType").value,
+    alt: parseFloat(document.getElementById("altM").value) || 0,
+    t1: parseFloat(document.getElementById("p_t1").value),
+    rh1: parseFloat(document.getElementById("p_rh1").value),
+    t2: parseFloat(document.getElementById("p_t2").value),
+    rh2: parseFloat(document.getElementById("p_rh2").value),
+    q_total: parseFloat(document.getElementById("p_q").value),
+    fa_ratio: parseFloat(document.getElementById("p_far").value),
+    dt_sup: parseFloat(document.getElementById("p_dt").value),
+    t_target: parseFloat(document.getElementById("p_ttgt").value),
+    r2_ratio: parseFloat(document.getElementById("p_r2").value),
+    d_target: parseFloat(document.getElementById("p_dtgt").value),
+    eff_t: 0.65,
+    eff_d: 0.55,
+    rh_target: 90.0
+  };
+}
+
+async function runProcess() {
+  const payload = getProcessPayload();
+  const r = await fetch("/api/process", { method: "POST", body: JSON.stringify(payload) });
+  LAST_PROC = await r.json();
+  document.getElementById("procTitle").textContent = LAST_PROC.title;
+  document.getElementById("procAltTag").textContent = `海拔 ${payload.alt} m | ${altToPatm(payload.alt).toFixed(2)} kPa`;
+  document.getElementById("procWarnings").innerHTML = (LAST_PROC.warnings || []).map(w => `<div class="warn-box">⚠ ${w}</div>`).join("");
+  document.getElementById("procSummary").innerHTML = Object.entries(LAST_PROC.summary || {})
+    .map(([k, v]) => `<div class="kv-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  document.getElementById("procTableBody").innerHTML = (LAST_PROC.points || []).map(pp => {
+    const s = pp.state;
+    return `<tr><td><b>${s.label}</b></td><td>${pp.note}</td><td>${s.tdb.toFixed(2)}</td><td>${s.twb.toFixed(2)}</td><td>${s.tdp.toFixed(2)}</td><td>${s.rh.toFixed(1)}</td><td>${s.d.toFixed(2)}</td><td>${s.h.toFixed(2)}</td><td>${s.v.toFixed(4)}</td><td>${s.rho.toFixed(3)}</td></tr>`;
+  }).join("");
+  redrawChart();
+}
+
+function onAltChange() {
+  const alt = parseFloat(document.getElementById("altM").value) || 0;
+  document.getElementById("patmOut").value = altToPatm(alt).toFixed(3);
+  runProcess();
+}
+
+function clearPins() { PINNED_POINTS = []; redrawChart(); }
+
+async function exportDXF() {
+  const req = {
+    coord_mode: document.getElementById("coordMode").value,
+    alt: parseFloat(document.getElementById("altM").value) || 0,
+    show_comfort: document.getElementById("chkComfort").checked,
+    show_dc: document.getElementById("chkDC").checked,
+    process_req: getProcessPayload()
+  };
+  const resp = await fetch("/api/export/dxf", { method: "POST", body: JSON.stringify(req) });
+  const blob = await resp.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `HVACPro_焓湿图_${req.coord_mode}_${req.alt}m.dxf`;
+  a.click();
+}
+
+function exportPNG() {
+  const a = document.createElement("a");
+  a.href = document.getElementById("psyCanvas").toDataURL("image/png");
+  a.download = `HVACPro_焓湿图_${document.getElementById("coordMode").value}.png`;
+  a.click();
+}
+
+function exportCSV() {
+  if (!LAST_PROC) return;
+  let csv = "\uFEFF状态点,说明,干球℃,湿球℃,露点℃,RH%,含湿量g/kg,比焓kJ/kg,比容m3/kg,密度kg/m3\n";
+  LAST_PROC.points.forEach(pp => {
+    const s = pp.state;
+    csv += `${s.label},${pp.note},${s.tdb},${s.twb},${s.tdp},${s.rh},${s.d},${s.h},${s.v},${s.rho}\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "HVACPro_空气处理过程表.csv";
+  a.click();
+}
+
+// =========================================================================
+// TAB 2: 6-Mode State Solver
+// =========================================================================
+function updateStateLabels() {
+  const m = document.getElementById("s_mode").value;
+  const map = {
+    tdb_rh: ["干球温度 t (℃)", "相对湿度 RH (%)"],
+    tdb_twb: ["干球温度 t (℃)", "湿球温度 tw (℃)"],
+    tdb_tdp: ["干球温度 t (℃)", "露点温度 td (℃)"],
+    tdb_d: ["干球温度 t (℃)", "含湿量 d (g/kg)"],
+    tdb_h: ["干球温度 t (℃)", "比焓 h (kJ/kg)"],
+    h_d: ["比焓 h (kJ/kg)", "含湿量 d (g/kg)"]
+  };
+  document.getElementById("lbl_v1").textContent = map[m][0];
+  document.getElementById("lbl_v2").textContent = map[m][1];
+}
+
+async function solveSingleState() {
+  const body = {
+    mode: document.getElementById("s_mode").value,
+    v1: parseFloat(document.getElementById("s_v1").value),
+    v2: parseFloat(document.getElementById("s_v2").value),
+    alt: parseFloat(document.getElementById("s_alt").value) || 0,
+    label: document.getElementById("s_lbl").value || "P1"
+  };
+  const r = await fetch("/api/state", { method: "POST", body: JSON.stringify(body) });
+  LAST_SINGLE = await r.json();
+  const s = LAST_SINGLE;
+  const items = [
+    ["干球温度 tdb", s.tdb + " ℃"], ["热力学湿球 twb", s.twb + " ℃"],
+    ["露点温度 tdp", s.tdp + " ℃"], ["相对湿度 RH", s.rh + " %"],
+    ["含湿量 d", s.d + " g/kg"], ["比焓 h", s.h + " kJ/kg"],
+    ["饱和水汽压 Pws", s.pws + " kPa"], ["水汽分压 Pw", s.pw + " kPa"],
+    ["饱和度 μ", (s.mu * 100).toFixed(2) + " %"], ["比容 v", s.v + " m3/kg"],
+    ["湿空气密度 ρ", s.rho + " kg/m3"], ["定压比热 cp", s.cp + " kJ/(kg·K)"],
+    ["大气压力 B", s.patm + " kPa"], ["海拔高度 Z", s.alt + " m"]
+  ];
+  document.getElementById("singleStateOut").innerHTML = items.map(([k, v]) =>
+    `<div class="kv-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+
+function pinSolvedState() {
+  if (!LAST_SINGLE) return;
+  PINNED_POINTS.push(LAST_SINGLE);
+  document.getElementById("altM").value = Math.round(LAST_SINGLE.alt);
+  document.getElementById("patmOut").value = LAST_SINGLE.patm.toFixed(3);
+  switchTab("psy", document.querySelector("nav button"));
+  redrawChart();
+}
+
+// =========================================================================
+// TAB 3: 358 Cities GB 50736
+// =========================================================================
+async function loadCities() {
+  const r = await fetch("/cities.json");
+  CITIES = await r.json();
+  const qSel = document.getElementById("quickCity");
+  qSel.innerHTML = `<option value="">-- 选择城市自动同步海拔与夏季室外工况 --</option>` +
+    CITIES.map(c => `<option value="${c.id}">${c.province} - ${c.city} (海拔${c.altitude_m}m, 夏${c.summer_tdb}/${c.summer_twb}℃)</option>`).join("");
+  renderCityTable();
+}
+
+function renderCityTable() {
+  const kw = (document.getElementById("citySearch").value || "").trim();
+  const zf = document.getElementById("zoneFilter").value;
+  const list = CITIES.filter(c => (!zf || c.climate_zone === zf) && (!kw || c.city.includes(kw) || c.province.includes(kw) || c.climate_zone.includes(kw)));
+  document.getElementById("cityTableBody").innerHTML = list.map(c =>
+    `<tr><td>${c.province}</td><td><b>${c.city}</b></td><td>${c.climate_zone}</td><td>${c.altitude_m}</td><td>${c.patm_kpa}</td><td>${c.summer_tdb}</td><td>${c.summer_twb}</td><td>${c.winter_tdb}</td><td>${c.winter_heat_tdb}</td><td>${c.winter_rh}</td><td>${c.hdd18}</td><td>${c.cdd26}</td><td><button class="btn" style="padding:2px 7px;" onclick="applyCityById(${c.id})">套用</button></td></tr>`
+  ).join("");
+}
+
+async function applyCityById(id) {
+  const c = CITIES.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById("altM").value = Math.round(c.altitude_m);
+  document.getElementById("patmOut").value = c.patm_kpa.toFixed(2);
+  // Solve exact summer RH from summer_tdb & summer_twb
+  const r = await fetch("/api/state", { method: "POST", body: JSON.stringify({ mode: "tdb_twb", v1: c.summer_tdb, v2: c.summer_twb, alt: c.altitude_m, label: c.city + "夏" }) });
+  const st = await r.json();
+  document.getElementById("p_t1").value = st.tdb.toFixed(1);
+  document.getElementById("p_rh1").value = st.rh.toFixed(1);
+  PINNED_POINTS = [st];
+  switchTab("psy", document.querySelector("nav button"));
+  await runProcess();
+}
+
+function applyQuickCity() {
+  const id = parseInt(document.getElementById("quickCity").value);
+  if (id) applyCityById(id);
+}
+
+// =========================================================================
+// TAB 4: 10 Refrigerants P-h Interactive Chart
+// =========================================================================
+async function loadRefrigerants() {
+  const r = await fetch("/api/refrigerants");
+  const list = await r.json();
+  document.getElementById("refCode").innerHTML = list.map(x =>
+    `<option value="${x.code}">${x.code} - ${x.name} (安全:${x.safety}, GWP=${x.gwp})</option>`).join("");
+  runCycle();
+}
+
+async function runCycle() {
+  const body = {
+    code: document.getElementById("refCode").value || "R410A",
+    t_evap: parseFloat(document.getElementById("r_te").value),
+    t_cond: parseFloat(document.getElementById("r_tc").value),
+    superheat: parseFloat(document.getElementById("r_sh").value),
+    subcool: parseFloat(document.getElementById("r_sc").value),
+    eta_isen: parseFloat(document.getElementById("r_eta").value),
+    cap_kw: parseFloat(document.getElementById("r_cap").value)
+  };
+  const r = await fetch("/api/cycle", { method: "POST", body: JSON.stringify(body) });
+  const data = await r.json();
+  const ref = data.refrigerant;
+  const kvs = [
+    ["蒸发压力 Pe", data.p_evap_kpa + " kPa"], ["冷凝压力 Pc", data.p_cond_kpa + " kPa"],
+    ["压缩比 Pc/Pe", data.p_ratio], ["排气温度 t2", data.t_discharge + " ℃"],
+    ["制冷 COP", data.cop_cool], ["制热 COPh", data.cop_heat],
+    ["压缩机耗功", data.power_kw + " kW"], ["质量流量", data.mass_flow_kgs + " kg/s"],
+    ["GWP / 安全等级", `${ref.gwp} / ${ref.safety}`], ["安全浓度限值", ref.limit_kgm3 + " kg/m3"]
+  ];
+  document.getElementById("refSummary").innerHTML = kvs.map(([k, v]) =>
+    `<div class="kv-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  document.getElementById("cycleTableBody").innerHTML = data.cycle.map(c =>
+    `<tr><td><b>${c.id}</b></td><td>${c.name}</td><td>${c.t_c}</td><td>${c.p_kpa}</td><td>${c.h_kjkg}</td></tr>`).join("");
+  drawPhDiagram(data);
+}
+
+function drawPhDiagram(data) {
+  const cv = document.getElementById("phCanvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, L = 72, R = 36, T = 30, B = 45;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+
+  const dome = data.dome;
+  let hMin = 1e9, hMax = -1e9, pMin = 1e9, pMax = -1e9;
+  dome.forEach(d => {
+    hMin = Math.min(hMin, d.hf); hMax = Math.max(hMax, d.hg);
+    pMin = Math.min(pMin, d.p_kpa); pMax = Math.max(pMax, d.p_kpa);
+  });
+  data.cycle.forEach(c => { hMax = Math.max(hMax, c.h_kjkg); });
+  hMin = Math.floor((hMin - 30) / 50) * 50;
+  hMax = Math.ceil((hMax + 50) / 50) * 50;
+  const lpMin = Math.log10(Math.max(20, pMin * 0.7));
+  const lpMax = Math.log10(pMax * 1.45);
+  const toX = h => L + ((h - hMin) / (hMax - hMin)) * (W - L - R);
+  const toY = p => H - B - ((Math.log10(p) - lpMin) / (lpMax - lpMin)) * (H - T - B);
+
+  // Log-P grid lines
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "11px Consolas"; ctx.fillStyle = "#475569";
+  [50, 100, 200, 500, 1000, 2000, 3000, 5000, 10000].forEach(p => {
+    if (Math.log10(p) >= lpMin && Math.log10(p) <= lpMax) {
+      const y = toY(p);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+      ctx.fillText(p + "kPa", 8, y + 4);
+    }
+  });
+  for (let h = hMin; h <= hMax; h += Math.max(50, Math.round((hMax - hMin) / 10 / 50) * 50)) {
+    const x = toX(h);
+    ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, H - B); ctx.stroke();
+    ctx.fillText(h, x - 12, H - B + 16);
+  }
+
+  // Saturation dome
+  ctx.beginPath();
+  dome.forEach((d, i) => { const x = toX(d.hf), y = toY(d.p_kpa); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  for (let i = dome.length - 1; i >= 0; i--) ctx.lineTo(toX(dome[i].hg), toY(dome[i].p_kpa));
+  ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.fillStyle = "rgba(2,132,199,0.08)"; ctx.fill();
+
+  // Cycle 1->2->3->4->1
+  const cyc = data.cycle;
+  ctx.beginPath();
+  cyc.forEach((p, i) => { const x = toX(p.h_kjkg), y = toY(p.p_kpa); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.closePath();
+  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.8; ctx.stroke();
+  cyc.forEach(p => {
+    const x = toX(p.h_kjkg), y = toY(p.p_kpa);
+    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#dc2626"; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Consolas";
+    ctx.fillText(`${p.id} (${p.t_c}℃)`, x + 8, y - 5);
+  });
+
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4; ctx.strokeRect(L, T, W - L - R, H - T - B);
+  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Microsoft YaHei";
+  ctx.fillText(`${data.refrigerant.code} lgP-h 压焓图 | 蒸发 ${data.t_evap}℃ / 冷凝 ${data.t_cond}℃ | COP=${data.cop_cool}`, L, 20);
+  ctx.fillText("比焓 h (kJ/kg)", W / 2 - 40, H - 8);
+}
+
+// =========================================================================
+// TAB 5: Hydraulics & Thermal
+// =========================================================================
+async function calcDuctAPI() {
+  const body = {
+    q: parseFloat(document.getElementById("d_q").value),
+    shape: document.getElementById("d_shp").value,
+    w: parseFloat(document.getElementById("d_w").value),
+    h: parseFloat(document.getElementById("d_h").value),
+    len: parseFloat(document.getElementById("d_len").value),
+    zeta: parseFloat(document.getElementById("d_z").value)
+  };
+  const r = await (await fetch("/api/duct", { method: "POST", body: JSON.stringify(body) })).json();
+  document.getElementById("ductOut").innerHTML = [
+    ["实际风速 v", r.v_ms + " m/s"], ["当量直径 de", r.de_mm + " mm"],
+    ["比摩阻 Rm", r.rm_pam + " Pa/m"], ["动压 Pd", r.pd_pa + " Pa"],
+    ["管段总阻力", r.dp_total_pa + " Pa"], ["GB50243钢板厚", r.thickness_mm + " mm"]
+  ].map(([k, v]) => `<div class="kv-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+
+async function calcThermalAPI() {
+  const body = {
+    layers: [
+      { name: "主体层", thick_mm: parseFloat(document.getElementById("t_h1").value), lambda: parseFloat(document.getElementById("t_l1").value) },
+      { name: "保温层", thick_mm: parseFloat(document.getElementById("t_h2").value), lambda: parseFloat(document.getElementById("t_l2").value) }
+    ],
+    ti: parseFloat(document.getElementById("t_ti").value),
+    to: parseFloat(document.getElementById("t_to").value),
+    rhi: parseFloat(document.getElementById("t_rh").value)
+  };
+  const r = await (await fetch("/api/thermal", { method: "POST", body: JSON.stringify(body) })).json();
+  document.getElementById("thermalOut").innerHTML = [
+    ["总热阻 R0", r.r0 + " m2·K/W"], ["传热系数 K", r.k_val + " W/(m2·K)"],
+    ["内表面温度 tsi", r.tsi + " ℃"], ["室内露点 td", r.td_in + " ℃"],
+    ["结露判定", r.pass ? "不结露 (合格)" : "内表面结露警告!"]
+  ].map(([k, v]) => `<div class="kv-box"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+}
+
+const DEFAULT_BRANCHES = [
+  { name: "立管/环路-1 (最远)", flow_m3h: 28, dn: 80, len_m: 120, zeta: 12, equip_kpa: 35 },
+  { name: "立管/环路-2 (中区)", flow_m3h: 22, dn: 80, len_m: 85, zeta: 10, equip_kpa: 30 },
+  { name: "立管/环路-3 (近端)", flow_m3h: 18, dn: 65, len_m: 50, zeta: 8, equip_kpa: 28 },
+  { name: "立管/环路-4 (裙房)", flow_m3h: 12, dn: 50, len_m: 35, zeta: 7, equip_kpa: 22 }
+];
+
+async function calcPipeBalanceAPI() {
+  const isHot = document.querySelector('input[name="wtemp"]:checked').value === "hot";
+  const r = await (await fetch("/api/pipe-balance", { method: "POST", body: JSON.stringify({ is_hot: isHot, branches: DEFAULT_BRANCHES }) })).json();
+  document.getElementById("pipeBalBody").innerHTML = r.branches.map((b, idx) => {
+    const src = DEFAULT_BRANCHES[idx];
+    return `<tr><td>${b.name}</td><td>${b.flow_m3h}</td><td>DN${b.dn}</td><td>${src.len_m}</td><td>${src.zeta}</td><td>${src.equip_kpa}</td><td>${b.v_ms}</td><td>${b.rm_pam}</td><td><b>${b.dp_kpa}</b></td><td>${b.excess_kpa}</td><td><b>${b.kv_req}</b></td><td style="color:${b.status.includes('需设') ? '#dc2626' : '#15803d'};font-weight:700;">${b.status}</td></tr>`;
+  }).join("");
+  document.getElementById("pipeBalSummary").innerHTML =
+    `最不利环路阻力 = ${r.dp_max_kpa} kPa | 最大水力不平衡率 = ${r.unbalance}% -> ` +
+    (r.gb50736_pass ? `<span style="color:#15803d;">符合 GB 50736 <=15% 要求</span>` : `<span style="color:#dc2626;">超过 15% 限值，须按上表 Kv 值增设静态/动态水力平衡阀!</span>`);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-page").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(el => el.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  if (btn) btn.classList.add("active");
+}
+
+async function shutdownApp() {
+  if (confirm("确认退出 HVACPro Studio 工作站？")) {
+    await fetch("/api/shutdown", { method: "POST" });
+    document.body.innerHTML = "<div style='padding:40px;font-family:sans-serif;'><h2>HVACPro Studio 工作站已安全关闭，可关闭此标签页。</h2></div>";
+  }
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  bindCanvasEvents();
+  await loadCities();
+  await runProcess();
+  await solveSingleState();
+  await loadRefrigerants();
+  await calcDuctAPI();
+  await calcThermalAPI();
+  await calcPipeBalanceAPI();
+});
+</script>
+</body>
+</html>

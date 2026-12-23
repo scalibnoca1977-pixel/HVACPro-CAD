@@ -5,14 +5,14 @@
 
 // 1. 主功能导航面板 (HV / HVAC)
 hvac_main : dialog {
-  label = "HVACPro 暖通设计工具箱 v1.0";
+  label = "HVACPro 暖通设计工具箱 v2.0 (137项全专业命令)";
   : row {
     : boxed_column {
       label = "功能模块";
       : list_box {
         key = "lst_cat";
-        width = 24;
-        height = 14;
+        width = 26;
+        height = 16;
       }
     }
     : boxed_column {
@@ -312,5 +312,201 @@ hvac_calc_press : dialog {
     : button { key = "btn_tbl";  label = "插入图面表"; width = 12; }
     : button { key = "btn_csv";  label = "导出CSV";    width = 11; }
     : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 9; }
+  }
+}
+
+// 12. CAD 全矢量焓湿图绘制配置面板 (HXTU)
+hvac_psy_chart : dialog {
+  label = "绘制 CAD 全矢量焓湿图 (HXTU - ASHRAE Hyland-Wexler)";
+  : boxed_column {
+    label = "坐标系与海拔设置";
+    : radio_row {
+      label = "焓湿图坐标系";
+      : radio_button { key = "pc_gb";     label = "中国国标 135度斜角 i-d 图"; }
+      : radio_button { key = "pc_ashrae"; label = "ASHRAE 正交 t-d 焓湿图"; }
+    }
+    : row {
+      : edit_box { key = "pc_alt";  label = "工程海拔(m, 0~5000):"; edit_width = 10; }
+      : edit_box { key = "pc_patm"; label = "对应大气压(kPa):";     edit_width = 10; }
+    }
+  }
+  : boxed_column {
+    label = "标准参考区叠加";
+    : toggle { key = "pc_comf"; label = "叠加 GB 50736 冬/夏季人体热舒适区"; }
+    : toggle { key = "pc_dc";   label = "叠加 ASHRAE TC 9.9 数据中心推荐运行区"; }
+  }
+  ok_cancel;
+}
+
+// 13. 六输入模式 14 项湿空气状态点求解器 (HXPT)
+hvac_psy_state : dialog {
+  label = "湿空气 14 项状态点高精度计算器 (HXPT)";
+  : boxed_column {
+    label = "已知参数输入";
+    : popup_list { key = "ps_mode"; label = "输入参数组合:"; edit_width = 34; }
+    : row {
+      : edit_box { key = "ps_v1";  label = "参数1 (t或h):"; edit_width = 10; }
+      : edit_box { key = "ps_v2";  label = "参数2 (RH/tw/td/d/h):"; edit_width = 10; }
+    }
+    : row {
+      : edit_box { key = "ps_alt"; label = "海拔高度(m):"; edit_width = 10; }
+      : edit_box { key = "ps_lbl"; label = "状态点代号:";  edit_width = 10; }
+    }
+  }
+  : boxed_column {
+    label = "全部 14 项热力状态参数 (Hyland-Wexler 真实气体解)";
+    : text { key = "ps_out1"; label = ""; width = 66; }
+    : text { key = "ps_out2"; label = ""; width = 66; }
+    : text { key = "ps_out3"; label = ""; width = 66; }
+  }
+  : row {
+    : button { key = "btn_calc"; label = "求解状态";   width = 12; }
+    : button { key = "btn_plot"; label = "落点焓湿图"; width = 13; }
+    : button { key = "btn_tbl";  label = "插入参数表"; width = 13; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 9; }
+  }
+}
+
+// 14. 夏季一次回风全流程计算器 (HXYC)
+hvac_psy_1ret : dialog {
+  label = "夏季一次回风空气处理过程 (HXYC: W-C-L-O-N)";
+  : boxed_column {
+    label = "设计边界条件";
+    : row {
+      : edit_box { key = "yc_tw";  label = "室外干球tW(℃):"; edit_width = 8; }
+      : edit_box { key = "yc_rhw"; label = "室外湿度(%):";    edit_width = 8; }
+      : edit_box { key = "yc_alt"; label = "海拔(m):";        edit_width = 8; }
+    }
+    : row {
+      : edit_box { key = "yc_tn";  label = "室内干球tN(℃):"; edit_width = 8; }
+      : edit_box { key = "yc_rhn"; label = "室内湿度(%):";    edit_width = 8; }
+      : edit_box { key = "yc_far"; label = "新风比(%):";      edit_width = 8; }
+    }
+    : row {
+      : edit_box { key = "yc_q";  label = "总送风量(m3/h):"; edit_width = 10; }
+      : edit_box { key = "yc_dt"; label = "送风温差(℃):";    edit_width = 8; }
+    }
+  }
+  : boxed_column {
+    label = "空调机组(AHU)冷量/析湿/再热计算结果";
+    : text { key = "yc_out1"; label = ""; width = 68; }
+    : text { key = "yc_out2"; label = ""; width = 68; }
+    : text { key = "yc_out3"; label = ""; width = 68; }
+  }
+  : row {
+    : button { key = "btn_calc"; label = "重新计算";   width = 11; }
+    : button { key = "btn_plot"; label = "绘入焓湿图"; width = 12; }
+    : button { key = "btn_tbl";  label = "插入图面表"; width = 12; }
+    : button { key = "btn_csv";  label = "导出CSV";    width = 10; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 8; }
+  }
+}
+
+// 15. 机电抗震支吊架计算器 (KZJS - GB 50981-2014)
+hvac_calc_seismic : dialog {
+  label = "机电抗震支吊架水平力计算与统计 (KZJS - GB 50981)";
+  : boxed_column {
+    label = "抗震设防参数";
+    : popup_list { key = "kz_deg"; label = "抗震设防烈度:"; edit_width = 24; }
+    : edit_box   { key = "kz_wt";  label = "单架承担管线及介质总重(kg):"; edit_width = 10; }
+    : toggle     { key = "kz_smoke"; label = "防排烟/消防系统风管 (功能系数 gamma=1.4)"; }
+  }
+  : boxed_column {
+    label = "水平地震力计算结果";
+    : text { key = "kz_out1"; label = ""; width = 62; }
+    : text { key = "kz_out2"; label = ""; width = 62; }
+  }
+  : row {
+    : button { key = "btn_calc"; label = "计算水平力"; width = 14; }
+    : button { key = "btn_bom";  label = "统计支架BOM"; width = 15; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 10; }
+  }
+}
+
+// 16. 围护结构热工 K 值与结露验算器 (RGK - GB 50176-2016)
+hvac_calc_thermal : dialog {
+  label = "围护结构传热系数 K 值与防结露验算 (RGK - GB 50176)";
+  : boxed_column {
+    label = "复合构造各层 (厚度mm / 导热系数 W/(m·K))";
+    : row {
+      : edit_box { key = "rg_t1"; label = "主体层厚(mm):"; edit_width = 8; }
+      : edit_box { key = "rg_l1"; label = "导热系数1:";    edit_width = 8; }
+    }
+    : row {
+      : edit_box { key = "rg_t2"; label = "保温层厚(mm):"; edit_width = 8; }
+      : edit_box { key = "rg_l2"; label = "导热系数2:";    edit_width = 8; }
+    }
+    : row {
+      : edit_box { key = "rg_t3"; label = "抹灰层厚(mm):"; edit_width = 8; }
+      : edit_box { key = "rg_l3"; label = "导热系数3:";    edit_width = 8; }
+    }
+    : row {
+      : edit_box { key = "rg_ti"; label = "室内温度(℃):"; edit_width = 7; }
+      : edit_box { key = "rg_to"; label = "室外温度(℃):"; edit_width = 7; }
+      : edit_box { key = "rg_rh"; label = "室内RH(%):";    edit_width = 7; }
+    }
+  }
+  : boxed_column {
+    label = "热工与结露验算结果";
+    : text { key = "rg_out1"; label = ""; width = 62; }
+    : text { key = "rg_out2"; label = ""; width = 62; }
+  }
+  : row {
+    : button { key = "btn_calc"; label = "计算验算";   width = 14; }
+    : button { key = "btn_tbl";  label = "插入热工表"; width = 14; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 10; }
+  }
+}
+
+// 17. 多支路水力平衡与平衡阀 Kv 计算器 (SLPH)
+hvac_calc_balance : dialog {
+  label = "水系统多支路水力平衡与平衡阀选型 (SLPH - GB 50736)";
+  : boxed_column {
+    label = "并联支路流量(m3/h)与计算阻力(kPa)";
+    : row {
+      : edit_box { key = "ph_q1";  label = "支路1流量:"; edit_width = 9; }
+      : edit_box { key = "ph_dp1"; label = "支路1阻力(kPa):"; edit_width = 9; }
+    }
+    : row {
+      : edit_box { key = "ph_q2";  label = "支路2流量:"; edit_width = 9; }
+      : edit_box { key = "ph_dp2"; label = "支路2阻力(kPa):"; edit_width = 9; }
+    }
+    : row {
+      : edit_box { key = "ph_q3";  label = "支路3流量:"; edit_width = 9; }
+      : edit_box { key = "ph_dp3"; label = "支路3阻力(kPa):"; edit_width = 9; }
+    }
+  }
+  : boxed_column {
+    label = "不平衡率校核与平衡阀 Kv 值";
+    : text { key = "ph_out1"; label = ""; width = 64; }
+    : text { key = "ph_out2"; label = ""; width = 64; }
+  }
+  : row {
+    : button { key = "btn_calc"; label = "计算平衡";   width = 12; }
+    : button { key = "btn_tbl";  label = "插入图面表"; width = 12; }
+    : button { key = "btn_csv";  label = "导出CSV";    width = 11; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 9; }
+  }
+}
+
+// 18. 350+ 国标 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
+hvac_block_browser : dialog {
+  label = "HVACPro 350+ 国标暖通 DXF 图块 / 详图 / 焓湿图库 (HVBLK)";
+  : row {
+    : popup_list { key = "blk_cat"; label = "图库分类:"; edit_width = 20; }
+    : edit_box   { key = "blk_search"; label = "关键词筛选:"; edit_width = 16; }
+    : button     { key = "btn_filter"; label = "筛选"; width = 8; }
+  }
+  : list_box {
+    key = "blk_list";
+    width = 68;
+    height = 14;
+  }
+  : text { key = "blk_stat"; label = ""; width = 68; }
+  : row {
+    : edit_box { key = "blk_scale"; label = "插入比例:"; edit_width = 8; }
+    : edit_box { key = "blk_rot";   label = "旋转角(度):"; edit_width = 8; }
+    : button   { key = "btn_ins";   label = "插入图纸"; is_default = true; width = 14; }
+    : button   { key = "cancel";    label = "关闭"; is_cancel = true; width = 10; }
   }
 }

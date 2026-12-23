@@ -1,56 +1,45 @@
-# HVACPro — 建筑设计院暖通空调全版本 CAD 插件
+# HVACPro — 建筑设计院暖通空调全专业 CAD 插件与焓湿图工作站 (v2.0.0)
 
-[![CI](https://github.com/hvacpro/HVACPro-CAD/actions/workflows/ci.yml/badge.svg)](https://github.com/hvacpro/HVACPro-CAD/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![AutoCAD Compatibility](https://img.shields.io/badge/CAD-AutoCAD%202004--2027%2B%20%7C%20LT%202024%2B%20%7C%20ZWCAD%20%7C%20GstarCAD-brightgreen.svg)]()
+[![Commands](https://img.shields.io/badge/CAD%20Commands-137-orange.svg)]()
+[![Psychrometric Engine](https://img.shields.io/badge/Psychrometrics-ASHRAE%20Hyland--Wexler%20%2B%20GB%20135%C2%B0%20i--d-0284c7.svg)]()
 
-面向中国建筑设计院暖通空调专业工程师的轻量、实用、全版本兼容 CAD 施工图辅助设计与计算插件。汇总并整合天正暖通、鸿业暖通、浩辰暖通、董师傅设计助手及源泉建筑等成熟工具的高频核心功能，共包含 **11 大功能模块、75 个专业命令**。
-
----
-
-## 核心特性
-
-- **全版本 CAD 兼容**：纯标准 AutoLISP + 原生 DCL + 经典 MNU 菜单 + Autodesk `.bundle`，零 ObjectARX / .NET / ActiveX 依赖，通用于 **AutoCAD 2004 ~ 2027+**（32/64位）、**AutoCAD LT 2024+**、**中望 CAD (ZWCAD)**、**浩辰 CAD (GstarCAD)** 与 **BricsCAD**。
-- **UTF-8 / GBK 自动识别零乱码**：入口引导器为 100% 纯 ASCII，启动时依据 `LISPSYS` 自动加载对应编码模块，彻底解决新旧版本 CAD 中文命令行与对话框乱码问题。
-- **原生图元无代理对象**：全部风管、水管、风口、阀门、设备均使用标准 CAD 直线/多段线/圆弧/文字生成，发图给建筑、结构、审图单位无需安装任何插件即可原样打开；同时附加 `HVACPRO` XDATA 工程属性，实现智能标注与一键材料统计。
-- **严格依据现行中国国家标准**：内置 `GB/T 50114-2010`（暖通制图与图层）、`GB 50243-2016`（风管模数与表 4.2.3-1 钢板厚度）、`GB 50736-2012`（冷热负荷与换气指标）、`GB 51251-2017` & `20K607`（机械排烟、加压送风、自然排烟与 30m 保护半径强条校核）。
-- **界面简洁干练**：无冗余花哨样式，提供分类导航面板（`HV`）、顶部【暖通设计】下拉菜单、快捷工具栏及短命令别名（`FD`/`SG`/`FK`/`FLJS`/`PYJS` 等）。
+**HVACPro** 是一套面向中国建筑设计院暖通空调（HVAC）工程师的开源全专业 CAD 插件与离线工程计算套件。坚持**简洁、干净、实用工程风**，零 ActiveX/COM/ARX 绑定，自动适配 **AutoCAD 2004–2027+、AutoCAD LT 2024+、中望 CAD、浩辰 CAD、BricsCAD** 及 UTF-8 / GBK 双编码环境。
 
 ---
 
-## 功能模块一览（75 个命令）
+## 核心能力一览 (v2.0.0)
 
-| 模块 | 代表命令 | 核心覆盖内容 |
+| 能力维度 | 规格指标 | 核心亮点 |
 | :--- | :--- | :--- |
-| **1. 系统配置与标准** | `HV`, `HVSET`, `HVLAY`, `HVMENU`, `HVENC` | 分类总览面板、比例与字高联动设置、一键 27 个国标图层、菜单加载、编码切换 |
-| **2. 风管系统 (12)** | `FD`, `FDS`, `FDWT`, `FDST`, `FDBJ`, `FDBW`, `FDLG`, `FDRG`, `FDFW`, `FDJY`, `FDFL`, `FDED` | 双线矩形/圆风管自动圆弧弯头、单转双、三通四通、大小头/天圆地方、保温层、立风管、软风管、绕梁翻弯、静压箱、法兰分节、风管属性刷 |
-| **3. 风口与设备 (8)** | `FK`, `FKJB`, `FVAL`, `FP`, `FJ`, `SBJC`, `PYAN`, `FKLG` | 9 种国标风口、房间矩形均布、70/280℃防火阀与风阀、风机盘管按冷量选型连风口、AHU/风机/水泵/冷机图库、设备基础、排烟手动按钮、风口连支管 |
-| **4. 水管/采暖/VRV (8)** | `SG`, `SGLG`, `SVAL`, `SRQ`, `DNPG`, `VRV`, `SGZD`, `SGTG` | 单/双/三管并行绘制、立管递增编号、9 种水阀、散热器选片沿窗布置、回字形/蛇形地暖盘管(超120m预警)、多联机冷媒管与分歧管、管线交叉遮挡打断、穿墙套管/预留洞 |
-| **5. 专业计算 (5)** | `FLJS`, `SLJS`, `FHJS`, `HXJS`, `SBJS` | 风管水力与国标选型、水管水力与管径选型、19类房间冷热负荷/新风估算(支持拾取闭合面积)、湿空气焓湿图与处理过程、水泵/风机/膨胀水箱选型 |
-| **6. 防排烟专项 (4)** | `PYJS`, `JYJS`, `ZRPY`, `FYSC` | GB 51251-2017 机械排烟与 Vmax 校核、机械加压送风与表 3.4.2 查表、自然排烟开窗折算、30m 保护半径核查与 20K607 强条自检表 |
-| **7. 专业标注 (8)** | `FDBZ`, `SGBZ`, `FJBZ`, `FKBZ`, `BGBZ`, `FLJT`, `SBBH`, `BZDQ` | 风管/水管/风口自动读属性引注、管道坡度箭头、房间批量通风标注、标高符号与批量升降标高、流向箭头、自动递增编号、文字一键对齐整理 |
-| **8. 系统原理图 (4)** | `XTPY`, `XTLRY`, `XTCN`, `XTVRV` | 防排烟竖向立管系统图、1~4 台冷机冷热源原理图、采暖/空调水立管展开图、多联机竖向系统原理图 |
-| **9. 算量与说明 (5)** | `CLFG`, `CLSG`, `CLSB`, `CLTJ`, `SJSM` | 风管展开面积与 GB 50243 钢板厚度统计(+CSV)、水管长度统计(+CSV)、设备阀件材料表(+CSV)、通用线长面积按层统计、国标施工图设计说明 |
-| **10. 管井与提资 (3)** | `GJJC`, `CGJC`, `TZKD` | 多楼层管井轴网对齐与风井风速校核、重管重线检测高亮与清理、结构预留洞口与套管提资汇总表(+CSV) |
-| **11. 通用效率工具 (11)** | `DTCL`, `Z0`, `ZTTH`, `QLTU`, `TCGB`~`TCCZ`, `WZJS`, `TKCR` | 建筑底图一键变淡灰锁定、全图 Z 轴归零、字体批量替换修乱码、深度清图、图层开关孤立冻结、图面数字求和/乘除、国标 A0~A3 图框与图纸目录 |
-
-完整调研与命令明细请参阅 [docs/调研报告与功能清单.md](docs/调研报告与功能清单.md) 与 [docs/使用说明书.md](docs/使用说明书.md)。
+| **纯 AutoLISP CAD 核心引擎** | **18 模块 · 137 项命令 · 18 个 DCL 面板** | 覆盖风管、风口阀门、水管采暖、多联机、水力计算、防排烟 (GB 51251)、洁净室 (GB 50073)、机电抗震 (GB 50981)、声学 (ISO NR)、建筑热工 (GB 50176)、系统图、材料表 CSV 与 25 项设计院通用效率工具 |
+| **世界级焓湿图双引擎** | **CAD 矢量引擎 + 原生桌面工作站 (Go)** | 对标 **HDPsyChart / CYTSoft / Daikin**：ASHRAE Hyland-Wexler 真实气体方程、**国标 135° 斜角 $i$-$d$ 图** & **ASHRAE 正交 $t$-$d$ 图**、0~5000m 海拔修正、全部 **12 种空气处理过程**、实时光标 15 物性读数、一键导出 AutoCAD 矢量 DXF / PNG / CSV |
+| **10 种制冷剂压焓图 ($\lg P$-$h$)** | **NIST 标定物性 + 单级压缩循环计算** | 支持 R410A / R32 / R134a / R407C / R22 / R290 / R717 / R744 / R1234yf / R1233zd(E) 交互循环与 COP/压比/排气温度核算 |
+| **463 份 AutoCAD 标准 DXF 图库** | **413 图块 + 40 详图 + 10 多海拔焓湿图** | CAD 内输入 `HVBLK` 分类检索一键插入，兼容 AutoCAD 2004–2027+ 及国产 CAD |
+| **离线暖通工程数据库** | **SQLite + 7 份 CSV + JSON (50,000+ 行)** | 全国 **358 城市** GB 50736 气象参数、17,184 条逐时工况、25,760 条多海拔焓湿查算表、2,198 条设备选型库、1,012 条热工材料、347 条局阻系数、222 条国标强条 |
+| **300+ DPI 工程级打印图册** | **46 张 A3 高清 PNG 挂图与详图集** | 16 张 0~4500m 焓湿图、10 张制冷剂压焓图、10 张规范/水力/声学/地暖挂图、10 册 40 套施工大样图集 |
 
 ---
 
-## 快速安装与打包
+## 快速构建与测试
 
-### 直接使用（普通设计师）
-运行构建脚本或下载发布目录 `HVACPro_CAD_Plugin/`：
-1. **AutoCAD 2012 ~ 2027+ / LT 2024+**：双击 `一键安装.bat`，重启 CAD 后输入 `HV`（输入 `HVMENU` 加载顶部下拉菜单）。
-2. **AutoCAD 2004 ~ 2011 / 中望 CAD / 浩辰 CAD**：直接将 `拖入CAD安装.lsp` 拖入 CAD 绘图区即可。
+### 环境要求
+- Python 3.10+（需 `Pillow` 用于渲染 300 DPI 参考图册：`pip install pillow`）
+- Go 1.22+（用于交叉编译 Windows x64/x86 独立桌面工作站 `HVACPro Studio`）
 
-### 从源码构建与运行测试（开发者）
+### 一键运行全量测试
 ```bash
-# 1. 运行全部自动化单元测试 (语法/兼容性/DCL/MNU/XML/GBK编码/暖通国标计算实测)
+# 1. AutoLISP 语法、双编码安全、DCL/MNU/XML 校验与暖通物理单元测试
 python3 -m unittest discover -s tests -v
 
-# 2. 生成可直接用于 CAD 的双编码发布包 (输出至 ../HVACPro_CAD_Plugin)
-python3 scripts/build_release.py
+# 2. Go 焓湿图 Hyland-Wexler、12 过程、制冷剂、水力与 DXF 导出单元测试
+cd studio && go test -v ./...
+```
+
+### 一键构建完整发布包 (`HVACPro_CAD_Plugin/`)
+```bash
+python3 scripts/build_release.py --out ../HVACPro_CAD_Plugin
 ```
 
 ---
@@ -60,22 +49,38 @@ python3 scripts/build_release.py
 ```text
 HVACPro_GitHub_Repo/
 ├── src/
-│   ├── HVACPro.lsp                # 纯 ASCII 全版本自适应入口引导器
-│   ├── Install_HVACPro.lsp        # 纯 ASCII 拖入即用安装器
-│   ├── core/                      # 13 个模块化核心 AutoLISP 源码 (UTF-8 单一真理源)
-│   ├── ui/hvacpro.dcl             # 11 个原生 CAD 工程风对话框
-│   ├── menu/HVACPro.mnu           # 顶部下拉菜单与常用工具栏
-│   └── bundle/PackageContents.xml # Autodesk ApplicationPlugins 自动加载清单
-├── installer/                     # Windows 一键安装 / 卸载脚本
-├── scripts/build_release.py       # UTF-8/GBK 双编码构建与安全校验打包脚本
-├── tests/                         # 自动化测试套件 (含 Python AutoLISP 求值器与国标算例测试)
-├── docs/                          # 调研报告、完整使用说明书、快捷键速查表、开发架构文档
-├── .github/                       # GitHub Actions CI 工作流与 Issue 模板
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-└── LICENSE
+│   ├── HVACPro.lsp                # 纯 ASCII 全版本自适应引导器 (UTF-8 / GBK 自动分流)
+│   ├── Install_HVACPro.lsp        # 纯 ASCII 拖入式零配置安装器
+│   ├── core/                      # 18 个纯标准 AutoLISP 核心业务模块 (00_compat ~ 17_cad_pro_tools)
+│   ├── ui/hvacpro.dcl             # 18 个简洁工程风原生 CAD DCL 对话框
+│   ├── menu/HVACPro.mnu           # 经典顶部【暖通设计】下拉菜单与快捷工具栏
+│   └── bundle/PackageContents.xml # AutoCAD 2012-2027+ 标准 .bundle 清单 (137 命令)
+├── studio/                        # Go 1.24 原生桌面焓湿图与工程计算工作站源码
+│   ├── main.go                    # 嵌入式零依赖本地服务与跨平台浏览器启动器
+│   ├── psychro.go                 # ASHRAE Hyland-Wexler 真实气体与 12 种空气处理过程引擎
+│   ├── refrigerants.go            # 10 种制冷剂 NIST 标定物性与蒸气压缩循环求解器
+│   ├── hydraulics.go              # 风管/水管多支路平衡与 GB 50176 热工验算
+│   ├── dxf_export.go              # 纯 Go AutoCAD R2000 矢量 DXF 焓湿图与过程导出器
+│   ├── psychro_test.go            # Go 单元测试套件
+│   └── static/                    # 嵌入前端 Canvas 工作台与全国 358 城 JSON 气象库
+├── scripts/
+│   ├── build_release.py           # 一键构建完整发布包 (双编码 + 交叉编译 + 图库 + 数据库 + 图册)
+│   ├── generate_database.py       # 离线 SQLite + CSV + JSON 工程数据库生成器
+│   ├── generate_dxf_library.py    # 463 份 AutoCAD DXF 图块/详图/多海拔焓湿图生成器
+│   └── generate_charts.py         # 46 张 300+ DPI A3 工程挂图与详图集渲染器
+├── installer/                     # Windows 一键安装 / 卸载 / Studio 启动批处理脚本
+├── docs/                          # 深度调研报告、完整使用说明书、137 项快捷键速查表、架构文档
+└── tests/                         # Python AutoLISP 解释器与全量自动化测试套件
 ```
 
-## 开源协议
+---
 
-本项目基于 [MIT License](LICENSE) 开源发布，欢迎建筑设计院暖通同行自由使用、二次开发与提交 PR。
+## 文档导航
+- [完整使用说明书](docs/使用说明书.md)
+- [137 项 CAD 命令快捷键速查表](docs/快捷键速查表.txt)
+- [深度调研报告与功能清单](docs/调研报告与功能清单.md)
+- [全版本 CAD 适配与开发架构说明](docs/开发与适配架构说明.md)
+- [版本变更日志](CHANGELOG.md)
+
+## License
+MIT License — 详见 [LICENSE](LICENSE)。

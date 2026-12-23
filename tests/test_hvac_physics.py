@@ -34,6 +34,9 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         cls.env.load_file(str(CORE_DIR / "01_standards.lsp"))
         cls.env.load_file(str(CORE_DIR / "05_pipe.lsp"))
         cls.env.load_file(str(CORE_DIR / "11_audit.lsp"))
+        cls.env.load_file(str(CORE_DIR / "13_psychro_cad.lsp"))
+        cls.env.load_file(str(CORE_DIR / "14_cleanroom_seismic.lsp"))
+        cls.env.load_file(str(CORE_DIR / "15_hydronic_heating.lsp"))
 
     def test_compat_string_xdata_and_shoelace_area(self) -> None:
         self.assertEqual(self.env.run('(hvac:str-trim "  SF-1  ")'), "SF-1")
@@ -154,6 +157,70 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         self.assertAlmostEqual(off[1][0], 900.0, places=3)
         self.assertAlmostEqual(off[1][1], 100.0, places=3)
         self.assertAlmostEqual(off[2][0], 900.0, places=3)
+
+    def test_v2_psychro_hyland_wexler_and_1st_return(self) -> None:
+        # Sea-level ASHRAE 25 C, 50% RH -> d~9.9 g/kg, h~50.3 kJ/kg, twb~17.9 C, tdp~13.8 C
+        st = alist_to_dict(self.env.run('(hvac:psy-solve "TDB_RH" 25.0 50.0 101.325)'))
+        self.assertAlmostEqual(st["D"], 9.9, delta=0.2)
+        self.assertAlmostEqual(st["H"], 50.3, delta=0.5)
+        self.assertAlmostEqual(st["TWB"], 17.9, delta=0.3)
+        self.assertAlmostEqual(st["TDP"], 13.85, delta=0.3)
+
+        # Cross-mode check: solving by TDB_TWB reproduces same RH
+        st2 = alist_to_dict(self.env.run(f'(hvac:psy-solve "TDB_TWB" 25.0 {st["TWB"]:.4f} 101.325)'))
+        self.assertAlmostEqual(st2["RH"], 50.0, delta=0.5)
+
+        # High-altitude Lhasa 3650m -> Patm ~ 64.5 kPa
+        patm_lhasa = self.env.run("(hvac:alt-to-patm 3650.0)")
+        self.assertAlmostEqual(patm_lhasa, 64.5, delta=0.6)
+
+        # Summer 1st return air process W(33.5C/65%) + N(26C/55%), 25% FA, Q=15000 m3/h
+        r1 = alist_to_dict(self.env.run("(hvac:psy-1st-return 33.5 65.0 26.0 55.0 0.25 15000.0 10.0 90.0 101.325)"))
+        self.assertGreater(r1["QCOOL"], 100.0)
+        self.assertLess(r1["QCOOL"], 260.0)
+        self.assertGreater(r1["WCOND"], 20.0)
+        self.assertGreater(r1["SHR"], 0.4)
+        self.assertLessEqual(r1["SHR"], 1.0)
+
+    def test_v2_cleanroom_seismic_thermal_and_hydronics(self) -> None:
+        # GB 50073 ISO 7 cleanroom 60m2 x 3m = 180 m3, 25 ACH => 4500 m3/h => 5 FFUs @ 1000 m3/h
+        cr = alist_to_dict(self.env.run("(hvac:calc-cleanroom 2 60.0 3.0 10 1000.0)"))
+        self.assertAlmostEqual(cr["QSUP"], 4500.0, places=1)
+        self.assertEqual(cr["FFU"], 5)
+
+        # GB 50981 seismic force: 7 deg (alpha=0.08), 500 kg, SMOKE (gamma=1.4)
+        kz = alist_to_dict(self.env.run('(hvac:calc-seismic-force 7 500.0 "SMOKE")'))
+        self.assertAlmostEqual(kz["ALPHAMAX"], 0.08, places=4)
+        self.assertAlmostEqual(kz["GAMMA"], 1.4, places=4)
+        self.assertGreater(kz["F_KN"], 1.0)
+
+        # Acoustics dB addition: 60 dB + 60 dB = 63.01 dB
+        db = self.env.run("(hvac:db-sum '(60.0 60.0))")
+        self.assertAlmostEqual(db, 63.01, delta=0.05)
+
+        # GB 50176 wall K & condensation: 200mm AAC (0.22) + 60mm XPS (0.030) + 20mm mortar (0.93)
+        th = alist_to_dict(self.env.run("(hvac:calc-wall-k '((200 0.22) (60 0.030) (20 0.93)) 20.0 -10.0 55.0)"))
+        self.assertLess(th["K"], 0.35)
+        self.assertEqual(th["OK"], 1)
+
+        # Anti-condensation minimum insulation thickness for 7C pipe in 32C/75%RH ambient
+        ins = alist_to_dict(self.env.run("(hvac:calc-condensation-insul 32.0 75.0 7.0 0.036 8.14)"))
+        self.assertGreater(ins["THICK"], 15.0)
+        self.assertLess(ins["THICK"], 45.0)
+
+        # Hydronic balancing & VRV safety & condensate DN
+        bal = alist_to_dict(self.env.run("(hvac:calc-hydronic-balance 25.0 48.0 20.0 34.0 15.0 24.0)"))
+        self.assertAlmostEqual(bal["UNBAL"], 50.0, places=1)
+        self.assertGreater(bal["KV3"], 10.0)
+
+        vrv_ok = alist_to_dict(self.env.run('(hvac:calc-vrv-safety "R410A" 10.0 12.0 2.8)'))
+        self.assertEqual(vrv_ok["OK"], 1)
+        vrv_bad = alist_to_dict(self.env.run('(hvac:calc-vrv-safety "R32" 10.0 12.0 2.8)'))
+        self.assertEqual(vrv_bad["OK"], 0)
+
+        self.assertEqual(self.env.run("(hvac:condensate-dn 5.0)"), 20)
+        self.assertEqual(self.env.run("(hvac:condensate-dn 45.0)"), 32)
+        self.assertEqual(self.env.run("(hvac:condensate-dn 300.0)"), 50)
 
 
 if __name__ == "__main__":

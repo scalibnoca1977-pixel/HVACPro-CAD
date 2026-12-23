@@ -84,7 +84,7 @@ class TestLispSyntaxAndCompatibility(unittest.TestCase):
                         self.fail(f"Duplicate defun {fn_name} in {path.name} and {seen[fn_name]}")
                     seen[fn_name] = path.name
         commands = sorted(k[2:] for k in seen if k.startswith("C:"))
-        self.assertGreaterEqual(len(commands), 70, f"Expected >=70 CAD commands, got {len(commands)}")
+        self.assertGreaterEqual(len(commands), 135, f"Expected >=135 CAD commands, got {len(commands)}")
 
     def test_no_nested_defuns(self) -> None:
         def scan_nested(expr: object, fname: str, depth: int) -> None:
@@ -121,13 +121,13 @@ class TestLispSyntaxAndCompatibility(unittest.TestCase):
         # 2. Check HVACPro.mnu commands all exist in LISP
         mnu_text = (SRC_DIR / "menu/HVACPro.mnu").read_text(encoding="utf-8")
         mnu_cmds = {m.upper() for m in re.findall(r"\^C\^C([A-Za-z0-9_]+);", mnu_text)}
-        self.assertGreaterEqual(len(mnu_cmds), 70)
+        self.assertGreaterEqual(len(mnu_cmds), 134)
         self.assertEqual(mnu_cmds - defined_cmds, set(), f"Undefined commands in MNU: {mnu_cmds - defined_cmds}")
 
         # 3. Check *hvac-cmd-catalog* in 02_settings.lsp commands all exist in LISP
         settings_text = (SRC_DIR / "core/02_settings.lsp").read_text(encoding="utf-8")
         cat_cmds = {m.upper() for m in re.findall(r'\.\s*"([A-Z0-9]+)"\)', settings_text)}
-        self.assertGreaterEqual(len(cat_cmds), 68)
+        self.assertGreaterEqual(len(cat_cmds), 132)
         self.assertEqual(cat_cmds - defined_cmds, set(), f"Undefined commands in HV catalog: {cat_cmds - defined_cmds}")
 
 

@@ -212,7 +212,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "1.0.0")
+  (setq *hvac-version* "2.0.0")
   (setq modules
     (list
       "00_compat.lsp"
@@ -228,6 +228,11 @@
       "10_takeoff.lsp"
       "11_audit.lsp"
       "12_utils.lsp"
+      "13_psychro_cad.lsp"
+      "14_cleanroom_seismic.lsp"
+      "15_hydronic_heating.lsp"
+      "16_details_blocks.lsp"
+      "17_cad_pro_tools.lsp"
     )
   )
   (setq ok-cnt 0 fail-cnt 0)

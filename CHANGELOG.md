@@ -1,21 +1,24 @@
-# 更新日志 (Changelog)
+# 更新日志 (CHANGELOG)
+
+## [2.0.0] - 2026-12-23 (企业级全面升级版)
+### 新增 — 世界级焓湿图双引擎 (对标 HDPsyChart / CYTSoft / Daikin)
+- **CAD 矢量焓湿图引擎 (`13_psychro_cad.lsp`, 12 项新命令)**：
+  - 新增 `HXTU`（直接在 CAD 中绘制中国国标 135° 斜角 $i$-$d$ 与 ASHRAE 正交 $t$-$d$ 全矢量焓湿图，支持 0~5000m 海拔修正及 GB 50736 舒适区 / ASHRAE TC 9.9 数据中心区叠加）。
+  - 新增 `HXPT`（6 种输入组合求解 14 项 Hyland-Wexler 真实气体湿空气物性）、`HXMIX`（绝热混合+冬季结雾判定）、`HXYC`（夏季一次回风 W-C-L-O-N + CSV）、`HXEC`（二次回风零再热）、`HXFP`（DOAS+FCU）、`HXDONG`（冬季加热与蒸汽/湿膜加湿）、`HXZL`（转轮除湿低露点工艺）、`HXHR`（全热/显热回收与防结霜）、`HXADP`（机器露点 ADP/旁通系数 ABF 与真实微弯表冷轨迹）、`HXCITY`（全国 40 城气象速查落点）、`HXSTUDIO`（一键启动原生桌面工作站）。
+- **HVACPro Studio 原生桌面工作站 (`studio/`, Go 交叉编译 Windows x64 & x86 零依赖可执行程序)**：
+  - 60fps HTML5 Canvas 交互式双坐标系焓湿图 + 实时光标 15 物性读数 + 点击自定义钉点 + 12 种空气处理过程 + 全国 **358 城市**气象一键套用 + **10 种制冷剂**交互 $\lg P$-$h$ 压焓图 + 多支路水力平衡与热工计算 + **一键导出 AutoCAD 矢量 DXF / 高清 PNG / Excel CSV**。
+
+### 新增 — 洁净室、机电抗震、声学、建筑热工与专项计算 (22 项新命令)
+- **`14_cleanroom_seismic.lsp` (10 项)**：`JJJS`, `JJFFU`, `JJYC`（GB 50073 洁净室与手术室）、`KZFG`, `KZSG`, `KZJS`（GB 50981 机电抗震支吊架自动判定、布点、水平地震力与 BOM/CSV）、`ZSJS`, `ZSNR`（空调噪声衰减/叠加、消声器选型与 ISO NR 曲线）、`RGK`, `RGLD`（GB 50176 围护结构 K 值结露验算与管道防结露保温厚度）。
+- **`15_hydronic_heating.lsp` (12 项)**：`SLPH`（多支路水力平衡 <=15% 与平衡阀 Kv + CSV）、`FSQ`（分集水器核算与详图）、`LQT`（冷却塔补水量）、`LMCZ`（多联机 R410A/R32 冷媒安全浓度强条校核）、`BHRQ`（板换 LMTD）、`GWRP`（热膨胀补偿器）、`GLF`（锅炉房核算）、`LKFH`（冷库负荷）、`ZXD`（减振器隔振率）、`FLPH`（风管平衡）、`DWJS`（GB 50736 冷凝水管选径）、`FGBZ2`（风管中心线提取）。
+
+### 新增 — 463 份 DXF 图库、15 套施工大样与设计院效率套件 (28 项新命令)
+- **`16_details_blocks.lsp` (16 项)**：`HVBLK`（可视化分类搜索/插入全部 463 份 DXF 图块/详图/多海拔焓湿图）+ `DYFCU`~`DYAHU` 15 套一键大样详图生成。
+- **`17_cad_pro_tools.lsp` (12 项)**：`PLHB`, `WZSH`, `WZZG`, `WZTZ`, `MJLE`, `KBTJ`, `KTH`, `TXJX`, `SYBX`, `BLTZ`, `TCGL`, `HVHELP`。
+
+### 新增 — 离线工程数据库与 300+ DPI 工程级参考图册
+- 离线 SQLite 数据库 `hvacpro_engineering.db`（4.84 MB）+ 7 份 Excel CSV + JSON：358 城气象、17,184 条逐时工况、25,760 条多海拔焓湿查算表、2,893 条制冷剂物性、2,198 条设备选型库、1,012 条热工材料、347 条局阻系数、222 条国标强条。
+- 46 张 300+ DPI A3 工程级打印图册（16 张 0~4500m 焓湿图、10 张制冷剂压焓图、10 张设计院规范/水力/声学/地暖挂图、10 册 40 套施工大样图集）+ 离线可检索 HTML 交互使用说明书。
 
 ## [1.0.0] - 2026-12-23
-
-### 新增
-- 完成全版本通用纯 AutoLISP 架构，零 ActiveX/COM 依赖，支持 AutoCAD 2004-2027+、AutoCAD LT 2024+、中望 CAD、浩辰 CAD 与 BricsCAD。
-- 新增纯 ASCII 入口引导器与 UTF-8/GBK 双编码自动识别加载机制，彻底消除新旧 CAD 中文乱码。
-- 新增 11 大暖通专业模块、共 75 个施工图绘图与计算命令：
-  - 系统配置与导航：`HV`, `HVAC`, `HVSET`, `HVLAY`, `HVMENU`, `HVENC`, `HVRELOAD`
-  - 风管系统：`FD`, `FDS`, `FDWT`, `FDST`, `FDBJ`, `FDBW`, `FDLG`, `FDRG`, `FDFW`, `FDJY`, `FDFL`, `FDED`
-  - 风口阀门设备：`FK`, `FKJB`, `FVAL`, `FP`, `FJ`, `SBJC`, `PYAN`, `FKLG`
-  - 水管采暖多联机：`SG`, `SGLG`, `SVAL`, `SRQ`, `DNPG`, `VRV`, `SGZD`, `SGTG`
-  - 工程计算：`FLJS`, `SLJS`, `FHJS`, `HXJS`, `SBJS`
-  - 防排烟专项 (GB 51251-2017)：`PYJS`, `JYJS`, `ZRPY`, `FYSC`
-  - 专业标注：`FDBZ`, `SGBZ`, `FJBZ`, `FKBZ`, `BGBZ`, `FLJT`, `SBBH`, `BZDQ`
-  - 系统原理图：`XTPY`, `XTLRY`, `XTCN`, `XTVRV`
-  - 算量材料表与设计说明：`CLFG`, `CLSG`, `CLSB`, `CLTJ`, `SJSM`
-  - 管井校核与提资：`GJJC`, `CGJC`, `TZKD`
-  - 设计院通用效率工具：`DTCL`, `Z0`, `ZTTH`, `QLTU`, `TCGB`, `TCGD`, `TCKQ`, `TCJD`, `TCCZ`, `WZJS`, `TKCR`
-- 新增 11 个原生工程风 DCL 对话框、顶部【暖通设计】下拉菜单与常用工具栏。
-- 新增自动化构建脚本 `scripts/build_release.py`、Windows 一键安装/卸载脚本与全套单元测试套件。
+- 初始版本：13 个纯 AutoLISP 模块、75 项暖通 CAD 命令、11 个 DCL 对话框、全版本双编码自动适配引擎与一键安装/拖入式安装器。

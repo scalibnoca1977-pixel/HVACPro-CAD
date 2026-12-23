@@ -55,7 +55,7 @@ class TestDclMenuAndBundle(unittest.TestCase):
         self.assertEqual(cleaned.count("{"), cleaned.count("}"), "DCL brace count mismatch")
 
         dialogs = parse_dcl_dialogs(dcl_text)
-        self.assertGreaterEqual(len(dialogs), 11)
+        self.assertGreaterEqual(len(dialogs), 18)
 
         # Verify every hvac:open-dialog and every get_tile/set_tile/action_tile/populate-list key
         for lsp in sorted((SRC_DIR / "core").glob("*.lsp")):
