@@ -23,19 +23,67 @@
   )
 )
 
-(defun hvac-inst:find-loader (/ base p1 p2 p3)
-  (setq p1 (findfile "HVACPro.bundle/Contents/HVACPro.lsp"))
-  (setq p2 (findfile "Contents/HVACPro.lsp"))
-  (setq p3 (findfile "HVACPro.lsp"))
-  (cond
-    (p1 p1)
-    (p2 p2)
-    (p3 p3)
-    (T nil)
+(defun hvac-inst:strip-slash (p)
+  (if (and p (> (strlen p) 0) (= (substr p (strlen p) 1) "/"))
+    (substr p 1 (1- (strlen p)))
+    p
   )
 )
 
-(defun hvac-inst:append-acaddoc (loader-path / supp-path doc-path f line exists)
+(defun hvac-inst:find-loader (/ cands appdata userprof dwgpre p found)
+  (setq cands
+    (list
+      "HVACPro.bundle/Contents/HVACPro.lsp"
+      "Contents/HVACPro.lsp"
+      "HVACPro.lsp"
+    )
+  )
+  (if (and (setq appdata (getenv "APPDATA")) (> (strlen appdata) 0))
+    (setq cands
+      (append cands
+        (list
+          (strcat (hvac-inst:norm appdata) "Autodesk/ApplicationPlugins/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm appdata) "HVACPro/HVACPro.bundle/Contents/HVACPro.lsp")
+        )
+      )
+    )
+  )
+  (if (and (setq userprof (getenv "USERPROFILE")) (> (strlen userprof) 0))
+    (setq cands
+      (append cands
+        (list
+          (strcat (hvac-inst:norm userprof) "Desktop/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "Desktop/HVACPro_CAD_Plugin/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "Desktop/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "Downloads/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "Downloads/HVACPro_CAD_Plugin/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "Downloads/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "OneDrive/Desktop/HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm userprof) "OneDrive/Desktop/HVACPro.bundle/Contents/HVACPro.lsp")
+        )
+      )
+    )
+  )
+  (if (and (setq dwgpre (getvar "DWGPREFIX")) (> (strlen dwgpre) 0))
+    (setq cands
+      (append cands
+        (list
+          (strcat (hvac-inst:norm dwgpre) "HVACPro.bundle/Contents/HVACPro.lsp")
+          (strcat (hvac-inst:norm dwgpre) "HVACPro_CAD_Plugin/HVACPro.bundle/Contents/HVACPro.lsp")
+        )
+      )
+    )
+  )
+  (setq found nil)
+  (foreach p cands
+    (if (and (null found) (findfile p))
+      (setq found (findfile p))
+    )
+  )
+  found
+)
+
+(defun hvac-inst:append-acaddoc (dir loader-path / supp-path doc-path f line exists)
   (setq doc-path (findfile "acaddoc.lsp"))
   (if (null doc-path)
     (progn
@@ -70,6 +118,7 @@
             (progn
               (write-line "" f)
               (write-line ";; HVACPro Auto-Loader" f)
+              (write-line (strcat "(setq *hvac-root* \"" dir "\")") f)
               (write-line (strcat "(if (findfile \"" loader-path "\") (load \"" loader-path "\"))") f)
               (close f)
               (princ (strcat "\n[HVACPro] Registered auto-load in: " doc-path))
@@ -82,22 +131,21 @@
   )
 )
 
-(defun hvac-inst:run (/ loader dir ans)
+(defun hvac-inst:run (/ loader dir ans def-dir userprof)
   (setq loader (hvac-inst:find-loader))
   (if (null loader)
     (progn
-      (princ "\n[HVACPro] Please select HVACPro.lsp inside HVACPro.bundle/Contents/...")
-      (setq loader (getfiled "Select HVACPro.lsp" "" "lsp" 0))
+      (setq def-dir "")
+      (if (and (setq userprof (getenv "USERPROFILE")) (> (strlen userprof) 0))
+        (setq def-dir (strcat (hvac-inst:norm userprof) "Desktop/"))
+      )
+      (princ "\n[HVACPro] Please locate HVACPro.bundle/Contents/HVACPro.lsp ...")
+      (setq loader (getfiled "Select HVACPro.bundle/Contents/HVACPro.lsp" def-dir "lsp" 0))
     )
   )
   (if loader
     (progn
-      (setq loader (hvac-inst:norm loader))
-      ;; strip trailing slash for file path
-      (if (= (substr loader (strlen loader) 1) "/")
-        (setq loader (substr loader 1 (1- (strlen loader))))
-      )
-      ;; compute parent dir
+      (setq loader (hvac-inst:strip-slash (hvac-inst:norm loader)))
       (setq dir loader)
       (while (and (> (strlen dir) 0) (/= (substr dir (strlen dir) 1) "/"))
         (setq dir (substr dir 1 (1- (strlen dir))))
@@ -108,7 +156,7 @@
       (initget "Yes No")
       (setq ans (getkword "\n[HVACPro] Enable automatic startup on future CAD sessions? [Yes/No] <Yes>: "))
       (if (or (null ans) (= ans "Yes"))
-        (hvac-inst:append-acaddoc loader)
+        (hvac-inst:append-acaddoc dir loader)
       )
       (princ "\n[HVACPro] Installation complete! Type HV to open toolbox.")
     )
