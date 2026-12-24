@@ -151,7 +151,7 @@ func classifyCADWindow(title, cls string) string {
 	tl := strings.ToLower(title)
 	cl := strings.ToLower(cls)
 	// Ignore our own panel, browsers, or explorer folders mentioning CAD
-	if strings.Contains(title, "暖通设计院CAD插件") || strings.Contains(cl, "chrome_widgetwin") ||
+	if strings.Contains(title, "GeekLab") || strings.Contains(title, "暖通设计院CAD插件") || strings.Contains(cl, "chrome_widgetwin") ||
 		strings.Contains(cl, "cabinetwclass") || strings.Contains(cl, "mozillawindowclass") ||
 		strings.Contains(cl, "applicationframewindow") {
 		return ""
@@ -351,7 +351,7 @@ func DispatchCADCommand(cad CADWindow, cmd string, sendMode string) (string, err
 // AcquireSingleInstanceMutex ensures only one side panel runs; if another instance exists,
 // signals it to show & uncollapse and returns false.
 func AcquireSingleInstanceMutex() (uintptr, bool) {
-	namePtr, _ := syscall.UTF16PtrFromString("Global\\HVACDesignInstitute_DockPanel_v3")
+	namePtr, _ := syscall.UTF16PtrFromString("Global\\GeekLabHVAC_DockPanel_v4")
 	h, _, _ := procCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(namePtr)))
 	lastErr, _, _ := procGetLastError.Call()
 	if lastErr == errAlreadyExists {

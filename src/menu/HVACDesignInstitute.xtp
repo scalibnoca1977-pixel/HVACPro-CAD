@@ -2,118 +2,182 @@
 <ToolPalette>
   <Palette Revision="18.0" option="0">
     <Properties>
-      <ItemName>暖通设计院CAD插件</ItemName>
-      <Description>暖通设计院CAD插件 v3.0.0 常用暖通命令工具选项板（按 CTRL+3 导入并常驻停靠）</Description>
+      <ItemName>GeekLab 暖通社</ItemName>
+      <Description>GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 — 十大模块与第一版20项高频工具选项板（按 CTRL+3 导入停靠）</Description>
     </Properties>
     <Tools>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>打开常驻侧边拖窗 (HVPANEL)</ItemName>
-          <Description>启动可拖拽停靠于 CAD 左右边缘的 142 项暖通功能侧边面板</Description>
+          <ItemName>呼出/置前常驻侧边拖窗 (HVPANEL)</ItemName>
+          <Description>重新打开或置前GeekLab常驻侧边拖窗面板</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHVPANEL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>全部功能总览 (HV)</ItemName>
-          <Description>打开 142 项暖通设计命令总览对话框</Description>
+          <ItemName>GeekLab AI 自然语言助手 (HVAI)</ItemName>
+          <Description>输入中文自然语言指令，预览确认后调用专业命令执行(支持UNDO)</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CHVAI;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>CAD内嵌十大模块总览 (HV)</ItemName>
+          <Description>打开原生DCL分类命令总览面板</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHV;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>全局参数设置 (HVSET)</ItemName>
-          <Description>设置绘图比例、默认风管水管尺寸与启动自动拖窗开关</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHVSET;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>环境自检诊断 (HVDIAG)</ItemName>
-          <Description>检查核心模块、358城气象库、侧边拖窗、工作站与463图块路径</Description>
+          <ItemName>运行环境与路径一键自检 (HVDIAG)</ItemName>
+          <Description>核查22模块、侧边拖窗、工作站、358城库与463图块路径</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHVDIAG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
+          <ItemName>新旧建筑底图智能对比 (DTDB)</ItemName>
+          <Description>新旧版建筑底图几何签名对比，绿标新增/红标删除/灰显无变化并出表</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDTDB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>一键建筑底图灰显锁定 (DTCL)</ItemName>
+          <Description>建筑图层、强改色实体及非暖通图块内部统一8号灰并锁定</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDTCL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>一键清理建筑底图 (DTQL)</ItemName>
+          <Description>删除无用建筑填充、标注与零长线并深度Purge，保护H-*暖通层</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDTQL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>批删无用文字/标注/家具 (DTWZS)</ItemName>
+          <Description>按类型或关键词批量清理建筑标注、文字及家具图块</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDTWZS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>自动识别建筑轴网 (ZWSB)</ItemName>
+          <Description>识别水平/竖向轴网提取开间进深尺寸表并导出CSV</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CZWSB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>外部参照路径批量修复 (XRFX)</ItemName>
+          <Description>检测全部丢失XREF路径并按新目录一键批量重定向</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CXRFX;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>任意对象批量对齐 (DXDQ)</ItemName>
+          <Description>支持图块/线/多段线/圆/文字左齐/右齐/顶齐/底齐/居中对齐</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDXDQ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>任意对象批量等距排列 (DXDJ)</ItemName>
+          <Description>按首尾均分或固定间距将对象水平/竖直等距排列</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDXDJ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>批量修改颜色/图层/线型 (DXSX)</ItemName>
+          <Description>一键批量修改颜色、图层、线型或全部重置为随层ByLayer</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDXSX;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>多对象原地批量缩放旋转 (BLTZ)</ItemName>
+          <Description>多选图块或文字绕各自自身中心原地缩放或旋转(无捕捉偏移)</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBLTZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>多段线自动闭合 (PLBH)</ItemName>
+          <Description>将框选开放多段线一键设为严格闭合多段线</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CPLBH;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>断线/直线/圆弧自动连接 (PLHB)</ItemName>
+          <Description>按容差将断开的直线、圆弧、多段线连接为连续多段线</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CPLHB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>一键提取封闭区域边界 (BJTQ)</ItemName>
+          <Description>点选房间或区域内部一键生成闭合多段线并回报面积</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBJTQ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>快速选择相同属性对象 (QSEL)</ItemName>
+          <Description>点选样板按同图层/类型/块名/颜色立即高亮选中全图同类</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CQSEL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>对象级一键隔离与恢复 (DXGL)</ItemName>
+          <Description>纯DXF组码60对象级隔离保留、隐藏与恢复，全版本通用</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDXGL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
           <ItemName>绘制双线风管 (FD)</ItemName>
-          <Description>连续绘制双线矩形/圆形风管，支持左/中/右贴墙对齐与自动弯头</Description>
+          <Description>矩形/圆形双线风管，支持左/中/右贴墙对齐、Undo与自动弯头</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CFD;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>风管自动连接 (FDLJ)</ItemName>
-          <Description>点选两段风管自动生成 L 型弯头或 T 型三通连接</Description>
+          <ItemName>风管自动L/T连接 (FDLJ)</ItemName>
+          <Description>两段风管一键生成标准L型弯头对接或T型三通分支</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CFDLJ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>修改风管属性 (FDED)</ItemName>
-          <Description>修改已绘风管规格/系统/标高并自动重绘双线管壁</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFDED;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>风管保温层 (FDBW)</ItemName>
-          <Description>一键添加或清除风管直段及圆弧弯头外侧保温层</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFDBW;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>单线转双线风管 (FDS)</ItemName>
-          <Description>将普通单线或多段线批量转换为标准双线矩形/圆形风管</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFDS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>布置风口 (FK)</ItemName>
-          <Description>布置散流器/百叶/条缝/排烟口，支持自定义角度与对齐墙线</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFK;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>布置风管阀门 (FVAL)</ItemName>
-          <Description>沿多段折线风管自动对齐插入防火阀/排烟阀/调节阀</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFVAL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>风口自动连风管 (FKLG)</ItemName>
-          <Description>自动搜索风口到最近风管管段的垂足并生成接管</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFKLG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>布置风机盘管 (FP)</ItemName>
-          <Description>快速布置卧式暗装/卡式风机盘管并配套供回凝水接管</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFP;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>绘制空调采暖水管 (SG)</ItemName>
-          <Description>单管/双管/三管并行绘制空调冷热水、采暖与冷凝水管</Description>
+          <ItemName>绘制空调/采暖水管 (SG)</ItemName>
+          <Description>单管/双管/三管并行绘制冷冻/冷却/采暖/冷凝水管</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CSG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
@@ -121,226 +185,314 @@
       <Tool Revision="18.0" option="0">
         <Properties>
           <ItemName>水管支干管自动连接 (SGLJ)</ItemName>
-          <Description>支管按正交或45度斜三通自动接入干管并生成焊点</Description>
+          <Description>支管按正交90度或45度斜三通接入干管并画焊点</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CSGLJ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>水管交叉自动遮断 (SGZD)</ItemName>
-          <Description>支持 LINE 与 LWPOLYLINE 交叉下层管线精确断线留口</Description>
+          <ItemName>管线交叉遮挡打断 (SGZD)</ItemName>
+          <Description>完整支持LINE与LWPOLYLINE下层管让上层管断线或跨弧</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CSGZD;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>布置水管阀门附件 (SVAL)</ItemName>
-          <Description>沿多段折线水管自动对齐连续插入闸阀/蝶阀/Y滤/平衡阀</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CSVAL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>自动盘地暖回字形盘管 (DNPG)</ItemName>
-          <Description>按房间边界与管间距生成零自交双线回字形地暖盘管并统计米数</Description>
+          <ItemName>回字形/蛇形地暖盘管 (DNPG)</ItemName>
+          <Description>100%正交零自交规范回字形地暖盘管及管长统计</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CDNPG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>VRV多联机冷媒管与分歧管 (VRV)</ItemName>
-          <Description>绘制多联机气液冷媒双管并标注管径与分歧器型号</Description>
+          <ItemName>文字批量查找替换 (WZTZ)</ItemName>
+          <Description>框选文字批量查找替换字符串 (改系统号/管径/项目名)</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CVRV;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CWZTZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>绘制CAD全矢量焓湿图 (HXTU)</ItemName>
-          <Description>按国标135度斜角或ASHRAE正交坐标系绘制任意海拔全矢量焓湿图</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHXTU;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>6模式湿空气状态求解器 (HXPT)</ItemName>
-          <Description>Hyland-Wexler 真实气体算法求解14项湿空气参数并落点</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHXPT;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>夏季一次回风全流程 (HXYC)</ItemName>
-          <Description>计算 W-C-L-O-N 一次回风冷量/再热量/析湿量并自动绘入焓湿图</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHXYC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>全国358城气象参数查询 (HXCITY)</ItemName>
-          <Description>检索 GB 50736 全国358城冬夏室外温湿度、海拔与大气压</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHXCITY;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>独立焓湿图与计算工作站 (HXSTUDIO)</ItemName>
-          <Description>启动独立桌面交互式焓湿图、10种制冷剂压焓图与水力热工工作站</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CHXSTUDIO;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>风管水力计算 (FLJS)</ItemName>
-          <Description>按 GB 50243 选截面、算比摩阻/总阻/镀锌钢板厚度并应用到 FD</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFLJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>水管水力计算 (SLJS)</ItemName>
-          <Description>按负荷/流量自动选 DN、校核流速与比摩阻并应用到 SG</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CSLJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>房间冷热负荷估算 (FHJS)</ItemName>
-          <Description>按 GB 50736 估算房间冷热负荷、新风量及盘管数量并标注</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFHJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>机械排烟计算 (PYJS)</ItemName>
-          <Description>GB 51251-2017 轴对称羽流排烟量、最大允许排烟量与防烟分区校核</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CPYJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>机械加压送风计算 (JYJS)</ItemName>
-          <Description>GB 51251-2017 楼梯间/前室加压送风量公式与查表双校核</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CJYJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>风管规格标高引出标注 (FDBZ)</ItemName>
-          <Description>读取风管属性自动生成带引线规格/标高标注</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CFDBZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>水管管径标高引出标注 (SGBZ)</ItemName>
-          <Description>读取水管属性自动生成带引线管径/标高标注</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CSGBZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>标高标注与批量升降 (BGBZ)</ItemName>
-          <Description>标注单点标高，或批量升降图面标高及风管水管文字中的 H+x.xx</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CBGBZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>梁底与管线净高验算标注 (GXBZ)</ItemName>
-          <Description>输入层高/梁高/管高自动验算吊顶净高并绘制管综净高标注</Description>
-        </Properties>
-        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CGXBZ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
-      </Tool>
-      <Tool Revision="18.0" option="0">
-        <Properties>
-          <ItemName>标注文字整齐对齐 (BZDQ)</ItemName>
-          <Description>水平或竖向对齐单行/多行文字，不破坏 MTEXT 旋转角度</Description>
+          <ItemName>文字自动整齐对齐 (BZDQ)</ItemName>
+          <Description>水平/竖向左齐/右齐/等间距对齐，完整保护MTEXT旋转角</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CBZDQ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>风管工程量统计表与CSV (CLFG)</ItemName>
-          <Description>按系统/规格/板厚统计风管长度、镀锌板面积与保温面积</Description>
+          <ItemName>文字自动避让去重叠 (WZBR)</ItemName>
+          <Description>检测重叠TEXT/MTEXT包围盒并自动迭代推开避让</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CCLFG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CWZBR;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>水管工程量统计表与CSV (CLSG)</ItemName>
-          <Description>按系统与管径分类统计空调/采暖水管长度与保温规格</Description>
+          <ItemName>文字批量修改高度 (WZZG)</ItemName>
+          <Description>一键统一所选文字高度与宽高比因子</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CCLSG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CWZZG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>设备与阀门材料统计 (CLSB)</ItemName>
-          <Description>自动统计图面风口/阀门/设备数量并生成材料清单</Description>
+          <ItemName>自动连续递增编号 (SBBH)</ItemName>
+          <Description>自定义前缀+步长连续点选标注设备/风口/立管编号</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CCLSB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CSBBH;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>463国标DXF图块与详图库 (HVBLK)</ItemName>
-          <Description>浏览筛选并一键插入463份国标暖通设备图块、详图与多海拔焓湿图</Description>
+          <ItemName>编号按空间顺序重排 (BHCP)</ItemName>
+          <Description>框选设备编号按从左到右、从上到下预览确认批量重新编号</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBHCP;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>编号重复与遗漏检查 (BHJC)</ItemName>
+          <Description>按前缀自动检查重复编号与断号遗漏并红圈标出</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBHJC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>数字自动求和与运算 (WZJS)</ItemName>
+          <Description>框选图面数字一键求和、求均值或批量加减乘除</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CWZJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>暖通中英文离线互译 (WZFY)</ItemName>
+          <Description>内置暖通工程专业词典，支持中译英/英译中/双语对照</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CWZFY;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>设计说明错别字/规范检查 (WZCT)</ItemName>
+          <Description>自动排查暖通常见错别字与废止国标规范号并可一键修复</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CWZCT;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>463份国标DXF图库浏览 (HVBLK)</ItemName>
+          <Description>分类筛选/忽略大小写检索并一键插入463份图块/详图/焓湿图</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHVBLK;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>风管抗震支吊架布置 (KZFG)</ItemName>
-          <Description>沿已绘多段风管按 GB 50981 规范间距自动布置侧向/双向抗震支架</Description>
+          <ItemName>个人/企业/社区共享图库 (BKGL)</ItemName>
+          <Description>接入并管理个人、企业、厂家与GeekLab社区共享DXF图库</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CKZFG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CBKGL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>建筑底图深度置灰清理 (DTCL)</ItemName>
-          <Description>图层、图元强改色与建筑图块内部深度置灰，突出暖通管线</Description>
+          <ItemName>图块属性(ATTRIB)批改 (BKSX)</ItemName>
+          <Description>批量修改多个属性图块的型号/功率/厂家/日期等属性标签</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CDTCL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CBKSX;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>极速图层隔离/关层/全开 (TCGL)</ItemName>
-          <Description>纯底层 entmod 极速图层隔离、点选关层与一键全部打开</Description>
+          <ItemName>图块批量替换 (KTH)</ItemName>
+          <Description>支持选区/全图替换图块并保留原位、比例与角度</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CTCGL;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CKTH;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>重线与图面合规审图检查 (CGJC)</ItemName>
-          <Description>自动检测重复 LINE/LWPOLYLINE 与常见暖通制图规范问题</Description>
+          <ItemName>图块数量分类统计+CSV (KBTJ)</ItemName>
+          <Description>统计选区或全图INSERT图块数量生成表并导出CSV</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
-        <Data><Command><Macro>^C^CCGJC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+        <Data><Command><Macro>^C^CKBTJ;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>房间边界/名称识别与负荷表 (FJSB)</ItemName>
+          <Description>一键框选平面图识别房间名称/面积/体积/冷热负荷/新风并导出Excel</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CFJSB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>CAD表格导出Excel CSV (BGDC)</ItemName>
+          <Description>自动聚类CAD文字行列结构导出Excel直接可读的UTF-8 BOM CSV</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBGDC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>Excel/CSV表格导入CAD (BGDR)</ItemName>
+          <Description>读取Excel另存的CSV自动适配列宽绘入标准CAD工程表</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CBGDR;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>CAD文字带句柄导出Excel (WZDC)</ItemName>
+          <Description>提取文字/图层/坐标/句柄至CSV，便于Excel批量修改回写</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CWZDC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>Excel差异预览批量更新CAD (EXGX)</ItemName>
+          <Description>按句柄或设备编号对比差异并经预览确认后批量更新CAD(支持UNDO)</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CEXGX;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>CAD与Excel数据差异检查 (EXDB)</ItemName>
+          <Description>只读比对Excel基准表与CAD图纸，红圈标出漏项与参数不符</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CEXDB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>启动独立焓湿图/计算工作站 (HXSTUDIO)</ItemName>
+          <Description>打开原生桌面交互焓湿图、10种制冷剂压焓图与水力热工工作站</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CHXSTUDIO;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>绘制CAD全矢量焓湿图 (HXTU)</ItemName>
+          <Description>绘制国标135度斜角i-d与ASHRAE正交t-d全矢量焓湿图(0~5000m)</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CHXTU;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>风管水力与GB50243选型 (FLJS)</ItemName>
+          <Description>Altshul比摩阻、动压、总阻力及镀锌板厚自动选型</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CFLJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>水管水力与经济管径 (SLJS)</ItemName>
+          <Description>按负荷或流量自动选DN、校核流速比摩阻与橡塑保温厚</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CSLJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>机械排烟计算(GB51251) (PYJS)</ItemName>
+          <Description>排烟量、补风量、最小清晰高度与单口Vmax(4.6.14条)+CSV</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CPYJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>暖通节能与投资回收期 (JNJS)</ItemName>
+          <Description>计算能效提升后的年节电量、年省电费、减碳与静态回收期</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CJNJS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>暖通工程全能单位换算 (DWHS)</ItemName>
+          <Description>压力kPa/bar/mH2O、流量m3h/CFM、冷量kW/RT/BTU、温度即时换算</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CDWHS;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>智能综合审图自检 (STJC)</ItemName>
+          <Description>一键排查重号、重叠字、旧项目名残留、未闭合区、错字与图层异常</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CSTJC;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>审图问题清单一键定位 (STDW)</ItemName>
+          <Description>打开审图问题列表，选中或双击任意问题立即ZOOM精准定位</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CSTDW;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>平面图与设备表一致性核对 (SBHD)</ItemName>
+          <Description>双向核对平面图与设备表/系统图设备编号与数量差异</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CSBHD;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>自动识别图框图号图名 (TKSB)</ItemName>
+          <Description>自动扫描模型空间图框、图幅(A0~A3)、比例、图号与图名</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CTKSB;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>批量修改全图图签信息 (TQXG)</ItemName>
+          <Description>一键统一所有图框设计日期为今天、替换项目名或改属性标签</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CTQXG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>自动生成国标图纸目录+CSV (TZML)</ItemName>
+          <Description>按识别图框自动生成序号/图号/图名/图幅/比例目录表与Excel</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CTZML;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>混合图框批量打印PDF (PLDY)</ItemName>
+          <Description>自动识别A0~A3混合尺寸图框按[图号_图名.pdf]一键批量输出PDF</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CPLDY;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
+      </Tool>
+      <Tool Revision="18.0" option="0">
+        <Properties>
+          <ItemName>按图框批量拆分独立DWG (TZCF)</ItemName>
+          <Description>按各图框边界自动拆分为独立单张DWG文件(原图完整保留)</Description>
+        </Properties>
+        <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
+        <Data><Command><Macro>^C^CTZCF;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
     </Tools>
   </Palette>

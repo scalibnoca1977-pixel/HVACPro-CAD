@@ -12,7 +12,7 @@ type CommandItem struct {
 	Keywords string // Extra search keywords (pinyin initials / aliases)
 }
 
-// CategoryGroup is a collapsible section in the side panel.
+// CategoryGroup is a collapsible module section in the GeekLab side panel.
 type CategoryGroup struct {
 	ID       string
 	Name     string
@@ -20,253 +20,261 @@ type CategoryGroup struct {
 	Commands []CommandItem
 }
 
-// FavoriteCommands are the 12 highest-frequency daily institute shortcuts shown at the top.
+// FavoriteCommands are the 12 highest-frequency GeekLab daily shortcuts pinned at the top.
 var FavoriteCommands = []CommandItem{
+	{Code: "HVAI", Title: "AI助手", Desc: "自然语言驱动CAD操作，支持预览确认与一键UNDO"},
+	{Code: "DTDB", Title: "底图对比", Desc: "新旧建筑底图智能对比，绿标新增/红标删除/灰显无变"},
+	{Code: "DTCL", Title: "底图灰显", Desc: "建筑底图图层/实体/非暖通块内一键深度置灰锁定"},
+	{Code: "FJSB", Title: "房间识别", Desc: "框选平面图识别房间边界/名称/面积体积负荷表+Excel"},
+	{Code: "BHCP", Title: "编号重排", Desc: "框选设备编号按从左到右、从上到下自动重新排序"},
+	{Code: "BHJC", Title: "编号查重", Desc: "设备与图纸编号重复与遗漏自动检查并红圈标出"},
+	{Code: "WZTZ", Title: "文字替换", Desc: "框选文字批量查找与替换字符串"},
+	{Code: "BZDQ", Title: "文字对齐", Desc: "单行/多行标注文字一键整齐对齐 (完整保护MTEXT角度)"},
+	{Code: "EXGX", Title: "Excel回写", Desc: "Excel数据差异预览并一键批量更新回写至CAD"},
+	{Code: "STJC", Title: "智能审图", Desc: "一键检查重号/叠字/旧项目名/未闭合区/错字并定位"},
+	{Code: "PLDY", Title: "批量PDF", Desc: "自动识别混合尺寸图框并按图号图名批量打印PDF"},
 	{Code: "FD", Title: "绘风管", Desc: "绘制双线矩形/圆形风管 (支持居中/左齐/右齐与自动弯头)"},
-	{Code: "SG", Title: "绘水管", Desc: "绘制空调冷冻/冷却/采暖单双三管并行水管"},
-	{Code: "FK", Title: "布风口", Desc: "布置9种国标风口 (支持旋转对齐与风量标注)"},
-	{Code: "FVAL", Title: "插风阀", Desc: "在风管上自动对齐插入防火阀/调节阀/消声器/软接"},
-	{Code: "SVAL", Title: "插水阀", Desc: "在水管上自动对齐插入闸阀/蝶阀/Y滤/电动二通阀"},
-	{Code: "SGZD", Title: "管交叉断", Desc: "直线/多段线管线交叉一键遮挡打断或跨接半圆弧"},
-	{Code: "FDBZ", Title: "风管标注", Desc: "风管规格/系统/标高/风量智能引出标注"},
-	{Code: "SGBZ", Title: "水管标注", Desc: "水管管径/标高引注与管道坡度箭头标注"},
-	{Code: "DTCL", Title: "底图变灰", Desc: "建筑底图图层/实体/块内图元一键深度变灰锁定"},
-	{Code: "Z0", Title: "Z轴归零", Desc: "全图或框选图元Z轴坐标一键归零"},
-	{Code: "HXTU", Title: "矢量焓湿", Desc: "在CAD直接绘制全矢量国标135度/ASHRAE焓湿图"},
-	{Code: "HVBLK", Title: "图块详图", Desc: "浏览插入463份国标DXF图块、大样详图与焓湿图"},
 }
 
-// DefaultCatalog returns the full 14-category, 142-command engineering catalog.
+// DefaultCatalog returns the GeekLab 暖通社 10-Module, 182-Command catalog.
 func DefaultCatalog() []CategoryGroup {
 	return []CategoryGroup{
 		{
-			ID: "duct", Name: "1. 风管系统", Expanded: true,
+			ID: "arch", Name: "01 建筑底图处理", Expanded: true,
 			Commands: []CommandItem{
-				{Code: "FD", Title: "绘制双线风管", Desc: "矩形/圆形双线风管绘制，支持居中/左齐/右齐、自动弯头与标高", Keywords: "fengguan fg duct"},
-				{Code: "FDS", Title: "单线转双线风管", Desc: "将单线中心线批量转换为规范双线矩形/圆形风管", Keywords: "danxian shuangxian"},
-				{Code: "FDLJ", Title: "风管自动连接", Desc: "两段风管一键L型弯头对接或T型三通自动分支连接", Keywords: "lianjie santong wantou connect"},
+				{Code: "DTDB", Title: "新旧建筑底图智能对比", Desc: "新旧版建筑底图几何签名对比，绿标新增/红标删除/灰显无变化并出表", Keywords: "ditu duibi biangeng diff 底图对比"},
+				{Code: "DTCL", Title: "一键建筑底图灰显锁定", Desc: "建筑图层、强改色实体及非暖通图块内部统一8号灰并锁定", Keywords: "ditu huixian bianhui gray"},
+				{Code: "DTQL", Title: "一键清理建筑底图", Desc: "删除无用建筑填充、标注与零长线并深度Purge，保护H-*暖通层", Keywords: "ditu qingli clean"},
+				{Code: "DTWZS", Title: "批删无用文字/标注/家具", Desc: "按类型或关键词批量清理建筑标注、文字及家具图块", Keywords: "shanchu wenzi jiaju"},
+				{Code: "ZWSB", Title: "自动识别建筑轴网", Desc: "识别水平/竖向轴网提取开间进深尺寸表并导出CSV", Keywords: "zhouwang grid axis"},
+				{Code: "DTTH", Title: "一键替换建筑底图", Desc: "同基点同比例一键替换为新版建筑底图DWG/DXF", Keywords: "tihuan ditu replace"},
+				{Code: "XRFX", Title: "外部参照路径批量修复", Desc: "检测全部丢失XREF路径并按新目录一键批量重定向", Keywords: "waibucanzhao xref path"},
+				{Code: "Z0", Title: "全图/框选 Z 轴归零", Desc: "彻底解决图元不在同一平面导致的捕捉与修剪失效", Keywords: "guiling flatten z0"},
+				{Code: "QLTU", Title: "深度清图瘦身", Desc: "多轮深度Purge冗余图块、图层与零长线段", Keywords: "qingtu purge"},
+				{Code: "TCGB", Title: "批量关闭指定图层", Desc: "点选图元快速关闭所在图层", Keywords: "tuceng guanbi layer off"},
+				{Code: "TCGD", Title: "孤立显示所选图层", Desc: "仅保留所选对象所在图层，隐藏其余图层", Keywords: "guli isolate"},
+				{Code: "TCKQ", Title: "全开并解锁所有图层", Desc: "一键打开、解冻并解锁全图所有图层", Keywords: "quankai unlock"},
+				{Code: "TCJD", Title: "点选快速冻结图层", Desc: "点选对象立即冻结所在图层", Keywords: "dongjie freeze"},
+				{Code: "TCCZ", Title: "仅显示暖通专业图层", Desc: "一键隐藏非H-*建筑图层，专注核查暖通专业管线", Keywords: "nuantong tuceng"},
+				{Code: "TCGL", Title: "极速图层专业视图切换", Desc: "纯entmod无弹窗瞬切全开/仅风/仅水/仅防排烟/仅设备", Keywords: "tuceng qiehuan view"},
+			},
+		},
+		{
+			ID: "draw", Name: "02 CAD高效绘图工具", Expanded: false,
+			Commands: []CommandItem{
+				{Code: "DXDQ", Title: "任意对象批量对齐", Desc: "支持图块/线/多段线/圆/文字左齐/右齐/顶齐/底齐/居中对齐", Keywords: "duiq对齐 align"},
+				{Code: "DXDJ", Title: "任意对象批量等距排列", Desc: "按首尾均分或固定间距将对象水平/竖直等距排列", Keywords: "dengju pailie distribute"},
+				{Code: "DXSX", Title: "批量修改颜色/图层/线型", Desc: "一键批量修改颜色、图层、线型或全部重置为随层ByLayer", Keywords: "shuxing yanse xianxing props"},
+				{Code: "BLTZ", Title: "多对象原地批量缩放旋转", Desc: "多选图块或文字绕各自自身中心原地缩放或旋转(无捕捉偏移)", Keywords: "suofang xuanzhuan scale rotate"},
+				{Code: "PLBH", Title: "多段线自动闭合", Desc: "将框选开放多段线一键设为严格闭合多段线", Keywords: "bihe close polyline"},
+				{Code: "PLHB", Title: "断线/直线/圆弧自动连接", Desc: "按容差将断开的直线、圆弧、多段线连接为连续多段线", Keywords: "duanxian lianjie join merge"},
+				{Code: "BJTQ", Title: "一键提取封闭区域边界", Desc: "点选房间或区域内部一键生成闭合多段线并回报面积", Keywords: "bianjie tiqu boundary"},
+				{Code: "LJBB", Title: "按路径自动布置图块", Desc: "沿任意直线或多段线按固定间距或等分数量自动旋转布块", Keywords: "lujing bukai path array"},
+				{Code: "QYBB", Title: "按区域均匀布置图块", Desc: "在指定矩形区域内按行列自动均匀阵列任意图块", Keywords: "quyu junbu array"},
+				{Code: "QSEL", Title: "快速选择相同属性对象", Desc: "点选样板按同图层/类型/块名/颜色立即高亮选中全图同类", Keywords: "kuaisu xuanze qselect"},
+				{Code: "DXGL", Title: "对象级一键隔离与恢复", Desc: "纯DXF组码60对象级隔离保留、隐藏与恢复，全版本通用", Keywords: "duixiang geli isolate"},
+				{Code: "TXJX", Title: "单线转角零半径直角清理", Desc: "一键将相交管线修剪为利落直角转弯", Keywords: "zhijiao xiujian fillet"},
+				{Code: "FD", Title: "绘制双线风管", Desc: "矩形/圆形双线风管，支持左/中/右贴墙对齐、Undo与自动弯头", Keywords: "fengguan duct"},
+				{Code: "FDLJ", Title: "风管自动L/T连接", Desc: "两段风管一键生成标准L型弯头对接或T型三通分支", Keywords: "fengguan lianjie connect"},
+				{Code: "FDS", Title: "单线转双线风管", Desc: "批量将单线中心线转为双线矩形/圆形风管并可选自动标注", Keywords: "danxian shuangxian"},
 				{Code: "FDWT", Title: "标准风管弯头", Desc: "绘制低阻标准圆弧弯头及可选导流叶片", Keywords: "wantou elbow"},
-				{Code: "FDST", Title: "风管三通/四通", Desc: "绘制规范T型三通或十字四通及导流喉口", Keywords: "santong sitong tee cross"},
-				{Code: "FDBJ", Title: "变径/天圆地方", Desc: "绘制同心/左平/右平变径大小头及天圆地方", Keywords: "bianjing daxiaotou reducer"},
-				{Code: "FDBW", Title: "风管保温层", Desc: "沿直管与弯头圆弧一键添加或局部/全部删除保温层", Keywords: "baowen insulation"},
-				{Code: "FDLG", Title: "绘制立风管", Desc: "按GB/T 50114绘制向上/向下矩形与圆形立风管", Keywords: "lifengguan riser"},
+				{Code: "FDST", Title: "风管三通/四通", Desc: "绘制规范T型三通或十字四通及导流喉口", Keywords: "santong sitong tee"},
+				{Code: "FDBJ", Title: "变径/天圆地方", Desc: "绘制同心/左平/右平变径大小头及天圆地方", Keywords: "bianjing daxiaotou"},
+				{Code: "FDBW", Title: "风管保温层", Desc: "直段与圆弧弯头一键添加或选管/全图删除保温层", Keywords: "baowen insulation"},
+				{Code: "FDLG", Title: "绘制立风管", Desc: "绘制向上/向下矩形与圆形立风管断面符号", Keywords: "lifengguan riser"},
 				{Code: "FDRG", Title: "波纹软风管", Desc: "绘制连接静压箱/盘管与风口的波纹软风管", Keywords: "ruanfengguan flex"},
-				{Code: "FDFW", Title: "风管翻弯绕梁", Desc: "绘制风管局部上翻/下翻绕梁避让符号及标高差", Keywords: "fanwan raoliang offset"},
-				{Code: "FDJY", Title: "消声静压箱", Desc: "一键绘制带内衬吸声层的消声静压箱及规格标注", Keywords: "jingyaxiang plenum"},
-				{Code: "FDFL", Title: "法兰分节线", Desc: "按1200/1500mm镀锌板标准模数生成风管法兰分节线", Keywords: "falan flange"},
-				{Code: "FDED", Title: "风管编辑/风管刷", Desc: "修改风管尺寸/系统并同步重绘外壁，或属性刷给其他风管", Keywords: "bianji shua edit brush"},
+				{Code: "FDFW", Title: "风管翻弯绕梁", Desc: "绘制风管局部上翻/下翻绕梁避让符号及标高差", Keywords: "fanwan raoliang"},
+				{Code: "FDJY", Title: "消声静压箱", Desc: "一键绘制带吸声内衬的消声静压箱及规格标注", Keywords: "jingyaxiang plenum"},
+				{Code: "FDFL", Title: "风管法兰分节线", Desc: "按标准板材模数自动生成风管法兰分节线", Keywords: "falan flange"},
+				{Code: "FDED", Title: "风管编辑/重绘/刷", Desc: "修改规格/系统自动重绘双线管壁，或风管属性刷", Keywords: "bianji xiugai edit"},
+				{Code: "FK", Title: "布置国标风口", Desc: "布置9种国标风口，支持旋转角与对齐墙线", Keywords: "fengkou diffuser"},
+				{Code: "FKJB", Title: "房间风口矩阵均布", Desc: "点选对角点按行列数在房间内自动均布风口", Keywords: "junbu array"},
+				{Code: "FVAL", Title: "插入风管阀门附件", Desc: "沿多段折线风管对齐连续插入防火阀/调节阀/消声器", Keywords: "fengfa damper"},
+				{Code: "FKLG", Title: "风口自动连主风管", Desc: "自动搜索多段风管最近管段垂足生成连接支管", Keywords: "lianguan branch"},
+				{Code: "FP", Title: "布置风机盘管(FCU)", Desc: "按冷量快速选型布置卧式暗装风机盘管", Keywords: "fengjipanguan fcu"},
+				{Code: "FJ", Title: "插入暖通主机设备", Desc: "快速插入AHU/新风机/排烟风机/循环水泵符号", Keywords: "shebei ahu fan pump"},
+				{Code: "SBJC", Title: "绘制设备混凝土基础", Desc: "一键生成带斜线剖面的设备基础及预留边", Keywords: "jichu base"},
+				{Code: "PYAN", Title: "排烟阀手动执行机构", Desc: "绘制GB51251要求的距地1.4m排烟阀手动按钮", Keywords: "shoudong button"},
+				{Code: "SG", Title: "绘制空调/采暖水管", Desc: "单管/双管/三管并行绘制冷冻/冷却/采暖/冷凝水管", Keywords: "shuiguan pipe"},
+				{Code: "SGLJ", Title: "水管支干管自动连接", Desc: "支管按正交90度或45度斜三通接入干管并画焊点", Keywords: "shuiguan lianjie"},
+				{Code: "SGLG", Title: "水管立管与递增编号", Desc: "布置空调/采暖立管符号并自动递增立管编号", Keywords: "liguan riser"},
+				{Code: "SVAL", Title: "插入水管阀门附件", Desc: "沿多段折线水管对齐连续插入闸阀/蝶阀/Y滤/平衡阀", Keywords: "shuifa valve"},
+				{Code: "SRQ", Title: "散热器选片与沿窗布", Desc: "按房间热负荷计算片数并沿外窗中心自动布置", Keywords: "sanreqi radiator"},
+				{Code: "DNPG", Title: "回字形/蛇形地暖盘管", Desc: "100%正交零自交规范回字形地暖盘管及管长统计", Keywords: "dinuan floor heating"},
+				{Code: "VRV", Title: "多联机与分歧管绘制", Desc: "VRV室内外机、冷媒管选径与Y型分歧管绘制", Keywords: "duolianji vrv vrf"},
+				{Code: "SGZD", Title: "管线交叉遮挡打断", Desc: "完整支持LINE与LWPOLYLINE下层管让上层管断线或跨弧", Keywords: "jiaocha daduan cross"},
+				{Code: "SGTG", Title: "穿墙套管与预留洞口", Desc: "绘制02S404防水套管与结构预留洞口并写入提资属性", Keywords: "taoguan dongkou sleeve"},
+				{Code: "XTPY", Title: "防排烟系统图生成", Desc: "按楼层数一键生成排烟/加压立管系统图", Keywords: "xitongtu paiyan"},
+				{Code: "XTLRY", Title: "冷热源机房原理图", Desc: "一键生成冷机/水泵/分集水器/冷却塔/定压原理图", Keywords: "jifang yuanlitu"},
+				{Code: "XTCN", Title: "采暖/水立管系统图", Desc: "一键生成采暖/空调水竖向立管系统图", Keywords: "cainuan xitongtu"},
+				{Code: "XTVRV", Title: "VRV多联机原理图", Desc: "一键生成多联机室外机-分歧管-室内机原理图", Keywords: "vrv xitongtu"},
+				{Code: "FGBZ2", Title: "双线风管中线提取", Desc: "自动配对平行双线风管外壁提取精确中心线", Keywords: "zhongxinxian tiqu"},
 			},
 		},
 		{
-			ID: "term", Name: "2. 风口阀门与设备", Expanded: false,
+			ID: "text", Name: "03 智能文字与标注", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "FK", Title: "布置国标风口", Desc: "9种国标风口连续布置，支持旋转角度与自动对齐墙线", Keywords: "fengkou diffuser grille"},
-				{Code: "FKJB", Title: "房间风口均布", Desc: "框选房间按1/2边距自动矩形均布风口并均分风量", Keywords: "junbu array"},
-				{Code: "FVAL", Title: "插入风管阀件", Desc: "点击风管任意折线段自动对齐插入70/280防火阀、调节阀、消声器", Keywords: "fanghuofa fengfa valve"},
-				{Code: "FP", Title: "风机盘管布置", Desc: "按冷负荷自动选型FCU并连带接管点与送风口布置", Keywords: "fcu fengjipanguan"},
-				{Code: "FJ", Title: "主要设备图库", Desc: "一键插入AHU/PAU/离心风机/轴流风机/水泵/冷机/冷却塔", Keywords: "shebei ahu pump chiller"},
-				{Code: "SBJC", Title: "设备混凝土基础", Desc: "绘制块状或双条形设备混凝土基础并自动标注尺寸", Keywords: "jichu foundation"},
-				{Code: "PYAN", Title: "排烟手动开启按钮", Desc: "绘制排烟阀/送风口墙面距地1.4m手动执行机构与连线", Keywords: "shoudong anniu smoke"},
-				{Code: "FKLG", Title: "风口连主风管", Desc: "支持多段弯折主风管，风口一键垂直连支管并承继属性", Keywords: "lianzhi branch connect"},
+				{Code: "WZTZ", Title: "文字批量查找替换", Desc: "框选文字批量查找替换字符串 (改系统号/管径/项目名)", Keywords: "tihuan chazhao replace"},
+				{Code: "BZDQ", Title: "文字自动整齐对齐", Desc: "水平/竖向左齐/右齐/等间距对齐，完整保护MTEXT旋转角", Keywords: "duiq对齐 align text"},
+				{Code: "WZBR", Title: "文字自动避让去重叠", Desc: "检测重叠TEXT/MTEXT包围盒并自动迭代推开避让", Keywords: "birang chongdie avoid"},
+				{Code: "WZZG", Title: "文字批量修改高度", Desc: "一键统一所选文字高度与宽高比因子", Keywords: "zigao height"},
+				{Code: "WZSH", Title: "文字样式字高格式刷", Desc: "点选样本文字一键统一样式、字高、图层与宽高比", Keywords: "geshishua brush"},
+				{Code: "SBBH", Title: "自动连续递增编号", Desc: "自定义前缀+步长连续点选标注设备/风口/立管编号", Keywords: "bianhao dizeng number"},
+				{Code: "BHCP", Title: "编号按空间顺序重排", Desc: "框选设备编号按从左到右、从上到下预览确认批量重新编号", Keywords: "chongpai paixu renumber"},
+				{Code: "BHJC", Title: "编号重复与遗漏检查", Desc: "按前缀自动检查重复编号与断号遗漏并红圈标出", Keywords: "chongfu yilou dup gap"},
+				{Code: "WZJS", Title: "数字自动求和与运算", Desc: "框选图面数字一键求和、求均值或批量加减乘除", Keywords: "qiuhe yunsuan sum math"},
+				{Code: "WZFY", Title: "暖通中英文离线互译", Desc: "内置暖通工程专业词典，支持中译英/英译中/双语对照", Keywords: "fanyi yingwen translate"},
+				{Code: "WZCT", Title: "设计说明错别字/规范检查", Desc: "自动排查暖通常见错别字与废止国标规范号并可一键修复", Keywords: "cuobiezi jiucuo typo"},
+				{Code: "ZTTH", Title: "字体缺失修复去问号", Desc: "一键替换图纸缺失字体样式，彻底修复中文问号乱码", Keywords: "ziti wenhao font"},
+				{Code: "FDBZ", Title: "风管智能引出标注", Desc: "读取风管XDATA属性自动生成规范折线引出标注", Keywords: "fengguan biaozhu"},
+				{Code: "SGBZ", Title: "水管管径标高坡度标注", Desc: "读取水管属性生成管径/标高引注或坡度箭头", Keywords: "shuiguan biaozhu"},
+				{Code: "GXBZ", Title: "梁底与管线净高验算标注", Desc: "输入层高/梁高/管高自动验算吊顶净高并绘制管综标注", Keywords: "jinggao liangdi clearance"},
+				{Code: "FJBZ", Title: "房间面积与排风量标注", Desc: "按精确鞋带重心在房间内标注面积、换气次数与排风量", Keywords: "fangjian biaozhu"},
+				{Code: "FKBZ", Title: "风口与设备规格引注", Desc: "读取风口/设备/阀门属性生成引出标注", Keywords: "fengkou biaozhu"},
+				{Code: "BGBZ", Title: "标高符号与批量升降", Desc: "绘制国标标高符号，支持同时升降独立标高及H+3.20内嵌文字", Keywords: "biaogao shengjiang elev"},
+				{Code: "FLJT", Title: "气流/水流方向箭头", Desc: "绘制实心气流或水流指示箭头", Keywords: "jiantou arrow"},
+				{Code: "SJSM", Title: "国标暖通设计总说明", Desc: "一键生成规范暖通空调施工图设计说明文本块", Keywords: "shejishuoming notes"},
 			},
 		},
 		{
-			ID: "pipe", Name: "3. 水管采暖与多联机", Expanded: false,
+			ID: "blocks", Name: "04 智能图块与共享图库", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "SG", Title: "绘制单/双/三管", Desc: "绘制空调冷冻/冷却/采暖供回双管、三管及冷凝水管", Keywords: "shuiguan pipe"},
-				{Code: "SGLJ", Title: "水管自动连接", Desc: "支管与主水管/设备一键正交L型或45度斜接自动连接", Keywords: "shuiguan lianjie connect"},
-				{Code: "SGLG", Title: "水管立管与编号", Desc: "布置单立管或供回双立管并自动递增引出编号", Keywords: "liguan riser"},
-				{Code: "SVAL", Title: "插入水管阀门", Desc: "点击水管任意折线段自动对齐插入闸阀/蝶阀/Y滤/电动二通阀", Keywords: "shuifa valve"},
-				{Code: "SRQ", Title: "散热器选型布置", Desc: "按热负荷自动算片数(偶数片)并沿窗台居中布置", Keywords: "sanreqi radiator"},
-				{Code: "DNPG", Title: "地暖盘管绘制", Desc: "单笔无自交规范回字形/蛇形地暖盘管，超120m自动预警", Keywords: "dinuan panguan floor heating"},
-				{Code: "VRV", Title: "多联机与分歧管", Desc: "冷媒管自动选铜管径、Y型分歧管及VRV室内机布置", Keywords: "duolianji vrf lengmei"},
-				{Code: "SGZD", Title: "管线交叉打断/跨弧", Desc: "同时支持直线与多段线，交叉处精准打断或绘制半圆跨接弧", Keywords: "jiaocha daduan zhedang break"},
-				{Code: "SGTG", Title: "穿墙套管/预留洞", Desc: "绘制风管留洞、刚/柔性防水套管并写入XDATA供提资统计", Keywords: "taoguan yuliudong sleeve"},
+				{Code: "HVBLK", Title: "463份国标DXF图库浏览", Desc: "分类筛选/忽略大小写检索并一键插入463份图块/详图/焓湿图", Keywords: "tuku block library"},
+				{Code: "BKGL", Title: "个人/企业/社区共享图库", Desc: "接入并管理个人、企业、厂家与GeekLab社区共享DXF图库", Keywords: "gongxiang qiye changjia"},
+				{Code: "BKSC", Title: "常用图块收藏夹", Desc: "收藏高频图块或外部DXF实现一键快速调取插入", Keywords: "shoucang favorite"},
+				{Code: "BKSX", Title: "图块属性(ATTRIB)批改", Desc: "批量修改多个属性图块的型号/功率/厂家/日期等属性标签", Keywords: "shuxing attrib edit"},
+				{Code: "KTH", Title: "图块批量替换", Desc: "支持选区/全图替换图块并保留原位、比例与角度", Keywords: "tihuan kuai replace"},
+				{Code: "KBTJ", Title: "图块数量分类统计+CSV", Desc: "统计选区或全图INSERT图块数量生成表并导出CSV", Keywords: "tongji shuliang count"},
+				{Code: "DYFCU", Title: "大样: 风机盘管安装", Desc: "绘制FCU吊装与供回凝水接管施工大样图", Keywords: "dayang fcu"},
+				{Code: "DYFHV", Title: "大样: 防火阀独立支架", Desc: "绘制70/280度防火阀穿防火墙大样", Keywords: "dayang fanghuofa"},
+				{Code: "DYPUMP", Title: "大样: 水泵减振配管", Desc: "绘制循环水泵减振基座与进出口配管大样", Keywords: "dayang shuibeng"},
+				{Code: "DYFSQ", Title: "大样: 分集水器旁通", Desc: "绘制分集水器与压差旁通阀大样", Keywords: "dayang fenjishuiqi"},
+				{Code: "DYLQT", Title: "大样: 冷却塔基础配管", Desc: "绘制冷却塔屋面基础与平衡管大样", Keywords: "dayang lengqueta"},
+				{Code: "DYPYF", Title: "大样: 排烟风机软接", Desc: "绘制高温排烟风机耐火软接与防雨百叶大样", Keywords: "dayang paiyanfengji"},
+				{Code: "DYDN", Title: "大样: 地暖地面构造", Desc: "绘制低温热水地暖绝热层与豆石混凝土剖面大样", Keywords: "dayang dinuan"},
+				{Code: "DYSRQ", Title: "大样: 散热器温控阀", Desc: "绘制散热器安装与恒温阀TRV大样", Keywords: "dayang sanreqi"},
+				{Code: "DYKZ", Title: "大样: 抗震支吊架45度撑", Desc: "绘制GB50981机电抗震支吊架大样", Keywords: "dayang kangzhen"},
+				{Code: "DYTG", Title: "大样: 02S404防水套管", Desc: "绘制穿墙刚性/柔性防水套管大样", Keywords: "dayang taoguan"},
+				{Code: "DYXSQ", Title: "大样: 消声器独立吊架", Desc: "绘制阻抗复合消声器独立承重吊架大样", Keywords: "dayang xiaoshengqi"},
+				{Code: "DYVRV", Title: "大样: 多联机分歧管", Desc: "绘制多联机分歧管水平安装与存油弯大样", Keywords: "dayang vrv"},
+				{Code: "DYPZX", Title: "大样: 膨胀罐定压补水", Desc: "绘制闭式膨胀罐定压补水配管大样", Keywords: "dayang pengzhangguan"},
+				{Code: "DYCH", Title: "大样: 冷水机组配管", Desc: "绘制冷水机组配管与抽管检修空间大样", Keywords: "dayang lengshuijizu"},
+				{Code: "DYAHU", Title: "大样: AHU负压深水封", Desc: "绘制组合式空调机组功能段与负压水封大样", Keywords: "dayang ahu"},
 			},
 		},
 		{
-			ID: "calc", Name: "4. 暖通专业计算", Expanded: false,
+			ID: "rooms", Name: "05 房间识别与面积统计", Expanded: true,
 			Commands: []CommandItem{
-				{Code: "FLJS", Title: "风管水力计算", Desc: "按GB 50243自动选矩形/圆风管截面、风速、比摩阻与钢板厚", Keywords: "fengguan shuili duct calc"},
-				{Code: "SLJS", Title: "水管水力计算", Desc: "按负荷或流量独立选管径、校核流速/比摩阻/保温厚并出表", Keywords: "shuiguan shuili pipe calc"},
-				{Code: "FHJS", Title: "房间冷热负荷估算", Desc: "可点选闭合房间自动提面积，按GB 50736估算冷热负荷与新风", Keywords: "fuhe load"},
-				{Code: "HXJS", Title: "湿空气状态计算器", Desc: "对话框输入初终态干球/湿度，算冷热量/析湿量并出CAD表", Keywords: "hanshi psychro"},
-				{Code: "SBJS", Title: "水泵/风机/膨胀罐", Desc: "计算循环水泵功率、风机轴功率及闭式膨胀罐容积", Keywords: "shuibeng fengji pengzhang"},
+				{Code: "FJSB", Title: "房间边界/名称识别与负荷表", Desc: "一键框选平面图识别房间名称/面积/体积/冷热负荷/新风并导出Excel", Keywords: "fangjian shibie mianji excel room"},
+				{Code: "MJLE", Title: "闭合区域面积标注累加", Desc: "自动标注多段线/圆面积并按鞋带重心累计总面积", Keywords: "mianji leijia area"},
+				{Code: "FHJS", Title: "房间冷热负荷与新风估算", Desc: "按GB50736估算单间冷热负荷、新风量及盘管选型", Keywords: "fuhe load"},
+				{Code: "CLTJ", Title: "通用线长与闭合面积统计", Desc: "统计任意直线/多段线/圆/弧总长度及闭合面积", Keywords: "xianchang mianji"},
 			},
 		},
 		{
-			ID: "smoke", Name: "5. 防排烟专项(GB51251)", Expanded: false,
+			ID: "excel", Name: "06 CAD与Excel双向联动", Expanded: true,
 			Commands: []CommandItem{
-				{Code: "PYJS", Title: "机械排烟/Vmax计算", Desc: "按GB 51251算清晰高度、储烟仓、排烟量、补风量与Vmax+CSV", Keywords: "paiyan smoke vmax"},
-				{Code: "JYJS", Title: "机械加压送风计算", Desc: "计算门洞风量L1+漏风L2/L3并与表3.4.2查表取大值+CSV", Keywords: "jiaya songfeng press"},
-				{Code: "ZRPY", Title: "自然排烟开窗校核", Desc: "按开启角度折算有效排烟窗面积与储烟仓校核并出表", Keywords: "ziranpaiyan window"},
-				{Code: "FYSC", Title: "30m核查与强条自检", Desc: "绘30m排烟保护半径圆、测两点排烟距、生成20K607强条表", Keywords: "30m banjing qiangtiao audit"},
+				{Code: "BGDC", Title: "CAD表格导出Excel CSV", Desc: "自动聚类CAD文字行列结构导出Excel直接可读的UTF-8 BOM CSV", Keywords: "biaoge daochu excel export"},
+				{Code: "BGDR", Title: "Excel/CSV表格导入CAD", Desc: "读取Excel另存的CSV自动适配列宽绘入标准CAD工程表", Keywords: "biaoge daoru excel import"},
+				{Code: "WZDC", Title: "CAD文字带句柄导出Excel", Desc: "提取文字/图层/坐标/句柄至CSV，便于Excel批量修改回写", Keywords: "wenzi daochu handle"},
+				{Code: "EXGX", Title: "Excel差异预览批量更新CAD", Desc: "按句柄或设备编号对比差异并经预览确认后批量更新CAD(支持UNDO)", Keywords: "excel gengxin huixie sync"},
+				{Code: "EXDB", Title: "CAD与Excel数据差异检查", Desc: "只读比对Excel基准表与CAD图纸，红圈标出漏项与参数不符", Keywords: "excel duibi chayi diff"},
+				{Code: "CLFG", Title: "风管材料与板厚表+CSV", Desc: "统计风管展开面积与GB50243镀锌钢板厚度并导出Excel", Keywords: "fengguan cailiao bom"},
+				{Code: "CLSG", Title: "水管分系统长度表+CSV", Desc: "按系统与管径汇总空调/采暖水管长度并导出Excel", Keywords: "shuiguan cailiao bom"},
+				{Code: "CLSB", Title: "设备风口阀门表+CSV", Desc: "自动汇总图面设备/风口/阀门清单并导出Excel", Keywords: "shebei cailiao bom"},
+				{Code: "TZKD", Title: "暖通提资预留洞口表+CSV", Desc: "自动汇总穿墙套管与预留洞口提资表并导出Excel", Keywords: "tizi dongkou"},
 			},
 		},
 		{
-			ID: "anno", Name: "6. 专业标注与编号", Expanded: false,
+			ID: "calc", Name: "07 暖通专业计算工具", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "FDBZ", Title: "风管智能引出标注", Desc: "点选风管自动读取系统/规格/标高/风量生成规范折线引注", Keywords: "fengguan biaozhu"},
-				{Code: "SGBZ", Title: "水管管径与坡度标注", Desc: "自动识别水管DN与标高引注，或绘制管道坡度箭头标注", Keywords: "shuiguan podu biaozhu"},
-				{Code: "GXBZ", Title: "管综净高梁底校核", Desc: "输入层高/梁高/管高一键计算管底净高并标红预警净高不足", Keywords: "guanzong jinggao liangdi clearance"},
-				{Code: "FJBZ", Title: "房间面积通风标注", Desc: "框选闭合房间批量计算面积、换气次数、排风量与补风量", Keywords: "fangjian mianji tongfeng"},
-				{Code: "FKBZ", Title: "风口设备规格引注", Desc: "点选风口/风阀/设备自动识别XDATA参数引出标注", Keywords: "fengkou shebei biaozhu"},
-				{Code: "BGBZ", Title: "标高符号与批量升降", Desc: "绘制国标标高符号，或批量升降独立标高及风管标注内H+标高", Keywords: "biaogao elevation shift"},
-				{Code: "FLJT", Title: "气流/水流方向箭头", Desc: "快速绘制符合国标比例的实心气流/水流方向箭头", Keywords: "jiantou liuxiang arrow"},
-				{Code: "SBBH", Title: "设备递增编号标注", Desc: "连续点选生成FCU-01/AHU-01等自动递增设备编号", Keywords: "bianhao tag"},
-				{Code: "BZDQ", Title: "标注文字对齐整理", Desc: "TEXT/MTEXT一键竖向X对齐、水平Y对齐或等间距排布", Keywords: "duiqi align text"},
+				{Code: "HXSTUDIO", Title: "启动独立焓湿图/计算工作站", Desc: "打开原生桌面交互焓湿图、10种制冷剂压焓图与水力热工工作站", Keywords: "gongzuozhan studio hanshi"},
+				{Code: "HXTU", Title: "绘制CAD全矢量焓湿图", Desc: "绘制国标135度斜角i-d与ASHRAE正交t-d全矢量焓湿图(0~5000m)", Keywords: "hanshitu psychro"},
+				{Code: "HXPT", Title: "6模式14项湿空气求解", Desc: "Hyland-Wexler真实气体方程求解14项物性并落点建表", Keywords: "shiqikongqi state"},
+				{Code: "HXMIX", Title: "空气绝热混合与结雾校核", Desc: "两股湿空气精确质量混合及冬季过饱和结雾警告", Keywords: "hunhe mix"},
+				{Code: "HXYC", Title: "夏季一次回风全流程+CSV", Desc: "W-C-L-O-N冷量/显潜冷/SHR/析湿/再热计算并绘入焓湿图", Keywords: "yicihuifeng ahu"},
+				{Code: "HXEC", Title: "夏季二次回风节能过程", Desc: "W-C1-L-C2-N零再热节能处理过程计算", Keywords: "ercihuifeng"},
+				{Code: "HXFP", Title: "新风+风机盘管(DOAS+FCU)", Desc: "新风处理至室内等焓/等露点与干工况盘管负荷核算", Keywords: "xinfeng panguan"},
+				{Code: "HXDONG", Title: "冬季加热与加湿计算", Desc: "冬季一次回风加热量及干蒸汽/湿膜加湿量计算", Keywords: "dongji jiashi"},
+				{Code: "HXZL", Title: "转轮除湿低露点工艺", Desc: "洁净室/锂电/医药车间转轮除湿+前后表冷计算", Keywords: "zhuanlun chushi"},
+				{Code: "HXHR", Title: "全热/显热回收与防霜", Desc: "ERV/HRV回收功率核算及严寒冬季排风防结霜校核", Keywords: "rehuishou erv"},
+				{Code: "HXADP", Title: "表冷器ADP与旁通ABF", Desc: "求解机器露点ADP/旁通系数ABF及绘制微弯表冷轨迹", Keywords: "biaoleng adp"},
+				{Code: "HXCITY", Title: "全国358城气象查询落点", Desc: "检索GB50736全部358城冬夏温湿度海拔并同步全局气压", Keywords: "chengshi qixiang city"},
+				{Code: "HXJS", Title: "湿空气初终态快算", Desc: "双状态点冷热量与析湿量快速计算器", Keywords: "hanshi kuaisuan"},
+				{Code: "FLJS", Title: "风管水力与GB50243选型", Desc: "Altshul比摩阻、动压、总阻力及镀锌板厚自动选型", Keywords: "fengguan shuili duct"},
+				{Code: "FLPH", Title: "风管多支路平衡校核", Desc: "并联风管阻力不平衡率与调节阀压头计算", Keywords: "fengguan pingheng"},
+				{Code: "SLJS", Title: "水管水力与经济管径", Desc: "按负荷或流量自动选DN、校核流速比摩阻与橡塑保温厚", Keywords: "shuiguan shuili pipe"},
+				{Code: "SLPH", Title: "水系统平衡与平衡阀Kv", Desc: "并联水路<=15%不平衡率校核及平衡阀Kv值反算+CSV", Keywords: "shuili pingheng kv"},
+				{Code: "DWJS", Title: "冷凝水管径自动选型", Desc: "按GB50736表8.5.12由冷量自动选定冷凝水DN", Keywords: "lengningshui condensate"},
+				{Code: "SBJS", Title: "水泵/风机功率与膨胀罐", Desc: "循环水泵轴功率、风机全压功率与闭式膨胀水箱容积", Keywords: "shuibeng fengji"},
+				{Code: "PYJS", Title: "机械排烟计算(GB51251)", Desc: "排烟量、补风量、最小清晰高度与单口Vmax(4.6.14条)+CSV", Keywords: "paiyan smoke"},
+				{Code: "JYJS", Title: "加压送风计算(GB51251)", Desc: "楼梯间/前室加压送风公式与表3.4.2双校核及1.2倍核算", Keywords: "jiaya pressurization"},
+				{Code: "ZRPY", Title: "自然排烟窗面积校核", Desc: "自然排烟有效开窗面积与储烟仓厚度校核", Keywords: "ziran paiyan"},
+				{Code: "FYSC", Title: "排烟30m保护半径核查", Desc: "一键画圆核查30m水平疏散/排烟保护半径与强条自检", Keywords: "baohubanjing 30m"},
+				{Code: "JJJS", Title: "洁净室风量与FFU计算", Desc: "GB50073 ISO5~8及医院手术室送风量与FFU台数计算", Keywords: "jiejingshi cleanroom"},
+				{Code: "JJFFU", Title: "洁净室FFU模数阵列均布", Desc: "吊顶FFU/HEPA高效送风口自动均布与满布率统计", Keywords: "ffu hepa"},
+				{Code: "JJYC", Title: "洁净室跨门压差梯度", Desc: "绘制跨门压差箭头并执行>=5Pa规范强条校核", Keywords: "yacha pressure"},
+				{Code: "KZFG", Title: "风管抗震支吊架布点", Desc: "沿已有折线风管按GB50981 9m/18m自动布点抗震支架", Keywords: "kangzhen fengguan"},
+				{Code: "KZSG", Title: "水管抗震支吊架布点", Desc: "沿已有折线水管按GB50981 12m/24m自动布点抗震支架", Keywords: "kangzhen shuiguan"},
+				{Code: "KZJS", Title: "抗震水平力与支架BOM", Desc: "GB50981水平地震力计算与全图抗震支架统计+CSV", Keywords: "kangzhen bom"},
+				{Code: "ZSJS", Title: "噪声衰减与消声器选型", Desc: "直管/弯头/房间噪声衰减预测、分贝叠加与消声器长度", Keywords: "zaosheng xiaosheng"},
+				{Code: "ZSNR", Title: "ISO 8倍频程NR曲线校核", Desc: "支持自定义8倍频程实测值或4类设备预设精确校核NR值", Keywords: "nr noise"},
+				{Code: "RGK", Title: "围护结构K值与结露验算", Desc: "GB50176多层复合墙体传热系数K值与内表面结露验算", Keywords: "regong kzhi"},
+				{Code: "RGLD", Title: "防结露最小保温厚度", Desc: "冷冻水管/低温风管防结露最小绝热保温厚计算", Keywords: "jielu baowen"},
+				{Code: "FSQ", Title: "分集水器筒径核算详图", Desc: "分集水器筒体直径与长度计算并绘制国标详图", Keywords: "fenjishuiqi manifold"},
+				{Code: "LQT", Title: "冷却塔补水量计算", Desc: "循环流量、蒸发损失、飘水与排污总补水量计算", Keywords: "lengqueta tower"},
+				{Code: "LMCZ", Title: "多联机冷媒浓度强条校核", Desc: "R410A/R32/R134a制冷剂泄漏安全浓度上限校核", Keywords: "lengmei r410a r32"},
+				{Code: "BHRQ", Title: "板式换热器LMTD选型", Desc: "逆流对数平均温差、换热面积与一二次水量选型", Keywords: "banhuan lmtd"},
+				{Code: "GWRP", Title: "管网热伸长与补偿器", Desc: "供热管网热膨胀量dL与波纹补偿器数量核算", Keywords: "buchangqi expansion"},
+				{Code: "GLF", Title: "锅炉房耗气与烟囱核算", Desc: "燃气耗量、烟囱直径与软化水箱容积计算", Keywords: "guolufang boiler"},
+				{Code: "LKFH", Title: "冷库容积冷负荷估算", Desc: "高/中/低温冷库负荷估算与机组选型", Keywords: "lengku coldroom"},
+				{Code: "ZXD", Title: "弹簧减振器隔振率选型", Desc: "水泵/冷机/风机减振器荷载、静变形与隔振传递率", Keywords: "jianzhen vibration"},
+				{Code: "JNJS", Title: "暖通节能与投资回收期", Desc: "计算能效提升后的年节电量、年省电费、减碳与静态回收期", Keywords: "jieneng huishouqi energy"},
+				{Code: "DWHS", Title: "暖通工程全能单位换算", Desc: "压力kPa/bar/mH2O、流量m3h/CFM、冷量kW/RT/BTU、温度即时换算", Keywords: "danwei huansuan convert"},
 			},
 		},
 		{
-			ID: "schem", Name: "7. 系统图与原理图", Expanded: false,
+			ID: "audit", Name: "08 智能图纸校核", Expanded: true,
 			Commands: []CommandItem{
-				{Code: "XTPY", Title: "防排烟立管系统图", Desc: "一键生成多层排烟/加压送风/补风竖向系统原理图", Keywords: "xitongtu paiyan schematic"},
-				{Code: "XTLRY", Title: "冷热源机房原理图", Desc: "一键生成1~4台冷机/水泵/冷却塔/分集水器/定压补水原理图", Keywords: "lengreyuan jifang chiller"},
-				{Code: "XTCN", Title: "水系统立管展开图", Desc: "一键生成多层多立管空调水/采暖水双管立管展开系统图", Keywords: "cainuan kongtiaoshui liguan"},
-				{Code: "XTVRV", Title: "多联机系统原理图", Desc: "一键生成VRV室外机/分支立管/室内机并自动标注各段铜管径", Keywords: "vrv duolianji xitongtu"},
+				{Code: "STJC", Title: "智能综合审图自检", Desc: "一键排查重号、重叠字、旧项目名残留、未闭合区、错字与图层异常", Keywords: "shentu jiaohe audit check"},
+				{Code: "STDW", Title: "审图问题清单一键定位", Desc: "打开审图问题列表，选中或双击任意问题立即ZOOM精准定位", Keywords: "dingwei zoom issue"},
+				{Code: "SBHD", Title: "平面图与设备表一致性核对", Desc: "双向核对平面图与设备表/系统图设备编号与数量差异", Keywords: "yizhi shebeibiao hedui"},
+				{Code: "CGJC", Title: "重管重线自动检测高亮", Desc: "检测重复LINE与LWPOLYLINE并红圈高亮标记", Keywords: "chongxian duplicate"},
+				{Code: "GJJC", Title: "管井上下对齐与风速核查", Desc: "多楼层管井上下对齐核查与风管风速超限检查", Keywords: "guanjing shaft"},
+				{Code: "SYBX", Title: "审图意见修订云线标记", Desc: "快速绘制审图回复修订云线框与三角形修改编号", Keywords: "yunxian xiuding cloud"},
 			},
 		},
 		{
-			ID: "takeoff", Name: "8. 材料统计与设计说明", Expanded: false,
+			ID: "plot", Name: "09 批量打印与出图", Expanded: true,
 			Commands: []CommandItem{
-				{Code: "CLFG", Title: "风管面积与板厚统计", Desc: "按系统/规格汇总风管长度、镀锌板厚/面积与保温面积+CSV", Keywords: "tongji fengguan bom"},
-				{Code: "CLSG", Title: "水管管径长度统计", Desc: "按系统与公称管径汇总水管长度与保温厚度+CSV", Keywords: "tongji shuiguan bom"},
-				{Code: "CLSB", Title: "设备风口阀门材料表", Desc: "全图/框选自动统计设备、风口、风阀、水阀数量+CSV", Keywords: "shebei cailiaobiao bom"},
-				{Code: "CLTJ", Title: "通用线长与面积统计", Desc: "按图层统计任意直线/多段线/圆弧总长度与闭合区域总面积", Keywords: "changdu mianji tlen"},
-				{Code: "SJSM", Title: "国标暖通设计说明", Desc: "一键插入含GB50736/GB51251/GB55015标准条款的设计总说明", Keywords: "shejishuoming spec"},
+				{Code: "TKSB", Title: "自动识别图框图号图名", Desc: "自动扫描模型空间图框、图幅(A0~A3)、比例、图号与图名", Keywords: "tukuang shibie frame"},
+				{Code: "TQXG", Title: "批量修改全图图签信息", Desc: "一键统一所有图框设计日期为今天、替换项目名或改属性标签", Keywords: "tuqian riqi titleblock"},
+				{Code: "TZML", Title: "自动生成国标图纸目录+CSV", Desc: "按识别图框自动生成序号/图号/图名/图幅/比例目录表与Excel", Keywords: "mulu toc index"},
+				{Code: "PLDY", Title: "混合图框批量打印PDF", Desc: "自动识别A0~A3混合尺寸图框按[图号_图名.pdf]一键批量输出PDF", Keywords: "dayin pdf plot batch 批量pdf"},
+				{Code: "TZCF", Title: "按图框批量拆分独立DWG", Desc: "按各图框边界自动拆分为独立单张DWG文件(原图完整保留)", Keywords: "chaitu chaifen split dwg"},
+				{Code: "TKCR", Title: "插入国标A0/A1/A2/A3图框", Desc: "快速插入标准国标暖通图框与会签栏", Keywords: "charu tukuang border"},
 			},
 		},
 		{
-			ID: "audit", Name: "9. 管井校核与底图工具", Expanded: false,
+			ID: "ai_sys", Name: "10 AI助手与系统管理", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "GJJC", Title: "管井对齐与风速校核", Desc: "多楼层轴网对齐偏差检验与风井净断面风速校核表", Keywords: "guanjing fengjing shaft"},
-				{Code: "CGJC", Title: "重管重线检测清理", Desc: "检测重复LINE与重复LWPOLYLINE管线并高亮标记或一键清理", Keywords: "chongguan chongxian duplicate"},
-				{Code: "TZKD", Title: "预留洞口提资汇总表", Desc: "汇总全部SGTG预留洞口与套管生成结构提资CAD表+CSV", Keywords: "tizi kaidong hole"},
-				{Code: "DTCL", Title: "建筑底图深度变灰", Desc: "底图图层/非ByLayer实体/图块内部图元一键彻底变灰并锁定", Keywords: "ditu bianhui gray lock"},
-				{Code: "Z0", Title: "全图/框选Z轴归零", Desc: "将图元Z坐标与多段线标高全部归零，根治捕捉错位与打不断", Keywords: "z0 guiling flatten"},
-				{Code: "ZTTH", Title: "字体替换修问号乱码", Desc: "全图文字样式统一替换为国标SHX(gbenor+gbcbig)或仿宋TTF", Keywords: "ziti luanma font"},
-				{Code: "QLTU", Title: "深度清图垃圾清理", Desc: "清理零长线、空文字并执行全量PURGE瘦身图纸", Keywords: "qingtu purge clean"},
-				{Code: "TCGB", Title: "点选关闭图层", Desc: "连续点选对象即时关闭其所在图层", Keywords: "tuceng guanbi layoff"},
-				{Code: "TCGD", Title: "框选孤立图层", Desc: "仅保留选中对象的图层显示，隐藏其他图层", Keywords: "tuceng guli layiso"},
-				{Code: "TCKQ", Title: "全开并解锁图层", Desc: "一键打开、解冻并解锁当前图纸全部图层", Keywords: "tuceng quankai layon"},
-				{Code: "TCJD", Title: "点选冻结图层", Desc: "连续点选对象冻结其所在图层", Keywords: "tuceng dongjie layfrz"},
-				{Code: "TCCZ", Title: "仅显示暖通图层", Desc: "一键隐藏建筑结构底图，仅显示所有H-*暖通专业图层", Keywords: "nuantong tuceng"},
-				{Code: "WZJS", Title: "图面数字批量运算", Desc: "框选数字文字一键求和、批量加减偏移或批量乘系数", Keywords: "wenzi qiuhe jisuan sum"},
-				{Code: "TKCR", Title: "国标图框与图纸目录", Desc: "按当前出图比例插入A0/A1/A1加长/A2/A3图框或生成目录表", Keywords: "tukuang mulu titleblock"},
-			},
-		},
-		{
-			ID: "psychro", Name: "10. 焓湿图与空气处理", Expanded: false,
-			Commands: []CommandItem{
-				{Code: "HXSTUDIO", Title: "启动焓湿图工作站", Desc: "启动独立桌面版焓湿图/压焓图/358城气象与水力计算工作站", Keywords: "studio gongzuozhan"},
-				{Code: "HXTU", Title: "CAD绘矢量焓湿图", Desc: "在CAD直接绘制全矢量国标135度斜角(i-d)或ASHRAE(t-d)焓湿图", Keywords: "hanshitu id chart"},
-				{Code: "HXPT", Title: "6模式14项参数求解", Desc: "干湿球/露点/湿度/含湿量/比焓任意组合求解14项湿空气参数", Keywords: "zhuangtaidian state"},
-				{Code: "HXMIX", Title: "绝热混合与结雾校核", Desc: "计算两股空气混合状态点与冬季低温结雾判定并在图上落点", Keywords: "hunhe jiewu mix"},
-				{Code: "HXYC", Title: "夏季一次回风过程", Desc: "W-C-L-O-N一次回风全流程冷量/再热量计算与焓湿图绘线", Keywords: "yicihuifeng summer"},
-				{Code: "HXEC", Title: "夏季二次回风节能", Desc: "零再热二次回风节能过程自动求解二次回风比与表冷负荷", Keywords: "ercihuifeng"},
-				{Code: "HXFP", Title: "新风+风机盘管过程", Desc: "DOAS独立新风(等焓/干工况)+FCU负荷分离计算与绘图", Keywords: "xinfeng panguan doas"},
-				{Code: "HXDONG", Title: "冬季加热与加湿", Desc: "冬季混合+加热+干蒸汽等温/湿膜等焓加湿全过程计算", Keywords: "dongji jiare jiashi winter"},
-				{Code: "HXZL", Title: "转轮除湿低露点工艺", Desc: "前表冷+转轮除湿+后表冷低露点工业/洁净车间工艺计算", Keywords: "zhuanlun chushi desiccant"},
-				{Code: "HXHR", Title: "全热/显热回收与防霜", Desc: "ERV/HRV热回收节能效益与冬季排风侧结霜风险校核", Keywords: "rehuishou erv hrv"},
-				{Code: "HXADP", Title: "机器露点ADP与旁通", Desc: "计算表冷器机器露点ADP、旁通系数ABF并绘制真实表冷曲线", Keywords: "adp abf biaoleng"},
-				{Code: "HXCITY", Title: "中国358城气象查询", Desc: "实时检索GB 50736全部358城冬夏室外气象参数并自动设海拔气压", Keywords: "chengshi qixiang city weather"},
-			},
-		},
-		{
-			ID: "clean", Name: "11. 洁净抗震声学热工", Expanded: false,
-			Commands: []CommandItem{
-				{Code: "JJJS", Title: "洁净室风量与FFU", Desc: "按GB 50073计算ISO5~8/手术室/负压病房风量与FFU台数", Keywords: "jiejingshi cleanroom ffu"},
-				{Code: "JJFFU", Title: "吊顶FFU阵列均布", Desc: "框选吊顶区域自动均布FFU/HEPA模块并计算满布率", Keywords: "ffu hepa array"},
-				{Code: "JJYC", Title: "洁净室跨门压差梯度", Desc: "标注相邻房间压差与气流箭头并自动预警不足5Pa", Keywords: "yacha gradient"},
-				{Code: "KZFG", Title: "风管抗震支吊架布置", Desc: "支持点选风管多段线或两点，按GB 50981(9m/18m)自动布架", Keywords: "kangzhen fengguan seismic"},
-				{Code: "KZSG", Title: "水管抗震支吊架布置", Desc: "支持点选水管多段线或两点，按GB 50981(12m/24m)自动布架", Keywords: "kangzhen shuiguan seismic"},
-				{Code: "KZJS", Title: "抗震水平力与BOM", Desc: "按6~9度设防烈度计算抗震支架水平力并统计全图支架表+CSV", Keywords: "kangzhen bom"},
-				{Code: "ZSJS", Title: "噪声衰减与消声器", Desc: "风机噪声管路衰减预测、消声器长度选型与多声源分贝叠加", Keywords: "zaosheng xiaoshengqi noise"},
-				{Code: "ZSNR", Title: "房间NR噪声曲线校核", Desc: "支持自定义8倍频程输入或设备典型频谱，精确评定NR等级", Keywords: "nr nc octave noise"},
-				{Code: "RGK", Title: "围护结构K值防结露", Desc: "按GB 50176算多层墙体传热系数K值与内表面防结露验算", Keywords: "regong kzhi jielu thermal"},
-				{Code: "RGLD", Title: "管道防结露保温厚", Desc: "计算冷冻水管与低温风管防结露最小保温厚度及标准选用值", Keywords: "baowen fangjielu cond"},
-			},
-		},
-		{
-			ID: "hydronic", Name: "12. 专项水力热源冷库", Expanded: false,
-			Commands: []CommandItem{
-				{Code: "SLPH", Title: "水力平衡与平衡阀Kv", Desc: "多并联支路水力不平衡率(<=15%)校核与平衡阀Kv选型+CSV", Keywords: "shuili pingheng kv"},
-				{Code: "FSQ", Title: "分集水器尺寸与详图", Desc: "计算分集水器筒径与长度并直接生成带接管与仪表详图", Keywords: "fenjishuiqi manifold"},
-				{Code: "LQT", Title: "冷却塔水量与补水", Desc: "计算冷却塔排热量、循环水量及蒸发/飘水/排污总补水量", Keywords: "lengqueta tower"},
-				{Code: "LMCZ", Title: "VRV冷媒安全浓度", Desc: "GB 50736/GB9237 R410A/R32多联机冷媒泄漏浓度强条校核", Keywords: "lengmei xielou safety"},
-				{Code: "BHRQ", Title: "板式换热器LMTD选型", Desc: "计算逆流对数平均温差LMTD、换热面积与一二次侧水量", Keywords: "banhuan lmtd"},
-				{Code: "GWRP", Title: "热水管热膨胀补偿", Desc: "计算碳钢/铜管/PPR热伸长量与波纹补偿器组数", Keywords: "repengzhang buchangqi"},
-				{Code: "GLF", Title: "锅炉房耗气与烟囱", Desc: "核算燃气锅炉耗气量、烟气量、烟囱DN与软化水箱容积", Keywords: "guolufang boiler"},
-				{Code: "LKFH", Title: "冷库容积冷负荷估算", Desc: "高/中/低温冷库容积冷负荷与制冷机组选配负荷估算", Keywords: "lengku coldroom"},
-				{Code: "ZXD", Title: "弹簧减振器隔振选型", Desc: "按设备重量与转速计算频率比、静变形与隔振效率", Keywords: "jianzhenqi vibration"},
-				{Code: "FLPH", Title: "风管支路阻力平衡", Desc: "校核并联风管阻力不平衡率并给出调节阀/缩径建议", Keywords: "fengguan pingheng"},
-				{Code: "DWJS", Title: "冷凝水管管径选型", Desc: "按GB 50736表8.5.12由空调冷量自动匹配冷凝水管DN并标注", Keywords: "lengningshui condensate"},
-				{Code: "FGBZ2", Title: "双线风管中心线提取", Desc: "自动配对平行双线风管外壁提取精确中心线(支持BIM翻模)", Keywords: "zhongxinxian tiqu centerline"},
-			},
-		},
-		{
-			ID: "blocks", Name: "13. 图块与施工大样库", Expanded: false,
-			Commands: []CommandItem{
-				{Code: "HVBLK", Title: "463图块与详图浏览器", Desc: "分类搜索并一键插入350+图块、40套详图与10张多海拔焓湿图", Keywords: "tukuai xiangtu block dxf"},
-				{Code: "DYFCU", Title: "风机盘管接管大样", Desc: "插入风机盘管吊装与供回水/冷凝水存水弯安装大样", Keywords: "dayang fcu"},
-				{Code: "DYFHV", Title: "防火阀穿墙支架大样", Desc: "插入70/280度防火阀穿防火墙独立支吊架安装大样", Keywords: "dayang fanghuofa"},
-				{Code: "DYPUMP", Title: "水泵减振与配管大样", Desc: "插入循环水泵惰性基座、弹簧减振及进出口配管大样", Keywords: "dayang pump"},
-				{Code: "DYFSQ", Title: "分集水器与旁通大样", Desc: "插入分集水器及电动压差旁通阀安装大样", Keywords: "dayang fenjishuiqi"},
-				{Code: "DYLQT", Title: "冷却塔基础与平衡管", Desc: "插入多台冷却塔屋面基础及集水盘连通平衡管大样", Keywords: "dayang lengqueta"},
-				{Code: "DYPYF", Title: "排烟风机软接百叶大样", Desc: "插入280度消防排烟风机软接、防火阀与防雨百叶大样", Keywords: "dayang paiyan"},
-				{Code: "DYDN", Title: "地暖地面构造剖面大样", Desc: "插入低温热水地板辐射采暖地面保温与盘管构造大样", Keywords: "dayang dinuan"},
-				{Code: "DYSRQ", Title: "散热器恒温阀接管大样", Desc: "插入散热器安装与高阻恒温阀TRV接管大样", Keywords: "dayang sanreqi"},
-				{Code: "DYKZ", Title: "抗震支架45度斜撑大样", Desc: "插入GB 50981单双管侧向/纵向抗震斜撑安装大样", Keywords: "dayang kangzhen"},
-				{Code: "DYTG", Title: "防水套管穿墙大样", Desc: "插入02S404刚性/柔性防水套管穿地下室外墙大样", Keywords: "dayang taoguan"},
-				{Code: "DYXSQ", Title: "消声器独立吊架大样", Desc: "插入阻抗复合片式消声器独立承重吊架安装大样", Keywords: "dayang xiaoshengqi"},
-				{Code: "DYVRV", Title: "多联机分歧管存油弯", Desc: "插入VRV分歧管水平安装与立管存油弯施工大样", Keywords: "dayang vrv"},
-				{Code: "DYPZX", Title: "闭式膨胀罐定压大样", Desc: "插入闭式隔膜膨胀罐定压补水装置配管大样", Keywords: "dayang pengzhang"},
-				{Code: "DYCH", Title: "冷水机组抽管检修大样", Desc: "插入水冷冷水机组配管与抽管检修空间预留大样", Keywords: "dayang chiller"},
-				{Code: "DYAHU", Title: "空调箱负压水封大样", Desc: "插入组合式空调机组AHU功能段与负压深水封大样", Keywords: "dayang ahu"},
-			},
-		},
-		{
-			ID: "pro", Name: "14. CAD效率与系统设置", Expanded: false,
-			Commands: []CommandItem{
-				{Code: "PLHB", Title: "直线圆弧智能合并", Desc: "一键将分散直线、圆弧、多段线按容差合并为连续多段线", Keywords: "hebing pedit join"},
-				{Code: "WZSH", Title: "暖通文字格式刷", Desc: "一键刷取源文字的样式、字高、图层与宽高比", Keywords: "geshishua match text"},
-				{Code: "WZZG", Title: "批量改字高与宽高比", Desc: "框选文字批量统一修改模型空间字高与0.75国标宽高比", Keywords: "zigao height"},
-				{Code: "WZTZ", Title: "框选文字批量替换", Desc: "在框选范围内批量查找替换管径、标高、房间名文字", Keywords: "tihuan find replace"},
-				{Code: "MJLE", Title: "闭合面积标注与累加", Desc: "框选闭合多段线/圆在重心自动标面积并汇总总面积", Keywords: "mianji leijia area"},
-				{Code: "KBTJ", Title: "图块数量统计表+CSV", Desc: "分类统计全图或框选图块数量，生成CAD表并导出CSV", Keywords: "tukuai tongji block count"},
-				{Code: "KTH", Title: "图块批量替换", Desc: "框选或全图批量替换旧图块，完整保留位置/转角/比例", Keywords: "tukuai tihuan replace block"},
-				{Code: "TXJX", Title: "管线转角直角清理", Desc: "连续点选相交管线一键零半径直角清理(自动关捕捉)", Keywords: "zhijiao fillet"},
-				{Code: "SYBX", Title: "审图修订云线与编号", Desc: "快速绘制规范波浪修订云线及三角形审改编号标志", Keywords: "shentu yunxian cloud"},
-				{Code: "BLTZ", Title: "多对象原地缩放旋转", Desc: "绕每个对象自身中心原地独立缩放或旋转，零捕捉偏移", Keywords: "suofang xuanzhuan scale rotate"},
-				{Code: "TCGL", Title: "分专业图层一键切换", Desc: "极速切换全开/仅风系统/仅水系统/仅防排烟/仅设备图层", Keywords: "tuceng qiehuan layer"},
-				{Code: "HVSET", Title: "全局比例与默认设置", Desc: "设置出图比例(1:50~1:500)、字高、默认风管/水管与侧栏自启", Keywords: "shezhi bili settings"},
-				{Code: "HVLAY", Title: "一键初始化国标图层", Desc: "按GB/T 50114创建全套暖通专业图层、线型与文字样式", Keywords: "tuceng init layers"},
-				{Code: "HV", Title: "CAD内置总览对话框", Desc: "打开CAD原生DCL全功能导航窗口", Keywords: "zonglan dialog"},
-				{Code: "HVPANEL", Title: "呼出/重连侧边拖窗", Desc: "在CAD内呼出或前置暖通设计院CAD插件侧边常驻拖窗", Keywords: "tuochuang panel dock"},
-				{Code: "HVAUTO", Title: "开关启动自动弹侧栏", Desc: "设置打开CAD时是否自动弹出侧边拖窗面板", Keywords: "zidong startup auto"},
-				{Code: "HVMENU", Title: "加载CAD菜单与工具栏", Desc: "加载顶部[暖通设计院]下拉菜单与左侧原生兜底工具栏", Keywords: "caidan toolbar menu"},
-				{Code: "HVENC", Title: "编码诊断与切换", Desc: "查看当前UTF-8/GBK编码状态并支持手动切换", Keywords: "bianma utf8 gbk"},
-				{Code: "HVRELOAD", Title: "重新加载插件模块", Desc: "无需重启CAD，热重载全部18个核心暖通模块", Keywords: "chongzai reload"},
-				{Code: "HVDIAG", Title: "插件运行环境自检", Desc: "一键诊断CAD版本、编码、侧边拖窗、图库与工作站路径状态", Keywords: "zijian zhenduan diag"},
-				{Code: "HVHELP", Title: "打开离线使用说明书", Desc: "打开可实时检索全部142项命令的离线中文说明书", Keywords: "shuoming help manual"},
+				{Code: "HVAI", Title: "GeekLab AI 自然语言助手", Desc: "输入中文自然语言指令，预览确认后调用专业命令执行(支持UNDO)", Keywords: "ai agent zhineng zhushou"},
+				{Code: "HVPANEL", Title: "呼出/置前常驻侧边拖窗", Desc: "重新打开或置前GeekLab常驻侧边拖窗面板", Keywords: "tuochuang panel"},
+				{Code: "HVAUTO", Title: "开关打开CAD自启侧边拖窗", Desc: "设置启动CAD时是否自动弹出常驻侧边拖窗", Keywords: "ziqi auto"},
+				{Code: "HV", Title: "CAD内嵌十大模块总览", Desc: "打开原生DCL分类命令总览面板", Keywords: "zonglan main"},
+				{Code: "HVSET", Title: "全局比例与默认参数设置", Desc: "设置1:50~1:500出图比例、字高、默认风管水管参数", Keywords: "shezhi bili settings"},
+				{Code: "HVLAY", Title: "初始化27个国标暖通图层", Desc: "按GB/T 50114-2010一键初始化全套暖通专业图层", Keywords: "tuceng init layers"},
+				{Code: "HVMENU", Title: "加载顶部菜单与左侧工具栏", Desc: "打开顶部【GeekLab暖通社】经典菜单与左侧竖向工具栏", Keywords: "caidan menu"},
+				{Code: "HVENC", Title: "UTF-8/GBK双编码切换", Desc: "诊断当前CAD编码环境并支持手动切换UTF-8或GBK", Keywords: "bianma encoding"},
+				{Code: "HVRELOAD", Title: "热重载全部22个插件模块", Desc: "免重启CAD即时热重载所有核心LISP模块", Keywords: "chongzai reload"},
+				{Code: "HVDIAG", Title: "运行环境与路径一键自检", Desc: "核查22模块、侧边拖窗、工作站、358城库与463图块路径", Keywords: "zijian diag check"},
+				{Code: "HVHELP", Title: "打开离线使用说明书", Desc: "打开离线中文交互式使用说明书与182项命令检索页", Keywords: "bangzhu shuoming help"},
 			},
 		},
 	}
 }
 
-// TotalCatalogCommands counts unique commands across all categories.
-func TotalCatalogCommands(groups []CategoryGroup) int {
-	seen := make(map[string]bool)
-	for _, g := range groups {
-		for _, c := range g.Commands {
-			seen[strings.ToUpper(c.Code)] = true
-		}
-	}
-	return len(seen)
-}
-
-// FilterCatalog filters categories/commands by search query (case-insensitive substring match
-// against Code, Title, Desc, Keywords, and category Name).
+// FilterCatalog performs case-insensitive keyword/code/title/description search across all 182 commands.
 func FilterCatalog(groups []CategoryGroup, query string) []CommandItem {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
@@ -274,23 +282,17 @@ func FilterCatalog(groups []CategoryGroup, query string) []CommandItem {
 	}
 	tokens := strings.Fields(q)
 	var out []CommandItem
-	seen := make(map[string]bool)
 	for _, g := range groups {
-		catLow := strings.ToLower(g.Name)
 		for _, c := range g.Commands {
-			if seen[c.Code] {
-				continue
-			}
-			hay := strings.ToLower(c.Code + " " + c.Title + " " + c.Desc + " " + c.Keywords + " " + catLow)
-			ok := true
-			for _, tok := range tokens {
-				if !strings.Contains(hay, tok) {
-					ok = false
+			hay := strings.ToLower(c.Code + " " + c.Title + " " + c.Desc + " " + c.Keywords + " " + g.Name)
+			matched := true
+			for _, tk := range tokens {
+				if !strings.Contains(hay, tk) {
+					matched = false
 					break
 				}
 			}
-			if ok {
-				seen[c.Code] = true
+			if matched {
 				out = append(out, c)
 			}
 		}

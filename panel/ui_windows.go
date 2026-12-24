@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	panelWindowClass = "HVACDesignInstPanelClass"
-	panelWindowTitle = "暖通设计院CAD插件 v3.0"
+	panelWindowClass = "GeekLabHVACPanelClass"
+	panelWindowTitle = "GeekLab 暖通社 v4.0"
 
 	idSearchEdit = 1001
 	idTimerSync  = 2001
@@ -304,6 +304,7 @@ const (
 	hitFooterStudio
 	hitFooterSet
 	hitFooterHelp
+	hitAIExecute
 	hitScrollThumb
 )
 
@@ -317,18 +318,19 @@ type hitRegion struct {
 }
 
 type panelApp struct {
-	hwnd       uintptr
-	editHwnd   uintptr
-	hInst      uintptr
-	cadAuto    bool
-	startedAt  time.Time
-	seenCAD    bool
+	hwnd        uintptr
+	editHwnd    uintptr
+	hInst       uintptr
+	cadAuto     bool
+	startedAt   time.Time
+	seenCAD     bool
 	hiddenByMin bool
 
-	state   PanelState
-	groups  []CategoryGroup
-	query   string
-	dpi     float64
+	state  PanelState
+	groups []CategoryGroup
+	query  string
+	aiPlan *AIPlan
+	dpi    float64
 
 	cad       CADWindow
 	lastCADRc Rect
@@ -573,12 +575,12 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 		a.hits = append(a.hits, hitRegion{
 			rect: Rect{Left: 0, Top: 0, Right: cw, Bottom: a.s(36)},
 			kind: hitCollapse,
-			tip:  "展开暖通设计院CAD插件侧边拖窗",
+			tip:  "展开 GeekLab 暖通社侧边拖窗",
 		})
 		a.hits = append(a.hits, hitRegion{
 			rect: Rect{Left: 0, Top: a.s(36), Right: cw, Bottom: ch},
 			kind: hitCollapse,
-			tip:  "点击展开暖通设计院CAD插件面板",
+			tip:  "点击展开 GeekLab 暖通社面板",
 		})
 		return
 	}
@@ -614,7 +616,7 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 		kind hitKind
 		tip  string
 	}{
-		{hitDockLeft, "停靠吸附到 CAD 左侧边 (类天正屏菜单)"},
+		{hitDockLeft, "停靠吸附到 CAD 左侧边"},
 		{hitDockRight, "停靠吸附到 CAD 右侧边"},
 		{hitDockFloat, "自由浮动拖窗模式"},
 		{hitPin, "切换全局置顶 / 仅随CAD前置"},
@@ -642,7 +644,7 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 	a.hits = append(a.hits, hitRegion{
 		rect: Rect{Left: cw - a.s(8) - clearW, Top: stripBot + a.s(5), Right: cw - a.s(8), Bottom: stripBot + a.s(27)},
 		kind: hitClearSearch,
-		tip:  "清空搜索关键词",
+		tip:  "清空搜索/AI指令",
 	})
 
 	// Body & scrollbar area
@@ -661,7 +663,20 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 	bPad := a.s(6)
 
 	q := strings.TrimSpace(a.query)
+	a.aiPlan = nil
 	if q != "" {
+		a.aiPlan = ParseNaturalIntent(q)
+		if a.aiPlan != nil {
+			cardH := a.s(64)
+			a.hits = append(a.hits, hitRegion{
+				rect:    Rect{Left: bPad, Top: y, Right: bodyW - bPad, Bottom: y + cardH},
+				kind:    hitAIExecute,
+				cmdCode: a.aiPlan.Command,
+				tip:     fmt.Sprintf("点击确认执行AI识别方案: %s (%s) — %s", a.aiPlan.Title, a.aiPlan.Command, a.aiPlan.Risk),
+				inBody:  true,
+			})
+			y += cardH + a.s(6)
+		}
 		matches := FilterCatalog(a.groups, q)
 		y += a.s(22) // header label height
 		rowH := a.s(27)
@@ -676,7 +691,7 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 			})
 			y += rowH + gap
 		}
-		if len(matches) == 0 {
+		if len(matches) == 0 && a.aiPlan == nil {
 			y += a.s(40)
 		}
 	} else {
@@ -713,7 +728,7 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 			y += rows*(cellH+gap) + a.s(4)
 		}
 
-		// 14 Collapsible Categories
+		// 10 GeekLab Collapsible Modules
 		catH := a.s(25)
 		btnH := a.s(25)
 		gap := a.s(2)
@@ -766,7 +781,7 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 		a.hits = append(a.hits, hitRegion{
 			rect: a.thumbRect,
 			kind: hitScrollThumb,
-			tip:  "拖动滚动条浏览全部142项功能",
+			tip:  "拖动滚动条浏览全部十大模块182项功能",
 		})
 	} else {
 		a.thumbRect = Rect{}
@@ -780,21 +795,21 @@ func (a *panelApp) buildLayout(cw, ch int32) {
 	a.hits = append(a.hits,
 		hitRegion{
 			rect:    Rect{Left: a.s(6), Top: fTop, Right: a.s(6) + fW, Bottom: fTop + fBtnH},
-			kind:    hitFooterStudio,
-			cmdCode: "HXSTUDIO",
-			tip:     "启动专业焓湿图与暖通计算桌面工作站 (HXSTUDIO)",
+			kind:    hitFooterSet,
+			cmdCode: "HVAI",
+			tip:     "打开 GeekLab AI 自然语言智能设计助手 (HVAI)",
 		},
 		hitRegion{
 			rect:    Rect{Left: a.s(6) + fW + fGap, Top: fTop, Right: a.s(6) + fW*2 + fGap, Bottom: fTop + fBtnH},
-			kind:    hitFooterSet,
-			cmdCode: "HVSET",
-			tip:     "打开出图比例与全局绘图参数设置 (HVSET)",
+			kind:    hitFooterStudio,
+			cmdCode: "HXSTUDIO",
+			tip:     "启动 GeekLab 暖通计算与焓湿图桌面工作站 (HXSTUDIO)",
 		},
 		hitRegion{
 			rect:    Rect{Left: a.s(6) + (fW+fGap)*2, Top: fTop, Right: cw - a.s(6), Bottom: fTop + fBtnH},
 			kind:    hitFooterHelp,
 			cmdCode: "HVHELP",
-			tip:     "打开离线中文交互式使用说明书 (HVHELP)",
+			tip:     "打开 GeekLab 离线使用说明书与182项命令检索 (HVHELP)",
 		},
 	)
 }
@@ -886,7 +901,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			arrow = "«"
 		}
 		drawTextRect(memDC, arrow, Rect{0, 0, cw, a.s(36)}, a.fontTitle, pal.accent, dtCenter|dtVCenter|dtSingleLine)
-		chars := []string{"暖", "通", "设", "计", "院", "C", "A", "D"}
+		chars := []string{"G", "e", "e", "k", "暖", "通", "社"}
 		cy := a.s(46)
 		for _, chStr := range chars {
 			drawTextRect(memDC, chStr, Rect{0, cy, cw, cy + a.s(20)}, a.fontCat, pal.text, dtCenter|dtVCenter|dtSingleLine)
@@ -908,7 +923,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	fillSolidRect(memDC, Rect{0, 0, cw, titleH}, pal.titleBg)
 	// Accent indicator bar on far left
 	fillSolidRect(memDC, Rect{0, 0, a.s(3), titleH}, pal.accent)
-	drawTextRect(memDC, "暖通设计院CAD插件", Rect{a.s(10), 0, cw - a.s(54), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+	drawTextRect(memDC, "GeekLab 暖通社 v4.0", Rect{a.s(10), 0, cw - a.s(54), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 
 	// Titlebar collapse & close buttons
 	for idx, h := range a.hits {
@@ -979,7 +994,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
 	}
 
-	// 3. Search Bar frame + clear button
+	// 3. Search / AI Natural Language Bar frame + clear button
 	sbTop := titleH + stripH
 	searchBox := Rect{a.s(8), sbTop + a.s(5), cw - a.s(8), sbTop + a.s(27)}
 	drawRoundBox(memDC, searchBox, pal.editBg, pal.border, a.s(4))
@@ -1002,16 +1017,20 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	q := strings.TrimSpace(a.query)
 	if q != "" {
 		matches := FilterCatalog(a.groups, q)
-		hdrR := Rect{a.s(8), a.bodyRect.Top + a.s(4) - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + a.s(24) - a.scrollY}
-		drawTextRect(memDC, fmt.Sprintf("搜索结果 (%d 项)", len(matches)), hdrR, a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine)
-		if len(matches) == 0 {
-			emptyR := Rect{a.s(8), a.bodyRect.Top + a.s(30) - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + a.s(60) - a.scrollY}
-			drawTextRect(memDC, "未匹配到相关命令，可换关键词重试", emptyR, a.fontSmall, pal.muted, dtCenter|dtVCenter|dtSingleLine)
+		hdrOff := a.s(4)
+		if a.aiPlan != nil {
+			hdrOff += a.s(70)
+		}
+		hdrR := Rect{a.s(8), a.bodyRect.Top + hdrOff - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + hdrOff + a.s(20) - a.scrollY}
+		drawTextRect(memDC, fmt.Sprintf("命令检索结果 (%d 项)", len(matches)), hdrR, a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine)
+		if len(matches) == 0 && a.aiPlan == nil {
+			emptyR := Rect{a.s(8), a.bodyRect.Top + hdrOff + a.s(26) - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + hdrOff + a.s(56) - a.scrollY}
+			drawTextRect(memDC, "未匹配到命令，试试如: 底图对比 / 重新编号 / 批量PDF", emptyR, a.fontSmall, pal.muted, dtCenter|dtVCenter|dtSingleLine)
 		}
 	}
 
 	// Map code->title fast lookup for body rendering
-	cmdTitles := make(map[string]string, 160)
+	cmdTitles := make(map[string]string, 200)
 	for _, g := range a.groups {
 		for _, c := range g.Commands {
 			cmdTitles[c.Code] = c.Title
@@ -1038,6 +1057,27 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		}
 		hovered := idx == a.hoverIdx
 		switch h.kind {
+		case hitAIExecute:
+			if a.aiPlan != nil {
+				bg := pal.catBg
+				if hovered {
+					bg = pal.btnHover
+				}
+				drawRoundBox(memDC, r, bg, pal.accent, a.s(4))
+				drawTextRect(memDC, fmt.Sprintf("AI 识别: %s (%s)", a.aiPlan.Title, a.aiPlan.Command),
+					Rect{r.Left + a.s(7), r.Top + a.s(4), r.Right - a.s(7), r.Top + a.s(22)},
+					a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+				drawTextRect(memDC, a.aiPlan.Risk,
+					Rect{r.Left + a.s(7), r.Top + a.s(23), r.Right - a.s(64), r.Top + a.s(40)},
+					a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+				drawTextRect(memDC, a.aiPlan.Summary,
+					Rect{r.Left + a.s(7), r.Top + a.s(41), r.Right - a.s(64), r.Bottom - a.s(4)},
+					a.fontSmall, pal.text, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+				btnR := Rect{r.Right - a.s(58), r.Top + a.s(28), r.Right - a.s(6), r.Bottom - a.s(8)}
+				drawRoundBox(memDC, btnR, pal.btnActive, pal.btnActive, a.s(3))
+				drawTextRect(memDC, "确认执行", btnR, a.fontSmall, rgb(255, 255, 255), dtCenter|dtVCenter|dtSingleLine)
+			}
+
 		case hitToggleFav:
 			bg := pal.catBg
 			if hovered {
@@ -1048,7 +1088,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			if !a.state.ShowFavorites {
 				caret = "▸"
 			}
-			drawTextRect(memDC, caret+" 常用高频快捷 (12)", Rect{r.Left + a.s(6), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine)
+			drawTextRect(memDC, caret+" 高频优先推荐 (12)", Rect{r.Left + a.s(6), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine)
 
 		case hitCategory:
 			g := a.groups[h.index]
@@ -1112,10 +1152,10 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	for idx, h := range a.hits {
 		var lbl string
 		switch h.kind {
-		case hitFooterStudio:
-			lbl = "焓湿图工作站"
 		case hitFooterSet:
-			lbl = "比例设置"
+			lbl = "AI助手"
+		case hitFooterStudio:
+			lbl = "计算工作站"
 		case hitFooterHelp:
 			lbl = "说明书"
 		default:
@@ -1152,9 +1192,9 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		msg = a.hits[a.hoverIdx].tip
 	} else if msg == "" {
 		if a.cad.Hwnd != 0 {
-			msg = fmt.Sprintf("已连接 %s | 142项命令就绪", a.cad.Kind)
+			msg = fmt.Sprintf("已连接 %s | 十大模块 182项就绪", a.cad.Kind)
 		} else {
-			msg = "等待 CAD 启动 (支持AutoCAD/中望/浩辰)"
+			msg = "等待 CAD 启动 (AutoCAD/中望/浩辰)"
 		}
 	}
 	drawTextRect(memDC, msg, Rect{a.s(20), stY, cw - a.s(6), ch - a.s(2)}, a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
@@ -1254,6 +1294,16 @@ func (a *panelApp) handleClick(idx int) {
 			a.groups[h.index].Expanded = !a.groups[h.index].Expanded
 			a.invalidate()
 		}
+	case hitAIExecute:
+		cmd := h.cmdCode
+		a.query = ""
+		a.aiPlan = nil
+		if a.editHwnd != 0 {
+			empty, _ := syscall.UTF16PtrFromString("")
+			procSendMessageW.Call(a.editHwnd, 0x000C, 0, uintptr(unsafe.Pointer(empty)))
+		}
+		a.scrollY = 0
+		a.triggerCommand(cmd)
 	case hitCommand, hitFooterStudio, hitFooterSet, hitFooterHelp:
 		a.triggerCommand(h.cmdCode)
 	}
@@ -1589,7 +1639,7 @@ func runPanelUI(cadAuto bool) {
 	app.editHwnd = editHwnd
 	if editHwnd != 0 {
 		procSendMessageW.Call(editHwnd, wmSetFont, app.fontBtn, 1)
-		cue, _ := syscall.UTF16PtrFromString("搜索命令/中文 (如 FD 排烟 焓湿)...")
+		cue, _ := syscall.UTF16PtrFromString("搜命令或说需求 (如: 重新编号/办公室面积/PDF)...")
 		procSendMessageW.Call(editHwnd, emSetCueBanner, 1, uintptr(unsafe.Pointer(cue)))
 	}
 

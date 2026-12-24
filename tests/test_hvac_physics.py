@@ -38,6 +38,10 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         cls.env.load_file(str(CORE_DIR / "13_psychro_cad.lsp"))
         cls.env.load_file(str(CORE_DIR / "14_cleanroom_seismic.lsp"))
         cls.env.load_file(str(CORE_DIR / "15_hydronic_heating.lsp"))
+        cls.env.load_file(str(CORE_DIR / "18_underlay_diff.lsp"))
+        cls.env.load_file(str(CORE_DIR / "19_cad_efficiency.lsp"))
+        cls.env.load_file(str(CORE_DIR / "20_rooms_excel_blocks.lsp"))
+        cls.env.load_file(str(CORE_DIR / "21_audit_plot_calc_ai.lsp"))
 
     def test_compat_string_xdata_and_shoelace_area(self) -> None:
         self.assertEqual(self.env.run('(hvac:str-trim "  SF-1  ")'), "SF-1")
@@ -309,6 +313,95 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         self.assertAlmostEqual(self.env.run('(hvac:str-display-width "SF风管")'), 5.7, places=2)
         self.assertTrue(self.env.run("(hvac:ang-parallel-p 0.0 3.1415926)"))
         self.assertIsNone(self.env.run("(hvac:ang-parallel-p 0.0 1.5707963)"))
+
+    def test_v4_geeklab_underlay_diff_rooms_excel_audit_calc_ai(self) -> None:
+        # 1. Architectural underlay diff: direction-independent quantized line signature & diff
+        sig_ab = self.env.run("(hvac:diff-sig-line '(0.0 0.0) '(4000.0 1000.0) 5.0)")
+        sig_ba = self.env.run("(hvac:diff-sig-line '(4001.0 999.0) '(1.0 -1.0) 5.0)")
+        self.assertEqual(sig_ab, sig_ba)
+        diff = self.env.run('(hvac:diff-compare-sigs \'("L:0,0-800,0" "L:0,0-0,600") \'("L:0,0-800,0" "L:0,600-800,600"))')
+        self.assertEqual(diff[0], ["L:0,600-800,600"])  # added
+        self.assertEqual(diff[1], ["L:0,0-0,600"])      # deleted
+        self.assertEqual(diff[2], 1)                    # unchanged count
+
+        # 2. Ray-casting point-in-polygon on concave L-shaped room
+        l_poly = "'((0 0) (4000 0) (4000 1000) (1000 1000) (1000 4000) (0 4000))"
+        self.assertTrue(self.env.run(f"(hvac:pt-in-poly-p '(500 500) {l_poly})"))
+        self.assertTrue(self.env.run(f"(hvac:pt-in-poly-p '(500 3000) {l_poly})"))
+        self.assertIsNone(self.env.run(f"(hvac:pt-in-poly-p '(2500 2500) {l_poly})"))
+        self.assertIsNone(self.env.run(f"(hvac:pt-in-poly-p '(-100 500) {l_poly})"))
+
+        # 3. Room classification against GB 50736 indices
+        off = self.env.run('(hvac:room-classify "办公室01")')
+        self.assertEqual(off[0], "办公室")
+        self.assertAlmostEqual(off[1], 115.0, places=2)
+        mtg = self.env.run('(hvac:room-classify "多功能会议室")')
+        self.assertEqual(mtg[0], "会议室")
+        self.assertAlmostEqual(mtg[1], 160.0, places=2)
+        wc = self.env.run('(hvac:room-classify "男卫生间")')
+        self.assertEqual(wc[0], "卫生间")
+        self.assertAlmostEqual(wc[5], 10.0, places=2)
+
+        # 4. RFC-4180 CSV parsing & MTEXT formatting stripper
+        csv_row = self.env.run(r'(hvac:parse-csv-line "FCU-01,\"Office, 1F\",\"Note \"\"A\"\"\",85")')
+        self.assertEqual(csv_row, ["FCU-01", "Office, 1F", 'Note "A"', "85"])
+        plain = self.env.run(r'(hvac:mtext-plain "{\\fSimSun;办公室01\\P85m2}")')
+        self.assertIn("办公室01", plain)
+        self.assertIn("85m2", plain)
+        self.assertNotIn("\\f", plain)
+
+        # 5. Sequence code parsing, duplicate & missing number detection
+        parsed = self.env.run('(hvac:parse-code-num "FCU-05")')
+        self.assertEqual(parsed.car, "FCU-")
+        self.assertEqual(parsed.cdr, 5)
+        self.assertIsNone(self.env.run('(hvac:parse-code-num "3.20")'))
+        seq = self.env.run("(hvac:seq-check-nums '(1 2 2 4 6))")
+        self.assertEqual(seq[0], [2])       # duplicate
+        self.assertEqual(seq[1], [3, 5])    # missing
+        self.assertEqual(seq[2], 1)         # min
+        self.assertEqual(seq[3], 6)         # max
+
+        # 6. Offline HVAC bilingual translation & typo/obsolete-code checker
+        self.assertEqual(self.env.run('(hvac:translate-hvac-str "空调机房" "ZH2EN")'), "AHU Room")
+        self.assertEqual(self.env.run('(hvac:translate-hvac-str "Meeting Room" "EN2ZH")'), "会议室")
+        bi = self.env.run('(hvac:translate-hvac-str "会议室" "BILINGUAL")')
+        self.assertIn("会议室", bi)
+        self.assertIn("Meeting Room", bi)
+        typos = self.env.run('(hvac:typo-check-str "冷疑水管按GB50019-2003施工")')
+        self.assertGreaterEqual(len(typos), 2)
+
+        # 7. Energy-saving & payback calculator (JNJS)
+        # Q=1000 kW, COP 4.0 (250 kW) -> 5.0 (200 kW): save 50 kW, 1000 h => 50,000 kWh, 1 RMB/kWh => 50,000 RMB/yr, capex 200,000 => 4.0 yr
+        e = self.env.run("(hvac:calc-energy-saving 1000.0 4.0 5.0 1000.0 1.0 200000.0)")
+        edict = {pair.car: pair.cdr for pair in e}
+        self.assertAlmostEqual(edict["SAVEKW"], 50.0, places=3)
+        self.assertAlmostEqual(edict["SAVEKWH"], 50000.0, places=2)
+        self.assertAlmostEqual(edict["SAVERMB"], 50000.0, places=2)
+        self.assertAlmostEqual(edict["PAYBACK"], 4.0, places=3)
+
+        # 8. All-in-one HVAC unit converter (DWHS)
+        pwr = {pair.car: pair.cdr for pair in self.env.run('(hvac:unit-convert "POWER" 351.685)')}
+        self.assertAlmostEqual(pwr["RT(美国冷吨)"], 100.0, places=2)
+        tmp = {pair.car: pair.cdr for pair in self.env.run('(hvac:unit-convert "TEMP" 0.0)')}
+        self.assertAlmostEqual(tmp["F"], 32.0, places=3)
+        self.assertAlmostEqual(tmp["K"], 273.15, places=3)
+        flw = {pair.car: pair.cdr for pair in self.env.run('(hvac:unit-convert "FLOW" 3600.0)')}
+        self.assertAlmostEqual(flw["L/s"], 1000.0, places=3)
+
+        # 9. AI Agent natural-language intent routing (all 6 GeekLab user prompts)
+        ai_cases = [
+            ("帮我把当前图纸中所有设备按照从左到右、从上到下的顺序重新编号。", "BHCP"),
+            ("帮我统计所有办公室的面积，生成Excel表格。", "FJSB"),
+            ("对比这两版建筑图纸，标记所有发生变化的房间。", "DTDB"),
+            ("检查设备表和平面图中的设备数量是否一致。", "SBHD"),
+            ("把这个项目所有图框中的设计日期统一修改为今天。", "TQXG"),
+            ("帮我将这20张图纸分别输出PDF，并按照图号和图名命名。", "PLDY"),
+        ]
+        for prompt, expected_cmd in ai_cases:
+            with self.subTest(prompt=prompt):
+                res = self.env.run(f'(hvac:ai-parse-intent "{prompt}")')
+                self.assertIsNotNone(res, f"AI router failed to match: {prompt}")
+                self.assertEqual(res[0], expected_cmd)
 
 
 if __name__ == "__main__":

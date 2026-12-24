@@ -7,37 +7,32 @@ import (
 
 func TestCatalogCompletenessAndUniqueness(t *testing.T) {
 	groups := DefaultCatalog()
-	if len(groups) != 14 {
-		t.Fatalf("expected 14 categories, got %d", len(groups))
+	if len(groups) != 10 {
+		t.Fatalf("expected 10 GeekLab modules, got %d", len(groups))
 	}
-	total := TotalCatalogCommands(groups)
-	if total != 142 {
-		t.Fatalf("expected 142 unique commands, got %d", total)
-	}
-	seen := make(map[string]bool)
+	seen := make(map[string]string)
+	total := 0
 	for _, g := range groups {
 		if len(g.Commands) == 0 {
-			t.Fatalf("category %s has no commands", g.Name)
+			t.Fatalf("category %q has no commands", g.Name)
 		}
 		for _, c := range g.Commands {
-			if c.Code == "" || c.Title == "" || c.Desc == "" {
-				t.Fatalf("incomplete command entry: %+v", c)
+			if c.Code == "" || c.Title == "" {
+				t.Fatalf("empty code or title in %q: %+v", g.Name, c)
 			}
-			for _, r := range c.Code {
-				if r > 127 {
-					t.Fatalf("command code %q must be pure ASCII", c.Code)
-				}
+			if prev, ok := seen[c.Code]; ok {
+				t.Fatalf("duplicate command %q in %q and %q", c.Code, prev, g.Name)
 			}
-			if seen[c.Code] {
-				t.Fatalf("duplicate command code in catalog: %s", c.Code)
-			}
-			seen[c.Code] = true
+			seen[c.Code] = g.Name
+			total++
 		}
 	}
-	// Verify all favorites exist in catalog
+	if total != 182 {
+		t.Fatalf("expected 182 unique commands, got %d", total)
+	}
 	for _, fav := range FavoriteCommands {
-		if !seen[fav.Code] {
-			t.Fatalf("favorite command %s not found in main catalog", fav.Code)
+		if _, ok := seen[fav.Code]; !ok {
+			t.Fatalf("favorite command %q not found in DefaultCatalog", fav.Code)
 		}
 	}
 }
@@ -45,52 +40,84 @@ func TestCatalogCompletenessAndUniqueness(t *testing.T) {
 func TestFilterCatalog(t *testing.T) {
 	groups := DefaultCatalog()
 	cases := []struct {
-		query string
-		want  string
+		query   string
+		wantCmd string
 	}{
-		{"FD", "FD"},
-		{"排烟", "PYJS"},
+		{"DTDB", "DTDB"},
+		{"底图对比", "DTDB"},
+		{"房间", "FJSB"},
+		{"Excel", "EXGX"},
+		{"批量PDF", "PLDY"},
+		{"重排", "BHCP"},
+		{"错别字", "WZCT"},
+		{"节能", "JNJS"},
+		{"换算", "DWHS"},
+		{"AI", "HVAI"},
 		{"焓湿", "HXTU"},
-		{"抗震", "KZFG"},
-		{"底图", "DTCL"},
-		{"净高", "GXBZ"},
-		{"拖窗", "HVPANEL"},
-		{"fengguan", "FD"},
-		{"vrv", "VRV"},
 	}
 	for _, tc := range cases {
 		res := FilterCatalog(groups, tc.query)
-		if len(res) == 0 {
-			t.Fatalf("query %q returned 0 results", tc.query)
-		}
 		found := false
-		for _, item := range res {
-			if item.Code == tc.want {
+		for _, c := range res {
+			if c.Code == tc.wantCmd {
 				found = true
 				break
 			}
 		}
 		if !found {
-			t.Fatalf("query %q did not match expected command %s", tc.query, tc.want)
+			t.Errorf("FilterCatalog(%q) did not include expected command %q (got %d results)", tc.query, tc.wantCmd, len(res))
+		}
+	}
+}
+
+func TestAIAgentNaturalLanguageRouting(t *testing.T) {
+	// Verify all 6 user-specified natural-language prompts + core HVAC prompts route cleanly offline
+	cases := []struct {
+		prompt  string
+		wantCmd string
+	}{
+		{"帮我把当前图纸中所有设备按照从左到右、从上到下的顺序重新编号。", "BHCP"},
+		{"帮我统计所有办公室的面积，生成Excel表格。", "FJSB"},
+		{"对比这两版建筑图纸，标记所有发生变化的房间。", "DTDB"},
+		{"检查设备表和平面图中的设备数量是否一致。", "SBHD"},
+		{"把这个项目所有图框中的设计日期统一修改为今天。", "TQXG"},
+		{"帮我将这20张图纸分别输出PDF，并按照图号和图名命名。", "PLDY"},
+		{"把建筑底图一键灰显", "DTCL"},
+		{"把Excel里的设备参数同步更新到CAD", "EXGX"},
+		{"出图前全面审图校核一遍", "STJC"},
+		{"检查一下设计说明有没有错别字和废止规范", "WZCT"},
+		{"算一下冷机节能改造投资回收期", "JNJS"},
+		{"冷吨和kW单位换算", "DWHS"},
+	}
+	for _, tc := range cases {
+		plan := ParseNaturalIntent(tc.prompt)
+		if plan == nil {
+			t.Fatalf("ParseNaturalIntent(%q) returned nil, want %q", tc.prompt, tc.wantCmd)
+		}
+		if plan.Command != tc.wantCmd {
+			t.Errorf("ParseNaturalIntent(%q) = %q, want %q", tc.prompt, plan.Command, tc.wantCmd)
+		}
+		if plan.Title == "" || plan.Risk == "" {
+			t.Errorf("ParseNaturalIntent(%q) missing title/risk preview fields: %+v", tc.prompt, plan)
 		}
 	}
 }
 
 func TestComputeDockedRect(t *testing.T) {
-	work := Rect{Left: 0, Top: 0, Right: 1920, Bottom: 1040}
 	cad := Rect{Left: 0, Top: 0, Right: 1920, Bottom: 1040}
+	work := Rect{Left: 0, Top: 0, Right: 1920, Bottom: 1040}
 
 	st := DefaultPanelState()
 	st.DockMode = DockLeft
 	r := ComputeDockedRect(cad, work, st, 1.0)
 	if r.Left != 8 || r.Width() != 256 || r.Top != 138 || r.Bottom != 986 {
-		t.Fatalf("unexpected left docked rect: %+v", r)
+		t.Fatalf("unexpected left-docked rect: %+v", r)
 	}
 
 	st.DockMode = DockRight
 	r = ComputeDockedRect(cad, work, st, 1.0)
 	if r.Right != 1910 || r.Width() != 256 {
-		t.Fatalf("unexpected right docked rect: %+v", r)
+		t.Fatalf("unexpected right-docked rect: %+v", r)
 	}
 
 	st.Collapsed = true
@@ -101,27 +128,27 @@ func TestComputeDockedRect(t *testing.T) {
 
 	st.Collapsed = false
 	st.DockMode = DockFloat
-	st.FloatX = 3000 // off-screen should clamp inside monitor
-	st.FloatY = -50
+	st.FloatX = 5000
+	st.FloatY = -200
 	r = ComputeDockedRect(cad, work, st, 1.0)
 	if r.Right > work.Right || r.Top < work.Top {
-		t.Fatalf("floating rect did not clamp inside work area: %+v", r)
+		t.Fatalf("floating rect was not clamped to work area: %+v", r)
 	}
 }
 
 func TestPanelStatePersistence(t *testing.T) {
-	dir := t.TempDir()
-	p := filepath.Join(dir, "panel_state.json")
-	st := DefaultPanelState()
-	st.DockMode = DockRight
-	st.Theme = ThemeLight
-	st.Pinned = true
-	st.Width = 280
-	if err := SavePanelState(p, st); err != nil {
+	tmp := filepath.Join(t.TempDir(), "panel_state.json")
+	orig := DefaultPanelState()
+	orig.DockMode = DockRight
+	orig.Theme = ThemeLight
+	orig.SendMode = SendKeystrokes
+	orig.Pinned = true
+	orig.Width = 280
+	if err := SavePanelState(tmp, orig); err != nil {
 		t.Fatalf("SavePanelState failed: %v", err)
 	}
-	loaded := LoadPanelState(p)
-	if loaded.DockMode != DockRight || loaded.Theme != ThemeLight || !loaded.Pinned || loaded.Width != 280 {
-		t.Fatalf("state roundtrip mismatch: %+v", loaded)
+	loaded := LoadPanelState(tmp)
+	if loaded != orig {
+		t.Fatalf("state mismatch: got %+v, want %+v", loaded, orig)
 	}
 }

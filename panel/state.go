@@ -140,7 +140,7 @@ func stateFilePath() string {
 		}
 		base = home
 	}
-	return filepath.Join(base, "HVACDesignInstitute", "panel_state.json")
+	return filepath.Join(base, "GeekLabHVAC", "panel_state.json")
 }
 
 func LoadPanelState(path string) PanelState {

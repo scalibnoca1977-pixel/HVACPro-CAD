@@ -65,7 +65,7 @@
 
 (defun hvac:error-handler (msg)
   (if (and msg (not (member msg '("Function cancelled" "quit / exit abort" "函数已取消" "退出/放弃"))))
-    (princ (strcat "\n[暖通设计院CAD插件 错误] " msg))
+    (princ (strcat "\n[GeekLab 暖通社 错误] " msg))
   )
   (hvac:undo-end)
   (if *hvac-saved-vars*
@@ -1187,20 +1187,20 @@
   (setq dcl-path (hvac:resolve-dcl-path))
   (if (null dcl-path)
     (progn
-      (princ "\n[暖通设计院CAD插件] 未找到对话框文件 hvacpro.dcl，请检查安装目录。")
+      (princ "\n[GeekLab 暖通社] 未找到对话框文件 hvacpro.dcl，请检查安装目录。")
       nil
     )
     (progn
       (setq dcl-id (load_dialog dcl-path))
       (if (or (null dcl-id) (< dcl-id 0))
         (progn
-          (princ (strcat "\n[暖通设计院CAD插件] 无法加载对话框文件: " dcl-path))
+          (princ (strcat "\n[GeekLab 暖通社] 无法加载对话框文件: " dcl-path))
           nil
         )
         (if (not (new_dialog dlg-name dcl-id))
           (progn
             (unload_dialog dcl-id)
-            (princ (strcat "\n[暖通设计院CAD插件] 无法打开对话框定义: " dlg-name))
+            (princ (strcat "\n[GeekLab 暖通社] 无法打开对话框定义: " dlg-name))
             nil
           )
           dcl-id
@@ -1226,5 +1226,346 @@
     (T "")
   )
 )
+
+;; ----------------------------------------------------------------------------
+;; 11. GeekLab v4.0 通用增强几何、多边形判定、CSV解析、文字与排序工具
+;; ----------------------------------------------------------------------------
+
+(defun hvac:zero-pad (n digits / s)
+  ;; 将整数补前导零，例如 (hvac:zero-pad 5 2) -> "05"
+  (setq s (itoa (fix n)))
+  (while (< (strlen s) digits)
+    (setq s (strcat "0" s))
+  )
+  s
+)
+
+(defun hvac:today-str (/ cd s)
+  ;; 从 AutoCAD CDATE 读取当前日期并格式化为 YYYY.MM.DD
+  (setq cd (getvar "CDATE"))
+  (if (numberp cd)
+    (progn
+      (setq s (rtos cd 2 0))
+      (if (>= (strlen s) 8)
+        (strcat (substr s 1 4) "." (substr s 5 2) "." (substr s 7 2))
+        "2026.12.24"
+      )
+    )
+    "2026.12.24"
+  )
+)
+
+(defun hvac:sort-by-num (pairs asc / res item inserted out k cur)
+  ;; 纯 AutoLISP 数值键插入排序: pairs = ((num . payload) ...), asc = T 升序 / nil 降序
+  (setq res nil)
+  (foreach item pairs
+    (setq k (car item) inserted nil out nil)
+    (foreach cur res
+      (if (and (not inserted) (if asc (< k (car cur)) (> k (car cur))))
+        (progn
+          (setq out (append out (list item cur)))
+          (setq inserted T)
+        )
+        (setq out (append out (list cur)))
+      )
+    )
+    (if (not inserted) (setq out (append out (list item))))
+    (setq res out)
+  )
+  res
+)
+
+(defun hvac:mtext-plain (raw / s i len c ch next res skip-semi)
+  ;; 剥离 MTEXT 常见格式控制码 (如 \P, {\fSimSun;...}, \A1;, \H...;) 返回纯可读文本
+  (if (or (null raw) (/= (type raw) 'STR))
+    ""
+    (progn
+      (setq s (hvac:str-replace "\\P" " " raw)
+            s (hvac:str-replace "\\p" " " s)
+            s (hvac:str-replace "\\~" " " s)
+            len (strlen s) i 1 res "")
+      (while (<= i len)
+        (setq c (substr s i 1))
+        (cond
+          ((or (= c "{") (= c "}"))
+           (setq i (1+ i))
+          )
+          ((and (= c "\\") (< i len))
+           (setq next (substr s (1+ i) 1))
+           (cond
+             ((member next '("\\" "{" "}"))
+              (setq res (strcat res next) i (+ i 2))
+             )
+             ((member next '("f" "F" "H" "W" "Q" "T" "C" "A" "S" "p" "L" "l" "O" "o"))
+              ;; 跳过直到分号 ;
+              (setq i (+ i 2) skip-semi T)
+              (while (and skip-semi (<= i len))
+                (if (= (substr s i 1) ";")
+                  (setq skip-semi nil)
+                )
+                (setq i (1+ i))
+              )
+             )
+             (T
+              (setq i (+ i 2))
+             )
+           )
+          )
+          (T
+           (setq res (strcat res c) i (1+ i))
+          )
+        )
+      )
+      (hvac:str-trim res)
+    )
+  )
+)
+
+(defun hvac:ent-text-str (ent / ed etype s)
+  ;; 安全读取 TEXT / MTEXT / ATTRIB 纯文字内容 (支持长 MTEXT 组码 3 拼接)
+  (setq ed (entget ent) etype (cdr (assoc 0 ed)))
+  (cond
+    ((or (= etype "TEXT") (= etype "ATTRIB"))
+     (hvac:str-trim (if (cdr (assoc 1 ed)) (cdr (assoc 1 ed)) ""))
+    )
+    ((= etype "MTEXT")
+     (setq s "")
+     (foreach item ed
+       (if (or (= (car item) 3) (= (car item) 1))
+         (setq s (strcat s (cdr item)))
+       )
+     )
+     (hvac:mtext-plain s)
+    )
+    (T "")
+  )
+)
+
+(defun hvac:ent-bbox (ent / ed etype p1 p2 pts minx miny maxx maxy p cen r th tw ang)
+  ;; 纯 DXF 2D 包围盒计算 (零 ActiveX 依赖): 返回 ((minx miny) (maxx maxy)) 或 nil
+  (setq ed (entget ent) etype (cdr (assoc 0 ed)))
+  (cond
+    ((= etype "LINE")
+     (setq p1 (cdr (assoc 10 ed)) p2 (cdr (assoc 11 ed)))
+     (list (list (min (car p1) (car p2)) (min (cadr p1) (cadr p2)))
+           (list (max (car p1) (car p2)) (max (cadr p1) (cadr p2))))
+    )
+    ((= etype "LWPOLYLINE")
+     (setq pts (hvac:lwpoly-verts ent))
+     (if pts
+       (progn
+         (setq minx (car (car pts)) maxx minx miny (cadr (car pts)) maxy miny)
+         (foreach p pts
+           (if (< (car p) minx) (setq minx (car p)))
+           (if (> (car p) maxx) (setq maxx (car p)))
+           (if (< (cadr p) miny) (setq miny (cadr p)))
+           (if (> (cadr p) maxy) (setq maxy (cadr p)))
+         )
+         (list (list minx miny) (list maxx maxy))
+       )
+       nil
+     )
+    )
+    ((or (= etype "CIRCLE") (= etype "ARC"))
+     (setq cen (cdr (assoc 10 ed)) r (cdr (assoc 40 ed)))
+     (list (list (- (car cen) r) (- (cadr cen) r))
+           (list (+ (car cen) r) (+ (cadr cen) r)))
+    )
+    ((or (= etype "TEXT") (= etype "ATTRIB") (= etype "MTEXT"))
+     (setq p1 (if (and (= etype "TEXT") (assoc 11 ed) (> (cdr (assoc 72 ed)) 0))
+                (cdr (assoc 11 ed))
+                (cdr (assoc 10 ed)))
+           th (if (cdr (assoc 40 ed)) (cdr (assoc 40 ed)) 250.0)
+           tw (* (max 1.0 (hvac:str-display-width (hvac:ent-text-str ent))) th 0.65))
+     (if (= etype "MTEXT")
+       (list (list (car p1) (- (cadr p1) th))
+             (list (+ (car p1) tw) (cadr p1)))
+       (list (list (car p1) (cadr p1))
+             (list (+ (car p1) tw) (+ (cadr p1) th)))
+     )
+    )
+    ((= etype "INSERT")
+     (setq cen (cdr (assoc 10 ed))
+           r (* 250.0 (max 1.0 (abs (if (cdr (assoc 41 ed)) (cdr (assoc 41 ed)) 1.0)))))
+     (list (list (- (car cen) r) (- (cadr cen) r))
+           (list (+ (car cen) r) (+ (cadr cen) r)))
+    )
+    ((= etype "SOLID")
+     (setq pts (list (cdr (assoc 10 ed)) (cdr (assoc 11 ed)) (cdr (assoc 12 ed)) (cdr (assoc 13 ed))))
+     (setq minx (car (car pts)) maxx minx miny (cadr (car pts)) maxy miny)
+     (foreach p pts
+       (if p
+         (progn
+           (if (< (car p) minx) (setq minx (car p)))
+           (if (> (car p) maxx) (setq maxx (car p)))
+           (if (< (cadr p) miny) (setq miny (cadr p)))
+           (if (> (cadr p) maxy) (setq maxy (cadr p)))
+         )
+       )
+     )
+     (list (list minx miny) (list maxx maxy))
+    )
+    ((assoc 10 ed)
+     (setq cen (cdr (assoc 10 ed)))
+     (list (list (car cen) (cadr cen)) (list (car cen) (cadr cen)))
+    )
+    (T nil)
+  )
+)
+
+(defun hvac:ent-center (ent / bb)
+  (setq bb (hvac:ent-bbox ent))
+  (if bb
+    (list (* 0.5 (+ (caar bb) (caadr bb)))
+          (* 0.5 (+ (cadar bb) (cadadr bb)))
+          0.0)
+    nil
+  )
+)
+
+(defun hvac:bbox-overlap-p (b1 b2 pad)
+  ;; 检测两个 2D 包围盒是否重叠 (pad > 0 留间隙, pad < 0 收缩容差)
+  (and b1 b2
+       (<= (- (caar b1) pad) (+ (caadr b2) pad))
+       (>= (+ (caadr b1) pad) (- (caar b2) pad))
+       (<= (- (cadar b1) pad) (+ (cadadr b2) pad))
+       (>= (+ (cadadr b1) pad) (- (cadar b2) pad)))
+)
+
+(defun hvac:pt-in-poly-p (pt pts / px py n i j p1 p2 x1 y1 x2 y2 inside xint)
+  ;; 精确射线法点在多边形内判定 (支持任意凸/凹房间边界)
+  (setq n (length pts) px (car pt) py (cadr pt) inside nil)
+  (if (>= n 3)
+    (progn
+      (setq i 0 j (1- n))
+      (while (< i n)
+        (setq p1 (nth i pts) p2 (nth j pts))
+        (setq x1 (car p1) y1 (cadr p1) x2 (car p2) y2 (cadr p2))
+        (if (and (/= (> y1 py) (> y2 py))
+                 (> (abs (- y2 y1)) 1e-9))
+          (progn
+            (setq xint (+ x1 (/ (* (- py y1) (- x2 x1)) (- y2 y1))))
+            (if (< px xint) (setq inside (not inside)))
+          )
+        )
+        (setq j i i (1+ i))
+      )
+    )
+  )
+  inside
+)
+
+(defun hvac:move-ent-delta (ent dx dy / ed etype new-ed item p)
+  ;; 纯底层位移图元 (dx dy)，不触发捕捉漂移，保护 MTEXT 组码 11 旋转矢量
+  (setq ed (entget ent) etype (cdr (assoc 0 ed)))
+  (cond
+    ((member etype '("CIRCLE" "ARC" "INSERT" "MTEXT" "POINT"))
+     (setq new-ed nil)
+     (foreach item ed
+       (if (= (car item) 10)
+         (setq p (cdr item)
+               new-ed (cons (cons 10 (list (+ (car p) dx) (+ (cadr p) dy) (if (caddr p) (caddr p) 0.0))) new-ed))
+         (setq new-ed (cons item new-ed))
+       )
+     )
+     (entmod (reverse new-ed))
+    )
+    ((member etype '("LINE" "SOLID"))
+     (setq new-ed nil)
+     (foreach item ed
+       (if (member (car item) '(10 11 12 13))
+         (setq p (cdr item)
+               new-ed (cons (cons (car item) (list (+ (car p) dx) (+ (cadr p) dy) (if (caddr p) (caddr p) 0.0))) new-ed))
+         (setq new-ed (cons item new-ed))
+       )
+     )
+     (entmod (reverse new-ed))
+    )
+    ((or (= etype "TEXT") (= etype "ATTRIB"))
+     (setq new-ed nil)
+     (foreach item ed
+       (if (member (car item) '(10 11))
+         (setq p (cdr item)
+               new-ed (cons (cons (car item) (list (+ (car p) dx) (+ (cadr p) dy) (if (caddr p) (caddr p) 0.0))) new-ed))
+         (setq new-ed (cons item new-ed))
+       )
+     )
+     (entmod (reverse new-ed))
+    )
+    ((= etype "LWPOLYLINE")
+     (setq new-ed nil)
+     (foreach item ed
+       (if (= (car item) 10)
+         (setq p (cdr item)
+               new-ed (cons (cons 10 (list (+ (car p) dx) (+ (cadr p) dy))) new-ed))
+         (setq new-ed (cons item new-ed))
+       )
+     )
+     (entmod (reverse new-ed))
+    )
+    (T
+     (hvac:osnap-off)
+     (command "_.MOVE" ent "" '(0.0 0.0 0.0) (list dx dy 0.0))
+     (hvac:osnap-restore)
+    )
+  )
+)
+
+(defun hvac:parse-csv-line (line / s len i c in-q cur fields)
+  ;; 标准 RFC-4180 CSV 行解析器 (支持引号内逗号、双引号转义及自动剥离 UTF-8 BOM)
+  (if (or (null line) (= (strlen line) 0))
+    nil
+    (progn
+      (setq s line)
+      ;; 剥离 UTF-8 BOM (EF BB BF 或 Unicode U+FEFF)
+      (if (and (>= (strlen s) 3)
+               (= (ascii (substr s 1 1)) 239)
+               (= (ascii (substr s 2 1)) 187)
+               (= (ascii (substr s 3 1)) 191))
+        (setq s (substr s 4))
+      )
+      (if (and (>= (strlen s) 1) (= (ascii (substr s 1 1)) 65279))
+        (setq s (substr s 2))
+      )
+      (setq len (strlen s) i 1 in-q nil cur "" fields nil)
+      (while (<= i len)
+        (setq c (substr s i 1))
+        (cond
+          ((= c "\"")
+           (if (and in-q (< i len) (= (substr s (1+ i) 1) "\""))
+             (setq cur (strcat cur "\"") i (+ i 2))
+             (setq in-q (not in-q) i (1+ i))
+           )
+          )
+          ((and (not in-q) (= c ","))
+           (setq fields (cons (hvac:str-trim cur) fields) cur "" i (1+ i))
+          )
+          (T
+           (setq cur (strcat cur c) i (1+ i))
+          )
+        )
+      )
+      (reverse (cons (hvac:str-trim cur) fields))
+    )
+  )
+)
+
+(defun hvac:read-csv (filepath / f line rows parsed)
+  (setq rows nil)
+  (if (and filepath (findfile filepath) (setq f (open filepath "r")))
+    (progn
+      (while (setq line (read-line f))
+        (if (> (strlen (hvac:str-trim line)) 0)
+          (if (setq parsed (hvac:parse-csv-line line))
+            (setq rows (cons parsed rows))
+          )
+        )
+      )
+      (close f)
+    )
+  )
+  (reverse rows)
+)
+
 
 (princ)

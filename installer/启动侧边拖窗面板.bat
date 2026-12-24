@@ -1,5 +1,5 @@
 @echo off
-title 暖通设计院CAD插件 v3.0 - 常驻侧边拖窗面板
+title GeekLab 暖通社 v4.0 - 常驻侧边拖窗面板与 AI 助手
 setlocal
 
 set "BASE=%~dp0HVACPro.bundle\Contents\panel"

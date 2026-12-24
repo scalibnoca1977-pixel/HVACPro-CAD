@@ -422,11 +422,42 @@ class AutoLispEnv:
             }
         )
 
+    def _make_lambda(self, raw_params: list[Any], body: list[Any]) -> Any:
+        params: list[str] = []
+        loc_names: list[str] = []
+        in_locals = False
+        for p in raw_params:
+            assert isinstance(p, Sym)
+            if p.name == "/":
+                in_locals = True
+            elif in_locals:
+                loc_names.append(p.name)
+            else:
+                params.append(p.name)
+
+        def lam_fn(*args: Any, _params=params, _locs=loc_names, _body=body) -> Any:
+            scope: dict[str, Any] = {}
+            for pname, arg in zip(_params, args):
+                scope[pname] = arg
+            for pname in _params[len(args) :]:
+                scope[pname] = None
+            for lname in _locs:
+                scope[lname] = None
+            out = None
+            for sub in _body:
+                out = self.eval(sub, scope)
+            return out
+
+        return lam_fn
+
     def _resolve_callable(self, fn: Any) -> Any:
         if isinstance(fn, Sym):
             if fn.name in self.funcs:
                 return self.funcs[fn.name]
             raise NameError(f"Undefined function: {fn.name}")
+        if isinstance(fn, list) and len(fn) >= 2 and isinstance(fn[0], Sym) and fn[0].name == "LAMBDA":
+            raw_params = fn[1] if isinstance(fn[1], list) else []
+            return self._make_lambda(raw_params, fn[2:])
         if callable(fn):
             return fn
         raise TypeError(f"Not callable: {fn!r}")

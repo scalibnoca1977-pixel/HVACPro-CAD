@@ -1,6 +1,6 @@
 ;;; ============================================================================
-;;; HVAC Design Institute CAD Plugin - Universal Entry Loader (Pure 7-bit ASCII)
-;;; Release: v3.0.0 (Chinese UI loaded from dual UTF-8 / GBK core modules)
+;;; GeekLab HVAC Community CAD Plugin - Universal Entry Loader (Pure 7-bit ASCII)
+;;; Release: v4.0.0 (10 Modules, 182 Commands, Dockable Side Panel & AI Agent)
 ;;; Compatible with: AutoCAD 2004-2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD, BricsCAD
 ;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules,
 ;;; loads native menu/toolbar, and launches the persistent dockable side panel.
@@ -239,7 +239,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "3.0.0")
+  (setq *hvac-version* "4.0.0")
   (setq modules
     (list
       "00_compat.lsp"
@@ -260,6 +260,10 @@
       "15_hydronic_heating.lsp"
       "16_details_blocks.lsp"
       "17_cad_pro_tools.lsp"
+      "18_underlay_diff.lsp"
+      "19_cad_efficiency.lsp"
+      "20_rooms_excel_blocks.lsp"
+      "21_audit_plot_calc_ai.lsp"
     )
   )
   (setq ok-cnt 0 fail-cnt 0)
@@ -271,7 +275,7 @@
         (setq ok-cnt (1+ ok-cnt))
       )
       (progn
-        (princ (strcat "\n[HVAC-DI] Warning: Missing module " mod))
+        (princ (strcat "\n[GeekLab] Warning: Missing module " mod))
         (setq fail-cnt (1+ fail-cnt))
       )
     )
@@ -295,7 +299,7 @@
   )
   (if (and (= fail-cnt 0) hvac:print-banner)
     (hvac:print-banner ok-cnt enc)
-    (princ (strcat "\n[HVAC-DI] Loaded " (itoa ok-cnt) " modules (" enc "). Type HVPANEL or HV."))
+    (princ (strcat "\n[GeekLab] Loaded " (itoa ok-cnt) " modules (" enc "). Type HVPANEL, HVAI, or HV."))
   )
   (princ)
 )
@@ -308,15 +312,15 @@
 
 (defun c:HVMENU ()
   (hvac:try-load-menu)
-  (princ "\n[HVAC-DI] Menu and docked toolbar check completed.")
+  (princ "\n[GeekLab] Menu and docked toolbar check completed.")
   (princ)
 )
 
 (defun c:HVPANEL ()
   (if (hvac:launch-panel)
-    (princ "\n[HVAC-DI] Dockable side panel launched/activated.")
+    (princ "\n[GeekLab] Dockable side panel launched/activated.")
     (progn
-      (princ "\n[HVAC-DI] Side panel binary not found; opening built-in DCL toolbox (HV)...")
+      (princ "\n[GeekLab] Side panel binary not found; opening built-in DCL toolbox (HV)...")
       (if c:HV (c:HV))
     )
   )

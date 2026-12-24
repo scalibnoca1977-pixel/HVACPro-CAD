@@ -1,8 +1,8 @@
 """
-End-to-end verification suite for 暖通设计院CAD插件 v3.0.0 release assets:
-  1. Go Persistent Dockable Side Panel unit tests + Windows x64/x86 PE GUI executables.
+End-to-end verification suite for GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 release assets:
+  1. Go Persistent Dockable Side Panel & AI Agent unit tests + Windows x64/x86 PE GUI executables.
   2. Go Psychrometric Workstation unit tests + compiled Windows x64/x86 PE executables.
-  3. 463 generated AutoCAD DXF blocks, full construction details & multi-altitude psychrometric charts.
+  3. 463 generated AutoCAD DXF blocks, full construction details, multi-altitude psychro charts & user_blocks library.
   4. Offline SQLite engineering database integrity + dual UTF-8/GBK 358-city CSV files.
   5. 46 high-DPI (356 DPI, 4200x2970) printable PNG reference charts & detail atlas sheets.
   6. AutoCAD native CTRL+3 .xtp Tool Palette & Windows GBK batch launchers.
@@ -27,6 +27,9 @@ def _resolve_release_dir() -> pathlib.Path:
     env_dir = os.environ.get("HVAC_RELEASE_DIR")
     if env_dir:
         return pathlib.Path(env_dir)
+    v4_dir = REPO_ROOT.parent / "GeekLab暖通社_CAD智能设计辅助插件"
+    if v4_dir.exists():
+        return v4_dir
     v3_dir = REPO_ROOT.parent / "暖通设计院CAD插件"
     if v3_dir.exists():
         return v3_dir
@@ -40,7 +43,6 @@ def _read_pe_subsystem(exe_path: pathlib.Path) -> int:
     pe_off = struct.unpack_from("<I", data, 0x3C)[0]
     if data[pe_off : pe_off + 4] != b"PE\x00\x00":
         raise AssertionError(f"{exe_path.name} missing PE\\0\\0 signature")
-    # Optional header starts at pe_off + 24; Subsystem field is at offset +68 in both PE32 and PE32+
     return struct.unpack_from("<H", data, pe_off + 24 + 68)[0]
 
 
@@ -74,7 +76,6 @@ class TestV2EnterpriseAssets(unittest.TestCase):
             self.assertEqual(p.read_bytes()[:2], b"MZ", f"{exe_name} invalid PE header")
             self.assertGreater(p.stat().st_size, 5 * 1024 * 1024, f"{exe_name} unexpectedly small")
 
-        # v3.0 Persistent Dockable Side Panel binaries must be pure Windows GUI (Subsystem=2)
         if (contents / "panel").exists():
             for exe_name in ("HVACDockPanel_x64.exe", "HVACDockPanel_x86.exe"):
                 p = contents / "panel" / exe_name
@@ -89,15 +90,21 @@ class TestV2EnterpriseAssets(unittest.TestCase):
             self.skipTest("Release folder not yet built")
         contents = rel_dir / "HVACPro.bundle/Contents"
         if not (contents / "panel").exists():
-            self.skipTest("Legacy v2 release folder detected; skipping v3-specific asset assertions")
+            self.skipTest("Legacy release folder detected")
 
-        xtp = rel_dir / "暖通设计院CAD插件_工具选项板.xtp"
-        self.assertTrue(xtp.exists(), f"Missing {xtp}")
+        xtp = rel_dir / "GeekLab暖通社_工具选项板.xtp"
+        if not xtp.exists():
+            xtp = rel_dir / "暖通设计院CAD插件_工具选项板.xtp"
+        self.assertTrue(xtp.exists(), f"Missing XTP palette in {rel_dir}")
         self.assertEqual(ET.parse(xtp).getroot().tag, "ToolPalette")
 
         panel_bat = rel_dir / "启动侧边拖窗面板.bat"
         self.assertTrue(panel_bat.exists(), f"Missing {panel_bat}")
         panel_bat.read_bytes().decode("gbk")
+
+        user_blk_readme = contents / "library/user_blocks/README.txt"
+        if (rel_dir / "GeekLab暖通社_工具选项板.xtp").exists():
+            self.assertTrue(user_blk_readme.exists(), f"Missing {user_blk_readme}")
 
         utf8_c = (contents / "database/utf8/cities_358.csv").read_text(encoding="utf-8")
         gbk_c = (contents / "database/gbk/cities_358.csv").read_bytes().decode("gbk")

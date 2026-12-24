@@ -1,14 +1,14 @@
 // ============================================================================
-// 暖通设计院CAD插件 - hvacpro.dcl
+// GeekLab 暖通社 CAD智能设计辅助插件 - hvacpro.dcl
 // 原生 CAD 对话框界面定义 (简洁工程风，兼容 AutoCAD 2004-2027+ / 中望 / 浩辰)
 // ============================================================================
 
 // 1. 主功能导航面板 (HV / HVAC)
 hvac_main : dialog {
-  label = "暖通设计院CAD插件 v3.0 (142项全专业功能)";
+  label = "GeekLab 暖通社 CAD智能设计辅助插件 v4.0 (十大模块 182项命令)";
   : row {
     : boxed_column {
-      label = "功能模块";
+      label = "十大功能模块";
       : list_box {
         key = "lst_cat";
         width = 26;
@@ -19,7 +19,7 @@ hvac_main : dialog {
       label = "命令列表 (双击或点执行)";
       : list_box {
         key = "lst_cmd";
-        width = 46;
+        width = 48;
         height = 14;
       }
     }
@@ -39,7 +39,7 @@ hvac_main : dialog {
 
 // 2. 全局比例与参数设置 (HVSET)
 hvac_settings : dialog {
-  label = "暖通设计院CAD插件 - 绘图比例与默认参数设置";
+  label = "GeekLab 暖通社 - 绘图比例与默认参数设置";
   : boxed_column {
     label = "出图比例、文字与侧边拖窗";
     : popup_list { key = "ed_scale_pop"; label = "常用比例 1:"; edit_width = 14; }
@@ -499,7 +499,7 @@ hvac_calc_balance : dialog {
 
 // 18. 463 国标 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
 hvac_block_browser : dialog {
-  label = "暖通设计院CAD插件 - 463 国标 DXF 图块 / 详图 / 焓湿图库 (HVBLK)";
+  label = "GeekLab 暖通社 - 共享图库与 463 国标 DXF 图块 / 详图 / 焓湿图 (HVBLK)";
   : row {
     : popup_list { key = "blk_cat"; label = "图库分类:"; edit_width = 20; }
     : edit_box   { key = "blk_search"; label = "关键词筛选:"; edit_width = 16; }
@@ -518,3 +518,38 @@ hvac_block_browser : dialog {
     : button   { key = "cancel";    label = "关闭"; is_cancel = true; width = 10; }
   }
 }
+
+// 19. 智能图纸校核问题定位浏览器 (STDW)
+hvac_audit_nav : dialog {
+  label = "GeekLab 暖通社 - 智能图纸校核问题清单与定位器 (STDW)";
+  : text { key = "aud_stat"; label = ""; width = 72; }
+  : list_box {
+    key = "aud_list";
+    width = 72;
+    height = 14;
+  }
+  : row {
+    : button { key = "btn_zoom"; label = "立即缩放定位"; is_default = true; width = 18; }
+    : button { key = "cancel";   label = "关闭"; is_cancel = true; width = 12; }
+  }
+}
+
+// 20. GeekLab AI Agent 自然语言智能设计助手 (HVAI)
+hvac_ai_agent : dialog {
+  label = "GeekLab 暖通社 - AI Agent 自然语言智能设计助手 (HVAI)";
+  : boxed_column {
+    label = "输入自然语言设计需求 (例: 按左到右重新编号 / 统计办公室面积 / 对比底图 / 图框日期改为今天 / 批量PDF)";
+    : edit_box { key = "ai_prompt"; label = "设计指令:"; edit_width = 64; }
+  }
+  : boxed_column {
+    label = "执行方案预览与安全确认 (所有批量修改支持 CAD 一键 UNDO 撤销)";
+    : text { key = "ai_plan1"; label = ""; width = 72; }
+    : text { key = "ai_plan2"; label = ""; width = 72; }
+  }
+  : row {
+    : button { key = "btn_parse"; label = "解析预览方案"; width = 16; }
+    : button { key = "btn_run";   label = "确认并执行"; is_default = true; width = 16; }
+    : button { key = "cancel";    label = "取消"; is_cancel = true; width = 10; }
+  }
+}
+

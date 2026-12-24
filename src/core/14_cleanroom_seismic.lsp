@@ -438,7 +438,7 @@
 
 (defun c:ZSJS (/ lw-fan duct-len bends att-duct att-bend att-room l-room l-allow req-sil sil-len l1 l2)
   (hvac:init-defaults)
-  (princ "\n--- 暖通设计院CAD插件: 暖通系统噪声预测与消声器选型 (ZSJS) ---")
+  (princ "\n--- GeekLab 暖通社: 暖通系统噪声预测与消声器选型 (ZSJS) ---")
   (setq lw-fan   (cond ((getreal "\n风机出口声功率级 Lw(dB(A)) <78>: ")) (78.0)))
   (setq duct-len (cond ((getreal "\n送风直管段总长(m) <18>: ")) (18.0)))
   (setq bends    (cond ((getint  "\n90度弯头/三通数量(个) <3>: ")) (3)))

@@ -1,7 +1,7 @@
 @echo off
-title 暖通设计院CAD插件 v3.0.0 - 一键卸载程序
+title GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 - 一键卸载程序
 echo ====================================================================
-echo   暖通设计院CAD插件 v3.0.0 - 一键卸载程序
+echo   GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 - 一键卸载程序
 echo ====================================================================
 echo.
 
@@ -10,27 +10,16 @@ taskkill /f /im HVACDockPanel_x86.exe >nul 2>&1
 
 set "ACAD_PLUGINS=%APPDATA%\Autodesk\ApplicationPlugins\HVACPro.bundle"
 set "LEGACY_DIR=%APPDATA%\HVACPro"
-set "PANEL_CFG=%APPDATA%\HVACDesignInstitute"
+set "PANEL_CFG1=%APPDATA%\GeekLabHVAC"
+set "PANEL_CFG2=%APPDATA%\HVACDesignInstitute"
 
-if exist "%ACAD_PLUGINS%" (
-    rmdir /s /q "%ACAD_PLUGINS%"
-    echo [已删除] %ACAD_PLUGINS%
-) else (
-    echo [跳过] 未检测到 %ACAD_PLUGINS%
-)
-
-if exist "%LEGACY_DIR%" (
-    rmdir /s /q "%LEGACY_DIR%"
-    echo [已删除] %LEGACY_DIR%
-) else (
-    echo [跳过] 未检测到 %LEGACY_DIR%
-)
-
-if exist "%PANEL_CFG%" (
-    rmdir /s /q "%PANEL_CFG%"
-    echo [已删除] %PANEL_CFG%
-) else (
-    echo [跳过] 未检测到 %PANEL_CFG%
+for %%D in ("%ACAD_PLUGINS%" "%LEGACY_DIR%" "%PANEL_CFG1%" "%PANEL_CFG2%") do (
+    if exist %%D (
+        rmdir /s /q %%D
+        echo [已删除] %%~D
+    ) else (
+        echo [跳过] 未检测到 %%~D
+    )
 )
 
 echo.

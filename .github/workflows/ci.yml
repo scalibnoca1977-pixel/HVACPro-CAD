@@ -1,4 +1,4 @@
-name: 暖通设计院CAD插件 v3.0 CI
+name: GeekLab 暖通社 CAD插件 v4.0 CI
 
 on:
   push:
@@ -21,13 +21,13 @@ jobs:
         run: |
           pip install pillow
           sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
-      - name: Run Go Persistent Side Panel tests
+      - name: Run Go Persistent Side Panel & AI Agent tests
         working-directory: panel
         run: go test -v ./...
       - name: Run Go HVAC Workstation tests
         working-directory: studio
         run: go test -v ./...
-      - name: Build complete v3.0.0 release package
-        run: python3 scripts/build_release.py --out ../暖通设计院CAD插件
-      - name: Run full AutoLISP, DCL, XTP, encoding, physics & v3 asset verification tests
+      - name: Build complete GeekLab v4.0.0 release package
+        run: python3 scripts/build_release.py --out ../GeekLab暖通社_CAD智能设计辅助插件
+      - name: Run full AutoLISP, DCL, XTP, encoding, physics, AI & v4 asset verification tests
         run: python3 -m unittest discover -s tests -v

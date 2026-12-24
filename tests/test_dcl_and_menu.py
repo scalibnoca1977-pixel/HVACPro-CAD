@@ -55,7 +55,7 @@ class TestDclMenuAndBundle(unittest.TestCase):
         self.assertEqual(cleaned.count("{"), cleaned.count("}"), "DCL brace count mismatch")
 
         dialogs = parse_dcl_dialogs(dcl_text)
-        self.assertGreaterEqual(len(dialogs), 18)
+        self.assertGreaterEqual(len(dialogs), 20)
 
         # Verify every hvac:open-dialog and every get_tile/set_tile/action_tile/populate-list key
         for lsp in sorted((SRC_DIR / "core").glob("*.lsp")):
@@ -101,10 +101,11 @@ class TestDclMenuAndBundle(unittest.TestCase):
         self.assertIn("***TOOLBARS", mnu_text)
         self.assertIn("_Left, _Show", mnu_text)
         self.assertIn("^C^CHVPANEL;", mnu_text)
-        self.assertIn("暖通设计院", mnu_text)
+        self.assertIn("^C^CHVAI;", mnu_text)
+        self.assertIn("GeekLab暖通社", mnu_text)
         opens = len(re.findall(r"\[->", mnu_text))
         closes = len(re.findall(r"\[<-", mnu_text))
-        self.assertGreater(opens, 5)
+        self.assertEqual(opens, 10, f"Expected 10 GeekLab module submenus, got {opens}")
         self.assertEqual(opens, closes, f"MNU submenu arrows unbalanced: -> ({opens}) vs <- ({closes})")
 
     def test_xtp_tool_palette_valid_xml(self) -> None:
@@ -119,9 +120,9 @@ class TestDclMenuAndBundle(unittest.TestCase):
         name_el = pal.find("./Properties/ItemName")
         self.assertIsNotNone(name_el)
         assert name_el is not None
-        self.assertEqual(name_el.text, "暖通设计院CAD插件")
+        self.assertEqual(name_el.text, "GeekLab 暖通社")
         tools = pal.findall("./Tools/Tool")
-        self.assertGreaterEqual(len(tools), 35)
+        self.assertGreaterEqual(len(tools), 55)
         for t in tools:
             ref = t.find("./Source/StockToolRef")
             macro = t.find("./Data/Command/Macro")
@@ -135,13 +136,12 @@ class TestDclMenuAndBundle(unittest.TestCase):
         tree = ET.parse(SRC_DIR / "bundle/PackageContents.xml")
         root = tree.getroot()
         self.assertEqual(root.tag, "ApplicationPackage")
-        self.assertEqual(root.attrib.get("Name"), "暖通设计院CAD插件")
-        self.assertEqual(root.attrib.get("AppVersion"), "3.0.0")
+        self.assertEqual(root.attrib.get("Name"), "GeekLab 暖通社 CAD智能设计辅助插件")
+        self.assertEqual(root.attrib.get("AppVersion"), "4.0.0")
         reqs = root.findall(".//RuntimeRequirements")
         self.assertGreaterEqual(len(reqs), 2)
         for r in reqs:
             self.assertEqual(r.attrib.get("SeriesMin"), "R18.2")
-            # Must NOT set SeriesMax so AutoCAD 2025/2026/2027+ keep loading cleanly
             self.assertNotIn("SeriesMax", r.attrib)
             self.assertEqual(r.attrib.get("Platform"), "AutoCAD*")
         entry = root.find(".//ComponentEntry")
