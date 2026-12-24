@@ -13,7 +13,7 @@
                  parts pcls thk)
   (hvac:init-defaults)
   (hvac:begin-cmd)
-  (princ "\n请框选要统计的风管范围 (回车统计全图所有 HVACPro 风管): ")
+  (princ "\n请框选要统计的风管范围 (回车统计全图所有本插件风管): ")
   (setq ss (ssget '((0 . "LWPOLYLINE"))))
   (if (null ss) (setq ss (ssget "X" '((0 . "LWPOLYLINE")))))
   (if ss
@@ -48,7 +48,7 @@
         (setq i (1+ i))
       )
       (if (null acc)
-        (princ "\n[CLFG] 未检测到含 HVACPro 属性的风管对象。提示: 请使用 FD/FDS 绘制风管或用 CLTJ 统计普通线条。")
+        (princ "\n[CLFG] 未检测到含暖通插件属性的风管对象。提示: 请使用 FD/FDS 绘制风管或用 CLTJ 统计普通线条。")
         (progn
           (setq rows nil tot-len 0.0 tot-area 0.0 tot-ins 0.0)
           (foreach pair acc
@@ -105,7 +105,7 @@
 (defun c:CLSG (/ ss i ent xd sys dn len-m key acc cur-val rows tot-len parts spec ins pt csv-p)
   (hvac:init-defaults)
   (hvac:begin-cmd)
-  (princ "\n请框选要统计的水管范围 (回车统计全图所有 HVACPro 水管): ")
+  (princ "\n请框选要统计的水管范围 (回车统计全图所有本插件水管): ")
   (setq ss (ssget '((0 . "LWPOLYLINE,LINE"))))
   (if (null ss) (setq ss (ssget "X" '((0 . "LWPOLYLINE,LINE")))))
   (if ss
@@ -126,7 +126,7 @@
         (setq i (1+ i))
       )
       (if (null acc)
-        (princ "\n[CLSG] 未检测到含 HVACPro 属性的水管对象。")
+        (princ "\n[CLSG] 未检测到含暖通插件属性的水管对象。")
         (progn
           (setq rows nil tot-len 0.0)
           (foreach pair acc

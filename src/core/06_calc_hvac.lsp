@@ -121,7 +121,7 @@
       (princ (strcat "\n[FLJS] 推荐矩形风管: " (itoa (car sz)) "x" (itoa (cadr sz))
                      " | v=" (hvac:num-str (cdr (assoc "V" r)) 2)
                      " m/s | Rm=" (hvac:num-str (cdr (assoc "RM" r)) 2)
-                     " Pa/m | 钢板厚=" (hvac:num-str (cdr (assoc "THICK" r)) 2) " mm"))
+                     " Pa/m | 钢板厚=" (hvac:num-str (hvac:std-duct-thickness (max (car sz) (cadr sz)) "LOW") 2) " mm"))
     )
   )
   (princ)
@@ -131,18 +131,36 @@
 ;; 命令 30: SLJS - 空调/采暖水管水力计算与管径自动选型计算器
 ;; ----------------------------------------------------------------------------
 
-(defun hvac:sljs-update (auto-flag / r dp-f dp-l dp-tot)
-  (setq *hvac-sl-kw*   (max 0.0 (atof (get_tile "sl_kw")))
-        *hvac-sl-dt*   (max 1.0 (atof (get_tile "sl_dt")))
-        *hvac-sl-flow* (atof (get_tile "sl_flow"))
+(defun hvac:sljs-update (auto-flag / r dp-f dp-l dp-tot new-kw new-dt new-flow)
+  (setq new-kw   (max 0.0 (atof (get_tile "sl_kw")))
+        new-dt   (max 1.0 (atof (get_tile "sl_dt")))
+        new-flow (atof (get_tile "sl_flow"))
         *hvac-sl-mat*  (if (= (get_tile "sl_plastic") "1") "PLASTIC" "STEEL")
         *hvac-sl-temp* (if (= (get_tile "sl_hot") "1") 50.0 10.0)
         *hvac-sl-len*  (max 0.0 (atof (get_tile "sl_len")))
         *hvac-sl-zeta* (max 0.0 (atof (get_tile "sl_zeta"))))
-  (if (> *hvac-sl-kw* 0.0)
-    (progn
-      (setq *hvac-sl-flow* (hvac:load-to-flow *hvac-sl-kw* *hvac-sl-dt*))
-      (set_tile "sl_flow" (hvac:num-str *hvac-sl-flow* 2))
+  ;; 仅当用户修改了负荷或温差，或首次计算且流量未手动改动时，才由负荷重算流量
+  (cond
+    ((and (> new-kw 0.0)
+          (or (/= new-kw *hvac-sl-kw*) (/= new-dt *hvac-sl-dt*) (<= new-flow 0.01)))
+     (setq *hvac-sl-kw* new-kw *hvac-sl-dt* new-dt)
+     (setq *hvac-sl-flow* (hvac:load-to-flow *hvac-sl-kw* *hvac-sl-dt*))
+     (set_tile "sl_flow" (hvac:num-str *hvac-sl-flow* 2))
+    )
+    ((> new-flow 0.01)
+     (setq *hvac-sl-flow* new-flow)
+     (if (= new-kw 0.0)
+       (setq *hvac-sl-kw* 0.0)
+       ;; 用户手动修改了流量时同步反算对应冷/热负荷
+       (progn
+         (setq *hvac-sl-kw* (/ (* *hvac-sl-flow* new-dt 4.186) 3.6))
+         (set_tile "sl_kw" (hvac:num-str *hvac-sl-kw* 1))
+       )
+     )
+     (setq *hvac-sl-dt* new-dt)
+    )
+    (T
+     (setq *hvac-sl-flow* (max 0.05 new-flow))
     )
   )
   (setq *hvac-sl-flow* (max 0.05 *hvac-sl-flow*))

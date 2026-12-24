@@ -1,19 +1,22 @@
 // ============================================================================
-// HVACPro - HVACPro.mnu
-// 经典 CAD 下拉菜单与快捷工具栏 (全版本兼容 AutoCAD 2004-2027+ / 中望 / 浩辰)
+// 暖通设计院CAD插件 v3.0 - HVACPro.mnu
+// 经典 CAD 顶部下拉菜单与左侧停靠快捷工具栏 (全版本兼容 AutoCAD 2004-2027+ / 中望 / 浩辰)
 // ============================================================================
 
 ***MENUGROUP=HVACPRO
 
 ***POP12
-ID_HVACPRO_MENU     [暖通设计(&H)]
-ID_HV_MAIN          [功能总览面板 (HV)]^C^CHV;
-ID_HV_SET           [比例与参数设置 (HVSET)]^C^CHVSET;
+ID_HVACPRO_MENU     [暖通设计院(&H)]
+ID_HV_PANEL         [打开/置前侧边常驻拖窗 (HVPANEL)]^C^CHVPANEL;
+ID_HV_AUTO          [开关启动自动弹侧边拖窗 (HVAUTO)]^C^CHVAUTO;
+ID_HV_MAIN          [CAD内嵌功能总览面板 (HV)]^C^CHV;
+ID_HV_SET           [比例与全局参数设置 (HVSET)]^C^CHVSET;
 ID_HV_LAY           [一键初始化国标图层 (HVLAY)]^C^CHVLAY;
                     [--]
                     [->风管系统]
 ID_FD                 [绘制双线风管 (FD)]^C^CFD;
 ID_FDS                [单线转双线风管 (FDS)]^C^CFDS;
+ID_FDLJ               [风管L型弯头/T型三通自动连接 (FDLJ)]^C^CFDLJ;
 ID_FDWT               [绘制标准风管弯头 (FDWT)]^C^CFDWT;
 ID_FDST               [绘制风管三通/四通 (FDST)]^C^CFDST;
 ID_FDBJ               [绘制变径大小头/天圆地方 (FDBJ)]^C^CFDBJ;
@@ -23,7 +26,7 @@ ID_FDRG               [绘制波纹软风管 (FDRG)]^C^CFDRG;
 ID_FDFW               [风管局部翻弯绕梁 (FDFW)]^C^CFDFW;
 ID_FDJY               [一键绘制消声静压箱 (FDJY)]^C^CFDJY;
 ID_FDFL               [风管法兰分节线 (FDFL)]^C^CFDFL;
-ID_FDED               [<-编辑风管属性/风管刷 (FDED)]^C^CFDED;
+ID_FDED               [<-编辑风管尺寸重绘/风管刷 (FDED)]^C^CFDED;
                     [->风口、阀门与末端设备]
 ID_FK                 [布置常用风口 (FK)]^C^CFK;
 ID_FKJB               [房间风口智能均布 (FKJB)]^C^CFKJB;
@@ -35,12 +38,13 @@ ID_PYAN               [绘制排烟阀手动按钮 (PYAN)]^C^CPYAN;
 ID_FKLG               [<-风口与主风管连支管 (FKLG)]^C^CFKLG;
                     [->水管、采暖与多联机]
 ID_SG                 [绘制单/双/三管水管 (SG)]^C^CSG;
+ID_SGLJ               [水管支干管正交/45度自动连接 (SGLJ)]^C^CSGLJ;
 ID_SGLG               [布置水管立管与编号 (SGLG)]^C^CSGLG;
 ID_SVAL               [插入水阀/过滤器/平衡阀 (SVAL)]^C^CSVAL;
 ID_SRQ                [散热器选型与沿窗布置 (SRQ)]^C^CSRQ;
 ID_DNPG               [地暖盘管自动绘制与统计 (DNPG)]^C^CDNPG;
 ID_VRV                [多联机室内机/冷媒管/分歧管 (VRV)]^C^CVRV;
-ID_SGZD               [管线交叉自动遮挡打断 (SGZD)]^C^CSGZD;
+ID_SGZD               [管线交叉自动遮挡打断/跨弧 (SGZD)]^C^CSGZD;
 ID_SGTG               [<-穿墙套管与预留洞口 (SGTG)]^C^CSGTG;
                     [->专业工程计算]
 ID_FLJS               [风管水力与截面选型 (FLJS)]^C^CFLJS;
@@ -56,6 +60,7 @@ ID_FYSC               [<-30m保护半径核查与强条自检 (FYSC)]^C^CFYSC;
                     [->暖通专业标注]
 ID_FDBZ               [风管智能引出标注 (FDBZ)]^C^CFDBZ;
 ID_SGBZ               [水管管径/标高/坡度标注 (SGBZ)]^C^CSGBZ;
+ID_GXBZ               [管综净高与梁底净空校核标注 (GXBZ)]^C^CGXBZ;
 ID_FJBZ               [房间面积/排风补风批量标注 (FJBZ)]^C^CFJBZ;
 ID_FKBZ               [风口/设备规格引注 (FKBZ)]^C^CFKBZ;
 ID_BGBZ               [标高符号与批量升降标高 (BGBZ)]^C^CBGBZ;
@@ -78,7 +83,7 @@ ID_GJJC               [管井对齐与风速校核 (GJJC)]^C^CGJJC;
 ID_CGJC               [重管/重线检测与清理 (CGJC)]^C^CCGJC;
 ID_TZKD               [预留洞口提资汇总表 (TZKD)]^C^CTZKD;
                       [--]
-ID_DTCL               [建筑底图一键变灰锁定 (DTCL)]^C^CDTCL;
+ID_DTCL               [建筑底图深度变灰锁定 (DTCL)]^C^CDTCL;
 ID_Z0                 [全图/框选 Z 轴归零 (Z0)]^C^CZ0;
 ID_ZTTH               [一键字体替换修乱码 (ZTTH)]^C^CZTTH;
 ID_QLTU               [深度清图与垃圾清理 (QLTU)]^C^CQLTU;
@@ -89,7 +94,7 @@ ID_TCJD               [点选冻结图层 (TCJD)]^C^CTCJD;
 ID_TCCZ               [仅显示暖通图层 (TCCZ)]^C^CTCCZ;
 ID_WZJS               [图面数字批量求和运算 (WZJS)]^C^CWZJS;
 ID_TKCR               [<-国标图框与图纸目录 (TKCR)]^C^CTKCR;
-                    [->焓湿图与空气处理 (对标HDPsyChart/CYTSoft)]
+                    [->焓湿图与空气处理]
 ID_HXSTUDIO           [启动专业焓湿图与计算桌面工作站 (HXSTUDIO)]^C^CHXSTUDIO;
 ID_HXTU               [CAD绘制全矢量焓湿图-双坐标系 (HXTU)]^C^CHXTU;
 ID_HXPT               [六输入模式14项湿空气状态求解 (HXPT)]^C^CHXPT;
@@ -101,7 +106,7 @@ ID_HXDONG             [冬季加热与蒸汽/湿膜加湿计算 (HXDONG)]^C^CHXD
 ID_HXZL               [转轮除湿+后表冷低露点工艺 (HXZL)]^C^CHXZL;
 ID_HXHR               [全热/显热回收 ERV/HRV 与防霜 (HXHR)]^C^CHXHR;
 ID_HXADP              [表冷器机器露点ADP与旁通系数ABF (HXADP)]^C^CHXADP;
-ID_HXCITY             [<-中国城市气象参数查询与落点 (HXCITY)]^C^CHXCITY;
+ID_HXCITY             [<-中国358城气象参数查询与落点 (HXCITY)]^C^CHXCITY;
                     [->洁净室、抗震、声学与建筑热工]
 ID_JJJS               [GB50073 洁净室风量与FFU计算 (JJJS)]^C^CJJJS;
 ID_JJFFU              [洁净室吊顶FFU/HEPA阵列均布 (JJFFU)]^C^CJJFFU;
@@ -110,7 +115,7 @@ ID_KZFG               [GB50981 风管抗震支吊架自动布置 (KZFG)]^C^CKZFG
 ID_KZSG               [GB50981 水管抗震支吊架自动布置 (KZSG)]^C^CKZSG;
 ID_KZJS               [抗震支吊架水平力计算与BOM (KZJS)]^C^CKZJS;
 ID_ZSJS               [空调系统噪声预测与消声器选型 (ZSJS)]^C^CZSJS;
-ID_ZSNR               [房间噪声 NR 评价曲线校核 (ZSNR)]^C^CZSNR;
+ID_ZSNR               [房间噪声8倍频程 NR 曲线校核 (ZSNR)]^C^CZSNR;
 ID_RGK                [GB50176 围护结构K值与结露验算 (RGK)]^C^CRGK;
 ID_RGLD               [<-管道防结露最小保温厚度 (RGLD)]^C^CRGLD;
                     [->专项水力、热源与冷库计算]
@@ -125,9 +130,9 @@ ID_LKFH               [高/中/低温冷库负荷估算 (LKFH)]^C^CLKFH;
 ID_ZXD                [水泵风机减振器隔振率选型 (ZXD)]^C^CZXD;
 ID_FLPH               [风管多支路阻力平衡校核 (FLPH)]^C^CFLPH;
 ID_DWJS               [GB50736 冷凝水管管径选型 (DWJS)]^C^CDWJS;
-ID_FGBZ2              [<-风管中心线快速提取 (FGBZ2)]^C^CFGBZ2;
-                    [->350+图块库与施工大样详图]
-ID_HVBLK              [浏览插入350+DXF图块/详图/焓湿图 (HVBLK)]^C^CHVBLK;
+ID_FGBZ2              [<-双线风管中心线配对提取 (FGBZ2)]^C^CFGBZ2;
+                    [->463图块库与施工大样详图]
+ID_HVBLK              [浏览插入463份DXF图块/详图/焓湿图 (HVBLK)]^C^CHVBLK;
                       [--]
 ID_DYFCU              [风机盘管吊装接管大样 (DYFCU)]^C^CDYFCU;
 ID_DYFHV              [防火阀穿防火墙独立支架大样 (DYFHV)]^C^CDYFHV;
@@ -157,22 +162,26 @@ ID_SYBX               [审图修改修订云线与编号 (SYBX)]^C^CSYBX;
 ID_BLTZ               [多对象原地独立缩放旋转 (BLTZ)]^C^CBLTZ;
 ID_TCGL               [<-风/水/防排烟专业图层切换 (TCGL)]^C^CTCGL;
                     [--]
+ID_HV_DIAG          [运行环境与侧栏健康自检 (HVDIAG)]^C^CHVDIAG;
 ID_HV_HELP          [打开离线中文使用说明书 (HVHELP)]^C^CHVHELP;
 ID_HV_ENC           [编码模式诊断/切换 (HVENC)]^C^CHVENC;
 ID_HV_RELOAD        [重新加载插件 (HVRELOAD)]^C^CHVRELOAD;
 
 ***TOOLBARS
 **TB_HVACPRO
-ID_TB_HVAC          [_Toolbar("HVACPro暖通工具v2.0", _Top, _Show, 0, 0, 1)]
+ID_TB_HVAC          [_Toolbar("暖通设计院CAD插件v3.0", _Left, _Show, 0, 0, 1)]
+ID_TB_PANEL         [_Button("侧边常驻拖窗(HVPANEL)", "RCDATA_16_PROPERTIES", "RCDATA_16_PROPERTIES")]^C^CHVPANEL;
 ID_TB_HV            [_Button("功能总览(HV)", "RCDATA_16_HELP", "RCDATA_16_HELP")]^C^CHV;
 ID_TB_STUDIO        [_Button("焓湿图工作站(HXSTUDIO)", "RCDATA_16_CAL", "RCDATA_16_CAL")]^C^CHXSTUDIO;
 ID_TB_HXTU          [_Button("CAD矢量焓湿图(HXTU)", "RCDATA_16_DIST", "RCDATA_16_DIST")]^C^CHXTU;
-ID_TB_HVBLK         [_Button("350+图块详图库(HVBLK)", "RCDATA_16_INSBLK", "RCDATA_16_INSBLK")]^C^CHVBLK;
+ID_TB_HVBLK         [_Button("463图块详图库(HVBLK)", "RCDATA_16_INSBLK", "RCDATA_16_INSBLK")]^C^CHVBLK;
 ID_TB_FD            [_Button("绘风管(FD)", "RCDATA_16_MLINE", "RCDATA_16_MLINE")]^C^CFD;
+ID_TB_FDLJ          [_Button("风管连接(FDLJ)", "RCDATA_16_FILLET", "RCDATA_16_FILLET")]^C^CFDLJ;
 ID_TB_SG            [_Button("绘水管(SG)", "RCDATA_16_PLINE", "RCDATA_16_PLINE")]^C^CSG;
 ID_TB_FK            [_Button("布风口(FK)", "RCDATA_16_RECTAN", "RCDATA_16_RECTAN")]^C^CFK;
 ID_TB_FVAL          [_Button("风管阀(FVAL)", "RCDATA_16_INSBLK", "RCDATA_16_INSBLK")]^C^CFVAL;
 ID_TB_SGZD          [_Button("管交叉打断(SGZD)", "RCDATA_16_BREAK", "RCDATA_16_BREAK")]^C^CSGZD;
+ID_TB_FDBZ          [_Button("风管标注(FDBZ)", "RCDATA_16_MLEADER", "RCDATA_16_MLEADER")]^C^CFDBZ;
 ID_TB_FLJS          [_Button("风管计算(FLJS)", "RCDATA_16_CAL", "RCDATA_16_CAL")]^C^CFLJS;
 ID_TB_PYJS          [_Button("排烟计算(PYJS)", "RCDATA_16_DIST", "RCDATA_16_DIST")]^C^CPYJS;
 ID_TB_CLFG          [_Button("风管统计(CLFG)", "RCDATA_16_TABLE", "RCDATA_16_TABLE")]^C^CCLFG;

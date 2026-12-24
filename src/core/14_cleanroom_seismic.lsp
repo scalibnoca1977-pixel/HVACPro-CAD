@@ -221,90 +221,118 @@
                   tag (* 0.68 (hvac:th)) 0.0 "H-ANNO" "C" nil)
 )
 
-;; ----------------------------------------------------------------------------
-;; 命令 91: KZFG - GB 50981 风管抗震支吊架自动判定与沿线布置
-;; ----------------------------------------------------------------------------
-
-(defun c:KZFG (/ w h is-round area need-kz p1 p2 len ang dist idx is-both cnt)
-  (hvac:init-defaults)
-  (hvac:begin-cmd)
-  (initget "Rect Round")
-  (setq is-round (= (getkword "\n风管类型 [矩形(Rect)/圆形(Round)] <Rect>: ") "Round"))
-  (if is-round
-    (progn
-      (setq w (cond ((getreal "\n圆形风管直径 D(mm) <800>: ")) (800.0)))
-      (setq area (* 0.25 *hvac-pi* (/ w 1000.0) (/ w 1000.0)))
-      ;; GB 50981 第5.1.1条: 圆形风管直径 >= 700mm 须设抗震支吊架
-      (setq need-kz (>= w 700.0))
-    )
-    (progn
-      (setq w (cond ((getreal "\n矩形风管宽 W(mm) <1000>: ")) (1000.0)))
-      (setq h (cond ((getreal "\n矩形风管高 H(mm) <500>: ")) (500.0)))
-      (setq area (* (/ w 1000.0) (/ h 1000.0)))
-      ;; GB 50981 第5.1.1条: 矩形风管截面积 >= 0.38 m2 须设抗震支吊架 (防排烟风管不论截面均须设置)
-      (setq need-kz (>= area 0.38))
-    )
-  )
-  (princ (strcat "\n[KZFG GB50981校核] 截面积=" (hvac:num-str area 3) "m2 -> "
-                 (if need-kz "【必须设置抗震支吊架】(侧向最大间距9m, 纵向最大间距18m)"
-                             "【普通风管可免设; 若为防排烟/事故通风风管仍须强制设置】")))
-  (setq p1 (getpoint "\n点选风管抗震布置起点: "))
-  (if p1 (setq p2 (getpoint p1 "\n点选风管抗震布置终点: ")))
-  (if (and p1 p2)
-    (progn
-      (setq len (distance (hvac:2d p1) (hvac:2d p2))
-            ang (angle p1 p2)
-            dist 600.0 ;; 距端部/转弯 <= 0.6m 起设首架
-            idx 0 cnt 0)
-      (while (<= dist len)
-        (setq is-both (= (rem idx 2) 0)) ;; 每 18m (隔一架) 为双向，每 9m 为侧向
-        (hvac:draw-seismic-symbol (polar p1 ang dist) ang is-both (if is-both "KZF-S" "KZF-C"))
-        (setq cnt (1+ cnt) idx (1+ idx) dist (+ dist 9000.0))
-      )
-      (if (= cnt 0)
-        (progn
-          (hvac:draw-seismic-symbol (hvac:midpt p1 p2) ang T "KZF-S")
-          (setq cnt 1)
+(defun hvac:place-seismic-on-segs (segs sp-mm tag-s tag-c / seg p1 p2 len ang dist idx is-both cnt)
+  (setq cnt 0)
+  (foreach seg segs
+    (setq p1 (nth 0 seg) p2 (nth 1 seg)
+          len (distance (hvac:2d p1) (hvac:2d p2))
+          ang (angle p1 p2))
+    (if (> len 200.0)
+      (progn
+        (setq dist (min 600.0 (* 0.5 len)) idx 0)
+        (while (<= dist (- len 100.0))
+          (setq is-both (= (rem idx 2) 0))
+          (hvac:draw-seismic-symbol (polar p1 ang dist) ang is-both (if is-both tag-s tag-c))
+          (setq cnt (1+ cnt) idx (1+ idx) dist (+ dist sp-mm))
+        )
+        (if (= idx 0)
+          (progn
+            (hvac:draw-seismic-symbol (hvac:midpt p1 p2) ang T tag-s)
+            (setq cnt (1+ cnt))
+          )
         )
       )
-      (princ (strcat "\n[KZFG] 沿 " (hvac:num-str (/ len 1000.0) 1) "m 风管已按 GB 50981 (9m/18m) 自动布置 "
-                     (itoa cnt) " 套抗震支吊架。"))
+    )
+  )
+  cnt
+)
+
+;; ----------------------------------------------------------------------------
+;; 命令 91: KZFG - GB 50981 风管抗震支吊架自动判定与沿线布置 (支持点选已有风管或两点)
+;; ----------------------------------------------------------------------------
+
+(defun c:KZFG (/ pk ent xd segs is-round w h area need-kz p1 p2 cnt)
+  (hvac:init-defaults)
+  (hvac:begin-cmd)
+  (setq pk (entsel "\n请点选已有风管中心线(自动读尺寸沿全线布架)，或直接回车手动输入与选点: "))
+  (if pk
+    (progn
+      (setq ent (car pk) xd (hvac:xdata-get ent) segs (hvac:ent-segments ent))
+      (setq is-round (and xd (= (hvac:alist-get "SHAPE" xd "RECT") "ROUND")))
+      (setq w (if xd (atof (hvac:alist-get "W" xd (itoa (fix *hvac-duct-w*)))) *hvac-duct-w*))
+      (setq h (if xd (atof (hvac:alist-get "H" xd (itoa (fix *hvac-duct-h*)))) *hvac-duct-h*))
+      (setq area (if is-round (* 0.25 *hvac-pi* (/ w 1000.0) (/ w 1000.0)) (* (/ w 1000.0) (/ h 1000.0))))
+      (setq need-kz (or (and is-round (>= w 700.0)) (and (not is-round) (>= area 0.38))
+                        (and xd (member (hvac:alist-get "SYS" xd "") '("PY" "JY" "BF")))))
+      (princ (strcat "\n[KZFG GB50981校核] 截面=" (itoa (fix w)) "x" (itoa (fix h))
+                     " 面积=" (hvac:num-str area 3) "m2 -> "
+                     (if need-kz "【必须设置抗震支吊架】(9m侧向/18m双向)" "【普通风管可免设，按要求仍可布置】")))
+      (setq cnt (hvac:place-seismic-on-segs segs 9000.0 "KZF-S" "KZF-C"))
+      (princ (strcat "\n[KZFG] 已沿所选风管全线按 GB 50981 (首架<=0.6m, 9m/18m) 自动布置 " (itoa cnt) " 套抗震支吊架。"))
+    )
+    (progn
+      (initget "Rect Round")
+      (setq is-round (= (getkword "\n风管类型 [矩形(Rect)/圆形(Round)] <Rect>: ") "Round"))
+      (if is-round
+        (progn
+          (setq w (cond ((getreal "\n圆形风管直径 D(mm) <800>: ")) (800.0)))
+          (setq area (* 0.25 *hvac-pi* (/ w 1000.0) (/ w 1000.0)))
+          (setq need-kz (>= w 700.0))
+        )
+        (progn
+          (setq w (cond ((getreal "\n矩形风管宽 W(mm) <1000>: ")) (1000.0)))
+          (setq h (cond ((getreal "\n矩形风管高 H(mm) <500>: ")) (500.0)))
+          (setq area (* (/ w 1000.0) (/ h 1000.0)))
+          (setq need-kz (>= area 0.38))
+        )
+      )
+      (princ (strcat "\n[KZFG GB50981校核] 截面积=" (hvac:num-str area 3) "m2 -> "
+                     (if need-kz "【必须设置抗震支吊架】(侧向最大间距9m, 纵向最大间距18m)"
+                                 "【普通风管可免设; 若为防排烟/事故通风风管仍须强制设置】")))
+      (setq p1 (getpoint "\n点选风管抗震布置起点: "))
+      (if p1 (setq p2 (getpoint p1 "\n点选风管抗震布置终点: ")))
+      (if (and p1 p2)
+        (progn
+          (setq cnt (hvac:place-seismic-on-segs (list (list (hvac:3d0 p1) (hvac:3d0 p2) 0)) 9000.0 "KZF-S" "KZF-C"))
+          (princ (strcat "\n[KZFG] 已按 GB 50981 (9m/18m) 自动布置 " (itoa cnt) " 套抗震支吊架。"))
+        )
+      )
     )
   )
   (hvac:end-cmd)
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 92: KZSG - GB 50981 水管抗震支吊架自动判定与沿线布置 (DN>=65, 12m/24m)
+;; 命令 92: KZSG - GB 50981 水管抗震支吊架自动判定与沿线布置 (支持点选已有水管或两点)
 ;; ----------------------------------------------------------------------------
 
-(defun c:KZSG (/ dn p1 p2 len ang dist idx is-both cnt)
+(defun c:KZSG (/ pk ent xd segs dn p1 p2 cnt)
   (hvac:init-defaults)
   (hvac:begin-cmd)
-  (setq dn (cond ((getint "\n请输入水管公称管径 DN(mm) <100>: ")) (100)))
-  (princ (strcat "\n[KZSG GB50981校核] DN" (itoa dn) " -> "
-                 (if (>= dn 65) "【必须设置抗震支吊架】(刚性水管侧向最大间距12m, 纵向最大间距24m)"
-                                "【DN<65 常规空调水管可免设; 燃气/消防立管除外】")))
-  (setq p1 (getpoint "\n点选水管抗震布置起点: "))
-  (if p1 (setq p2 (getpoint p1 "\n点选水管抗震布置终点: ")))
-  (if (and p1 p2)
+  (setq pk (entsel "\n请点选已有水管(自动读DN沿全线布架)，或直接回车手动输入与选点: "))
+  (if pk
     (progn
-      (setq len (distance (hvac:2d p1) (hvac:2d p2))
-            ang (angle p1 p2)
-            dist 600.0 idx 0 cnt 0)
-      (while (<= dist len)
-        (setq is-both (= (rem idx 2) 0)) ;; 每 24m 双向，每 12m 侧向
-        (hvac:draw-seismic-symbol (polar p1 ang dist) ang is-both (if is-both "KZS-S" "KZS-C"))
-        (setq cnt (1+ cnt) idx (1+ idx) dist (+ dist 12000.0))
-      )
-      (if (= cnt 0)
+      (setq ent (car pk) xd (hvac:xdata-get ent) segs (hvac:ent-segments ent))
+      (setq dn (if xd (atoi (hvac:alist-get "DN" xd (itoa *hvac-pipe-dn*))) *hvac-pipe-dn*))
+      (princ (strcat "\n[KZSG GB50981校核] 识别管径 DN" (itoa dn) " -> "
+                     (if (>= dn 65) "【必须设置抗震支吊架】(12m侧向/24m双向)"
+                                    "【DN<65 常规水管可免设; 消防/燃气立管除外】")))
+      (setq cnt (hvac:place-seismic-on-segs segs 12000.0 "KZS-S" "KZS-C"))
+      (princ (strcat "\n[KZSG] 已沿所选水管全线按 GB 50981 (12m/24m) 自动布置 " (itoa cnt) " 套抗震支吊架。"))
+    )
+    (progn
+      (setq dn (cond ((getint "\n请输入水管公称管径 DN(mm) <100>: ")) (100)))
+      (princ (strcat "\n[KZSG GB50981校核] DN" (itoa dn) " -> "
+                     (if (>= dn 65) "【必须设置抗震支吊架】(刚性水管侧向最大间距12m, 纵向最大间距24m)"
+                                    "【DN<65 常规空调水管可免设; 燃气/消防立管除外】")))
+      (setq p1 (getpoint "\n点选水管抗震布置起点: "))
+      (if p1 (setq p2 (getpoint p1 "\n点选水管抗震布置终点: ")))
+      (if (and p1 p2)
         (progn
-          (hvac:draw-seismic-symbol (hvac:midpt p1 p2) ang T "KZS-S")
-          (setq cnt 1)
+          (setq cnt (hvac:place-seismic-on-segs (list (list (hvac:3d0 p1) (hvac:3d0 p2) 0)) 12000.0 "KZS-S" "KZS-C"))
+          (princ (strcat "\n[KZSG] 已按 GB 50981 (12m/24m) 自动布置 " (itoa cnt) " 套抗震支吊架。"))
         )
       )
-      (princ (strcat "\n[KZSG] 沿 " (hvac:num-str (/ len 1000.0) 1) "m 水管已按 GB 50981 (12m/24m) 自动布置 "
-                     (itoa cnt) " 套抗震支吊架。"))
     )
   )
   (hvac:end-cmd)
@@ -410,7 +438,7 @@
 
 (defun c:ZSJS (/ lw-fan duct-len bends att-duct att-bend att-room l-room l-allow req-sil sil-len l1 l2)
   (hvac:init-defaults)
-  (princ "\n--- HVACPro 暖通系统噪声预测与消声器选型 (ZSJS) ---")
+  (princ "\n--- 暖通设计院CAD插件: 暖通系统噪声预测与消声器选型 (ZSJS) ---")
   (setq lw-fan   (cond ((getreal "\n风机出口声功率级 Lw(dB(A)) <78>: ")) (78.0)))
   (setq duct-len (cond ((getreal "\n送风直管段总长(m) <18>: ")) (18.0)))
   (setq bends    (cond ((getint  "\n90度弯头/三通数量(个) <3>: ")) (3)))
@@ -441,38 +469,60 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 95: ZSNR - 房间噪声 NR 评价曲线校核 (8倍频程 63~8000Hz)
+;; 命令 95: ZSNR - 房间噪声 8倍频程 NR 评价曲线精准校核 (支持自定义输入与设备预设)
 ;; ----------------------------------------------------------------------------
 
-(defun c:ZSNR (/ nr-lim vals freqs a-coeff b-coeff i lim v ok-all max-over pt rows)
+(defun c:ZSNR (/ nr-lim src-mode raw parsed vals freqs a-coeff b-coeff
+                 i lim v nr-band actual-nr ok-all max-over pt rows)
   ;; ISO R1996 噪声评价曲线: L_oct(f) = a(f) + b(f) * NR
   (hvac:init-defaults)
   (setq freqs   '("63Hz" "125Hz" "250Hz" "500Hz" "1000Hz" "2000Hz" "4000Hz" "8000Hz")
         a-coeff '(35.5   22.0    12.0    4.8     0.0      -3.5     -6.1     -8.0)
         b-coeff '(0.790  0.870   0.930   0.974   1.000    1.015    1.025    1.030))
   (setq nr-lim (cond ((getreal "\n输入目标房间允许 NR 等级 (客房NR25/会议NR30/办公NR35/商场NR45) <35>: ")) (35.0)))
-  (setq vals   (list 58.0 50.0 43.0 38.0 34.0 31.0 28.0 25.0))
-  (setq i 0 ok-all T max-over 0.0 rows nil)
+  (initget "Custom FCU AHU Fan Tower")
+  (setq src-mode (getkword "\n选择8倍频程噪声谱来源 [手动输入(Custom)/风机盘管(FCU)/空调箱(AHU)/离心风机(Fan)/冷却塔(Tower)] <Custom>: "))
+  (if (null src-mode) (setq src-mode "Custom"))
+  (cond
+    ((= src-mode "FCU")   (setq vals '(54.0 47.0 41.0 36.0 32.0 28.0 24.0 20.0)))
+    ((= src-mode "AHU")   (setq vals '(65.0 58.0 50.0 44.0 39.0 35.0 30.0 26.0)))
+    ((= src-mode "Fan")   (setq vals '(72.0 66.0 59.0 52.0 47.0 42.0 36.0 31.0)))
+    ((= src-mode "Tower") (setq vals '(68.0 62.0 56.0 51.0 46.0 42.0 37.0 32.0)))
+    (T
+     (setq raw (getstring T "\n请输入63~8000Hz共8个倍频程声压级(逗号分隔) <58,50,43,38,34,31,28,25>: "))
+     (setq parsed (if (and raw (> (strlen (hvac:str-trim raw)) 0)) (hvac:parse-real-list raw) nil))
+     (if (= (length parsed) 8)
+       (setq vals parsed)
+       (progn
+         (princ "\n  (使用默认8倍频程数据: 58,50,43,38,34,31,28,25 dB)")
+         (setq vals '(58.0 50.0 43.0 38.0 34.0 31.0 28.0 25.0))
+       )
+     )
+    )
+  )
+  (setq i 0 ok-all T max-over 0.0 actual-nr 0.0 rows nil)
   (while (< i 8)
     (setq lim (+ (nth i a-coeff) (* (nth i b-coeff) nr-lim)))
     (setq v   (nth i vals))
+    (setq nr-band (/ (- v (nth i a-coeff)) (nth i b-coeff)))
+    (if (> nr-band actual-nr) (setq actual-nr nr-band))
     (if (> v lim) (progn (setq ok-all nil) (setq max-over (max max-over (- v lim)))))
     (setq rows (cons (list (nth i freqs) (hvac:num-str lim 1) (hvac:num-str v 1)
+                           (strcat "NR-" (hvac:num-str nr-band 1))
                            (if (<= v lim) "合格" (strcat "超标+" (hvac:num-str (- v lim) 1) "dB")))
                      rows))
     (setq i (1+ i))
   )
   (setq rows (reverse rows))
   (princ (strcat "\n[ZSNR 噪声曲线校核] 目标 NR-" (itoa (fix nr-lim))
-                 " (1000Hz=" (itoa (fix nr-lim)) "dB, 250Hz限值="
-                 (hvac:num-str (+ 12.0 (* 0.93 nr-lim)) 1) "dB) -> 典型频谱校核: "
-                 (if ok-all "全频段合格" (strcat "局部频段超标 +" (hvac:num-str max-over 1) "dB"))))
+                 " | 实测/预测评定值 = NR-" (hvac:num-str actual-nr 1) " -> "
+                 (if ok-all "【全频段合格】" (strcat "【超标 +" (hvac:num-str max-over 1) "dB! 需增设消声措施】"))))
   (if (setq pt (getpoint "\n指定 NR 噪声限值校核表插入点 [回车跳过]: "))
     (progn
       (hvac:begin-cmd)
-      (hvac:draw-table pt (strcat "建筑暖通声学 NR-" (itoa (fix nr-lim)) " 评价曲线限值表")
-        '("倍频程中心频率" "NR允许限值(dB)" "参考预测值(dB)" "评定结果")
-        '(24 24 24 22) rows "H-TABLE")
+      (hvac:draw-table pt (strcat "建筑暖通声学 NR-" (itoa (fix nr-lim)) " 8倍频程校核表 (实评 NR-" (hvac:num-str actual-nr 1) ")")
+        '("中心频率" "NR限值dB" "计算值dB" "单频NR" "评定结果")
+        '(20 20 20 20 24) rows "H-TABLE")
       (hvac:end-cmd)
     )
   )

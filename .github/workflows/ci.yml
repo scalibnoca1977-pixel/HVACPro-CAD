@@ -1,4 +1,4 @@
-name: HVACPro v2.0 CI
+name: 暖通设计院CAD插件 v3.0 CI
 
 on:
   push:
@@ -21,10 +21,13 @@ jobs:
         run: |
           pip install pillow
           sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
-      - name: Run Go HVACPro Studio tests
+      - name: Run Go Persistent Side Panel tests
+        working-directory: panel
+        run: go test -v ./...
+      - name: Run Go HVAC Workstation tests
         working-directory: studio
         run: go test -v ./...
-      - name: Build complete v2.0.0 release package
-        run: python3 scripts/build_release.py --out ../HVACPro_CAD_Plugin
-      - name: Run full AutoLISP, DCL, encoding, physics & v2 asset verification tests
+      - name: Build complete v3.0.0 release package
+        run: python3 scripts/build_release.py --out ../暖通设计院CAD插件
+      - name: Run full AutoLISP, DCL, XTP, encoding, physics & v3 asset verification tests
         run: python3 -m unittest discover -s tests -v

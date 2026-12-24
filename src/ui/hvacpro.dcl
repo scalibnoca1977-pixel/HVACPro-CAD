@@ -1,11 +1,11 @@
 // ============================================================================
-// HVACPro - hvacpro.dcl
+// 暖通设计院CAD插件 - hvacpro.dcl
 // 原生 CAD 对话框界面定义 (简洁工程风，兼容 AutoCAD 2004-2027+ / 中望 / 浩辰)
 // ============================================================================
 
 // 1. 主功能导航面板 (HV / HVAC)
 hvac_main : dialog {
-  label = "HVACPro 暖通设计工具箱 v2.0 (137项全专业命令)";
+  label = "暖通设计院CAD插件 v3.0 (142项全专业功能)";
   : row {
     : boxed_column {
       label = "功能模块";
@@ -19,7 +19,7 @@ hvac_main : dialog {
       label = "命令列表 (双击或点执行)";
       : list_box {
         key = "lst_cmd";
-        width = 44;
+        width = 46;
         height = 14;
       }
     }
@@ -29,21 +29,23 @@ hvac_main : dialog {
     label = "";
   }
   : row {
-    : button { key = "btn_run"; label = "执行选中命令"; is_default = true; width = 16; }
-    : button { key = "btn_set"; label = "比例与设置(HVSET)"; width = 18; }
-    : button { key = "btn_lay"; label = "初始化图层(HVLAY)"; width = 18; }
-    : button { key = "cancel";  label = "关闭"; is_cancel = true; width = 10; }
+    : button { key = "btn_run";   label = "执行选中命令"; is_default = true; width = 15; }
+    : button { key = "btn_panel"; label = "打开侧边拖窗"; width = 15; }
+    : button { key = "btn_set";   label = "比例设置(HVSET)"; width = 16; }
+    : button { key = "btn_lay";   label = "国标图层(HVLAY)"; width = 16; }
+    : button { key = "cancel";    label = "关闭"; is_cancel = true; width = 9; }
   }
 }
 
 // 2. 全局比例与参数设置 (HVSET)
 hvac_settings : dialog {
-  label = "HVACPro 绘图比例与默认参数设置";
+  label = "暖通设计院CAD插件 - 绘图比例与默认参数设置";
   : boxed_column {
-    label = "出图比例与文字";
+    label = "出图比例、文字与侧边拖窗";
     : popup_list { key = "ed_scale_pop"; label = "常用比例 1:"; edit_width = 14; }
     : edit_box   { key = "ed_scale";     label = "自定义比例分母:"; edit_width = 12; }
     : edit_box   { key = "ed_texth";     label = "图纸打印字高(mm):"; edit_width = 12; }
+    : toggle     { key = "chk_autopanel"; label = "打开 CAD 时自动弹出常驻侧边拖窗面板"; }
   }
   : boxed_column {
     label = "风管与水管默认参数";
@@ -64,12 +66,18 @@ hvac_settings : dialog {
 hvac_duct_draw : dialog {
   label = "绘制双线风管 (FD)";
   : boxed_column {
-    label = "系统与截面";
+    label = "系统、截面与贴墙对齐";
     : popup_list { key = "pop_sys"; label = "风管系统:"; edit_width = 24; }
     : radio_row {
       label = "风管断面形状";
       : radio_button { key = "rad_rect";  label = "矩形风管 (W x H)"; }
       : radio_button { key = "rad_round"; label = "圆形风管 (直径 D)"; }
+    }
+    : radio_row {
+      label = "定位基准对齐 (支持贴墙/贴梁)";
+      : radio_button { key = "rad_ac"; label = "居中(C)"; }
+      : radio_button { key = "rad_al"; label = "左平(L)"; }
+      : radio_button { key = "rad_ar"; label = "右平(R)"; }
     }
     : row {
       : edit_box { key = "ed_w"; label = "宽度W / 直径D(mm):"; edit_width = 10; }
@@ -489,9 +497,9 @@ hvac_calc_balance : dialog {
   }
 }
 
-// 18. 350+ 国标 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
+// 18. 463 国标 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
 hvac_block_browser : dialog {
-  label = "HVACPro 350+ 国标暖通 DXF 图块 / 详图 / 焓湿图库 (HVBLK)";
+  label = "暖通设计院CAD插件 - 463 国标 DXF 图块 / 详图 / 焓湿图库 (HVBLK)";
   : row {
     : popup_list { key = "blk_cat"; label = "图库分类:"; edit_width = 20; }
     : edit_box   { key = "blk_search"; label = "关键词筛选:"; edit_width = 16; }

@@ -33,6 +33,7 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         cls.env.load_file(str(CORE_DIR / "00_compat.lsp"))
         cls.env.load_file(str(CORE_DIR / "01_standards.lsp"))
         cls.env.load_file(str(CORE_DIR / "05_pipe.lsp"))
+        cls.env.load_file(str(CORE_DIR / "08_annotate.lsp"))
         cls.env.load_file(str(CORE_DIR / "11_audit.lsp"))
         cls.env.load_file(str(CORE_DIR / "13_psychro_cad.lsp"))
         cls.env.load_file(str(CORE_DIR / "14_cleanroom_seismic.lsp"))
@@ -221,6 +222,93 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         self.assertEqual(self.env.run("(hvac:condensate-dn 5.0)"), 20)
         self.assertEqual(self.env.run("(hvac:condensate-dn 45.0)"), 32)
         self.assertEqual(self.env.run("(hvac:condensate-dn 300.0)"), 50)
+
+    def test_v3_spiral_coil_zero_self_intersection_and_orthogonal(self) -> None:
+        # Test 8 diverse rooms: square, wide, tall, small, odd/even multiples of spacing
+        cases = [
+            (4000.0, 3000.0, 200.0),
+            (3600.0, 3600.0, 150.0),
+            (6000.0, 2400.0, 200.0),
+            (2500.0, 5200.0, 200.0),
+            (3150.0, 2750.0, 200.0),
+            (1800.0, 1600.0, 150.0),
+            (4800.0, 4200.0, 250.0),
+            (5000.0, 3300.0, 180.0),
+        ]
+        eps = 1e-4
+
+        def segs_intersect(a1, a2, b1, b2) -> bool:
+            # Strict axis-aligned segment intersection / overlap test
+            ax1, ay1 = a1[0], a1[1]
+            ax2, ay2 = a2[0], a2[1]
+            bx1, by1 = b1[0], b1[1]
+            bx2, by2 = b2[0], b2[1]
+            a_horiz = abs(ay1 - ay2) < eps
+            b_horiz = abs(by1 - by2) < eps
+            if a_horiz and b_horiz:
+                if abs(ay1 - by1) > eps:
+                    return False
+                return max(min(ax1, ax2), min(bx1, bx2)) <= min(max(ax1, ax2), max(bx1, bx2)) + eps
+            if (not a_horiz) and (not b_horiz):
+                if abs(ax1 - bx1) > eps:
+                    return False
+                return max(min(ay1, ay2), min(by1, by2)) <= min(max(ay1, ay2), max(by1, by2)) + eps
+            if a_horiz:
+                hx1, hx2, hy = min(ax1, ax2), max(ax1, ax2), ay1
+                vx, vy1, vy2 = bx1, min(by1, by2), max(by1, by2)
+            else:
+                hx1, hx2, hy = min(bx1, bx2), max(bx1, bx2), by1
+                vx, vy1, vy2 = ax1, min(ay1, ay2), max(ay1, ay2)
+            return (hx1 - eps <= vx <= hx2 + eps) and (vy1 - eps <= hy <= vy2 + eps)
+
+        for w, h, sp in cases:
+            with self.subTest(w=w, h=h, spacing=sp):
+                pts = self.env.run(f"(hvac:gen-spiral-coil 0.0 0.0 {w} {h} {sp})")
+                self.assertGreaterEqual(len(pts), 8)
+                segs = []
+                for idx in range(len(pts) - 1):
+                    p1, p2 = pts[idx], pts[idx + 1]
+                    dx, dy = abs(p2[0] - p1[0]), abs(p2[1] - p1[1])
+                    if dx < eps and dy < eps:
+                        continue
+                    self.assertTrue(dx < eps or dy < eps, f"Diagonal segment {p1}->{p2}")
+                    segs.append((p1, p2))
+                for i in range(len(segs)):
+                    for j in range(i + 2, len(segs)):
+                        self.assertFalse(
+                            segs_intersect(segs[i][0], segs[i][1], segs[j][0], segs[j][1]),
+                            f"Self-intersection in ({w}x{h}@{sp}) between seg {i} {segs[i]} and seg {j} {segs[j]}",
+                        )
+
+    def test_v3_geometry_centroid_projection_and_elev_shift(self) -> None:
+        # 1. Exact Shoelace area-weighted centroid of L-shaped polygon
+        # Union of [0..4000]x[0..1000] (area 4e6, c=(2000,500)) and [0..1000]x[1000..4000] (area 3e6, c=(500,2500))
+        # Exact centroid = ((4*2000 + 3*500)/7, (4*500 + 3*2500)/7) = (9500/7, 9500/7) = (1357.142857, 1357.142857)
+        c = self.env.run("(hvac:poly-centroid '((0 0) (4000 0) (4000 1000) (1000 1000) (1000 4000) (0 4000)))")
+        self.assertAlmostEqual(c[0], 9500.0 / 7.0, places=3)
+        self.assertAlmostEqual(c[1], 9500.0 / 7.0, places=3)
+
+        # 2. Point-to-segment projection (interior & clamped endpoint)
+        proj = self.env.run("(hvac:pt-seg-proj '(500.0 500.0 0.0) '(0.0 0.0 0.0) '(1000.0 0.0 0.0))")
+        self.assertAlmostEqual(proj[0], 500.0, places=4)
+        self.assertAlmostEqual(proj[1], 0.0, places=4)
+        proj_end = self.env.run("(hvac:pt-seg-proj '(1500.0 200.0 0.0) '(0.0 0.0 0.0) '(1000.0 0.0 0.0))")
+        self.assertAlmostEqual(proj_end[0], 1000.0, places=4)
+
+        # 3. Elevation string shift (standalone + embedded H+x.xx)
+        self.assertEqual(self.env.run('(hvac:shift-elev-in-str "+3.200" 0.3)'), "+3.500")
+        self.assertEqual(self.env.run('(hvac:shift-elev-in-str "-0.50" 0.5)'), "+0.00")
+        self.assertEqual(self.env.run('(hvac:shift-elev-in-str "SF 800x400 H+3.20" -0.4)'), "SF 800x400 H+2.80")
+        self.assertEqual(self.env.run('(hvac:shift-elev-in-str "LDG DN80 H-0.45" 0.25)'), "LDG DN80 H-0.20")
+        self.assertIsNone(self.env.run('(hvac:shift-elev-in-str "SF 800x400")'))
+
+        # 4. String helpers: case-insensitive search, real list parser, display width, parallel check
+        self.assertEqual(self.env.run('(hvac:str-ipos "ahu" "DXF_AHU_5000")'), 5)
+        self.assertEqual(self.env.run('(hvac:parse-real-list "52, 58，60 62")'), [52.0, 58.0, 60.0, 62.0])
+        # "SF风管" = 2 ASCII (2.0) + 2 CJK (3.70) = 5.70
+        self.assertAlmostEqual(self.env.run('(hvac:str-display-width "SF风管")'), 5.7, places=2)
+        self.assertTrue(self.env.run("(hvac:ang-parallel-p 0.0 3.1415926)"))
+        self.assertIsNone(self.env.run("(hvac:ang-parallel-p 0.0 1.5707963)"))
 
 
 if __name__ == "__main__":

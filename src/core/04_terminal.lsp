@@ -85,7 +85,7 @@
 ;; 命令 13: FK - 常用风口绘制与连续布置
 ;; ----------------------------------------------------------------------------
 
-(defun c:FK (/ dcl-id res types dtype w h q ang pt lbl-flag)
+(defun c:FK (/ dcl-id res types dtype w h q ang pt lbl-flag align-pk align-seg)
   (hvac:init-defaults)
   (setq types '("SQ" "DL" "SL" "SLOT" "RAIN" "GRAV" "SWIRL" "PYK" "JYK"))
   (setq dtype "SQ" w 400.0 h 400.0 q 500.0 lbl-flag T)
@@ -120,18 +120,42 @@
   (if (= res 1)
     (progn
       (hvac:begin-cmd)
-      (setq ang 0.0)
-      (while (setq pt (getpoint "\n指定风口插入点 [回车结束]: "))
-        (hvac:draw-diffuser-geom (hvac:3d0 pt) dtype w h ang q)
-        (if lbl-flag
-          (progn
-            (hvac:ensure-layer "H-ANNO" 7 "Continuous" 18)
-            (hvac:make-text
-              (list (car pt) (- (cadr pt) (* 0.5 h) (* 0.9 (hvac:th))))
-              (strcat (itoa (fix w)) "x" (itoa (fix h)) " " (itoa (fix q)) "m3/h")
-              (* 0.8 (hvac:th)) 0.0 "H-ANNO" "C" nil
-            )
+      (if (null *hvac-diff-ang*) (setq *hvac-diff-ang* 0.0))
+      (setq ang *hvac-diff-ang*)
+      (setq pt T)
+      (while pt
+        (initget "Angle Align")
+        (setq pt (getpoint (strcat "\n指定风口插入点 (当前转角 " (hvac:num-str (hvac:rad2deg ang) 0)
+                                   "度) [旋转角(Angle)/对齐墙或风管(Align)/回车结束]: ")))
+        (cond
+          ((= pt "Angle")
+           (setq ang (cond ((getreal (strcat "\n输入风口旋转角度(度) <" (hvac:num-str (hvac:rad2deg ang) 0) ">: ")))
+                           ((hvac:rad2deg ang))))
+           (setq ang (hvac:deg2rad ang) *hvac-diff-ang* ang)
           )
+          ((= pt "Align")
+           (setq align-pk (entsel "\n点选目标墙线或风管自动对齐方向: "))
+           (if (and align-pk (setq align-seg (hvac:closest-seg-on-ent (car align-pk) (hvac:3d0 (cadr align-pk)))))
+             (progn
+               (setq ang (nth 1 align-seg) *hvac-diff-ang* ang)
+               (princ (strcat "\n  -> 已对齐角度: " (hvac:num-str (hvac:rad2deg ang) 1) "度"))
+             )
+           )
+          )
+          ((listp pt)
+           (hvac:draw-diffuser-geom (hvac:3d0 pt) dtype w h ang q)
+           (if lbl-flag
+             (progn
+               (hvac:ensure-layer "H-ANNO" 7 "Continuous" 18)
+               (hvac:make-text
+                 (polar (hvac:3d0 pt) (- ang (* 0.5 *hvac-pi*)) (+ (* 0.5 h) (* 0.9 (hvac:th))))
+                 (strcat (itoa (fix w)) "x" (itoa (fix h)) " " (itoa (fix q)) "m3/h")
+                 (* 0.8 (hvac:th)) (hvac:readable-ang ang) "H-ANNO" "C" nil
+               )
+             )
+           )
+          )
+          (T (setq pt nil))
         )
       )
       (hvac:end-cmd)
@@ -258,41 +282,39 @@
                   tag (* 0.8 (hvac:th)) (hvac:readable-ang ang) "H-ANNO" "C" nil)
 )
 
-(defun c:FVAL (/ vtypes vtype w pt ang pick ent xd pts)
+(defun c:FVAL (/ vtype w pt ang pick ent xd seg-info keep)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (initget "FD PFD PYF MD VD CD XSQ RJ")
   (setq vtype (getkword "\n选择风管阀件 [70防火阀(FD)/280排烟防火阀(PFD)/排烟阀(PYF)/电动阀(MD)/手动阀(VD)/止回阀(CD)/消声器(XSQ)/软接(RJ)] <FD>: "))
   (if (null vtype) (setq vtype "FD"))
-  (setq w *hvac-duct-w* ang 0.0)
-  (setq pick (entsel "\n点选目标风管中心线(自动匹配宽度与角度)，或直接回车手动选点: "))
-  (if pick
-    (progn
-      (setq ent (car pick) pt (hvac:3d0 (cadr pick)))
-      (setq xd (hvac:xdata-get ent))
-      (if (and xd (= (hvac:alist-get "TYPE" xd "") "DUCT"))
-        (setq w (atof (hvac:alist-get "W" xd (itoa (fix w)))))
-      )
-      (if (= (cdr (assoc 0 (entget ent))) "LWPOLYLINE")
-        (progn
-          (setq pts (hvac:lwpoly-verts ent))
-          (if (>= (length pts) 2) (setq ang (angle (nth 0 pts) (nth 1 pts))))
+  (setq w *hvac-duct-w* ang 0.0 keep T)
+  (while keep
+    (setq pick (entsel (strcat "\n点选目标风管中心线插入 " vtype " (自动投影并对齐该管段)，或回车手动选点/退出: ")))
+    (if pick
+      (progn
+        (setq ent (car pick) pt (hvac:3d0 (cadr pick)))
+        (setq xd (hvac:xdata-get ent))
+        (if (and xd (= (hvac:alist-get "TYPE" xd "") "DUCT"))
+          (setq w (atof (hvac:alist-get "W" xd (itoa (fix w)))))
         )
-        (if (= (cdr (assoc 0 (entget ent))) "LINE")
-          (setq ang (angle (cdr (assoc 10 (entget ent))) (cdr (assoc 11 (entget ent)))))
+        (setq seg-info (hvac:closest-seg-on-ent ent pt))
+        (if seg-info
+          (setq pt (nth 0 seg-info) ang (nth 1 seg-info))
         )
+        (hvac:draw-duct-valve-geom pt vtype w ang)
+        (princ (strcat "\n[FVAL] 已精准投影对齐插入 " vtype " (W=" (itoa (fix w)) "mm)。"))
       )
-      (hvac:draw-duct-valve-geom pt vtype w ang)
-      (princ (strcat "\n[FVAL] 已自动对齐风管插入 " vtype " (W=" (itoa (fix w)) "mm)。"))
-    )
-    (progn
-      (setq w (cond ((getreal (strcat "\n输入阀门宽度 W(mm) <" (itoa (fix w)) ">: "))) (w)))
-      (setq pt (getpoint "\n指定阀件插入中心: "))
-      (if pt
-        (progn
-          (setq ang (cond ((getangle pt "\n指定阀件方向角度 <0>: ")) (0.0)))
-          (hvac:draw-duct-valve-geom (hvac:3d0 pt) vtype w ang)
-          (princ (strcat "\n[FVAL] 已插入风管阀件 " vtype "。"))
+      (progn
+        (setq pt (getpoint "\n手动指定阀件中心 [直接回车结束 FVAL]: "))
+        (if pt
+          (progn
+            (setq w (cond ((getreal (strcat "\n输入阀门宽度 W(mm) <" (itoa (fix w)) ">: "))) (w)))
+            (setq ang (cond ((getangle pt "\n指定阀件方向角度 <0>: ")) (0.0)))
+            (hvac:draw-duct-valve-geom (hvac:3d0 pt) vtype w ang)
+            (princ (strcat "\n[FVAL] 已插入风管阀件 " vtype "。"))
+          )
+          (setq keep nil)
         )
       )
     )
@@ -339,7 +361,7 @@
     ;; 送风短管 + 双层百叶送风口
     (hvac:draw-duct-seg-walls (hvac:rot-pt (list hd 0.0) pt ang)
                               (hvac:rot-pt (list (+ hd 350.0) 0.0) pt ang)
-                              (* 0.35 fw) (hvac:duct-layer "SF") 0.0 nil)
+                              (* 0.35 fw) (hvac:duct-layer "SF") 0.0 nil nil)
     (setq diff-p (hvac:rot-pt (list (+ hd 450.0) 0.0) pt ang))
     (hvac:draw-diffuser-geom diff-p "DL" 200.0 (* 0.7 fw) ang q-air)
     ;; 设备标注
@@ -518,36 +540,31 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 20: FKLG - 风口与主风管快速垂直连支管
+;; 命令 20: FKLG - 风口与多段主风管智能垂直连支管 (自动承继主风管系统与标高)
 ;; ----------------------------------------------------------------------------
 
-(defun c:FKLG (/ pick-main ent-m pts p1 p2 ang dx dy len2 tval foot-pt pt-fk br-w)
+(defun c:FKLG (/ pick-main ent-m xd sys el seg-info foot-pt pt-fk br-w)
   (hvac:init-defaults)
   (hvac:begin-cmd)
-  (setq pick-main (entsel "\n请点选主风管中心线: "))
+  (setq pick-main (entsel "\n请点选主风管中心线 (支持多段弯折主风管): "))
   (if pick-main
     (progn
       (setq ent-m (car pick-main))
-      (setq pts
-        (if (= (cdr (assoc 0 (entget ent-m))) "LINE")
-          (list (hvac:2d (cdr (assoc 10 (entget ent-m)))) (hvac:2d (cdr (assoc 11 (entget ent-m)))))
-          (hvac:lwpoly-verts ent-m)
-        )
-      )
-      (if (>= (length pts) 2)
+      (setq xd (hvac:xdata-get ent-m))
+      (setq sys (if xd (hvac:alist-get "SYS" xd *hvac-duct-sys*) *hvac-duct-sys*))
+      (setq el  (if xd (atof (hvac:alist-get "EL" xd (hvac:num-str *hvac-duct-el* 2))) *hvac-duct-el*))
+      (if (hvac:ent-segments ent-m)
         (progn
-          (setq p1 (nth 0 pts) p2 (nth 1 pts))
           (setq br-w (cond ((getreal "\n输入支管宽度 W(mm) <250>: ")) (250.0)))
           (while (setq pt-fk (getpoint "\n点选风口中心 [回车结束]: "))
-            (setq dx (- (car p2) (car p1)) dy (- (cadr p2) (cadr p1)))
-            (setq len2 (+ (* dx dx) (* dy dy)))
-            (if (> len2 1.0)
+            (setq pt-fk (hvac:3d0 pt-fk))
+            (setq seg-info (hvac:closest-seg-on-ent ent-m pt-fk))
+            (if seg-info
               (progn
-                (setq tval (/ (+ (* (- (car pt-fk) (car p1)) dx) (* (- (cadr pt-fk) (cadr p1)) dy)) len2))
-                (setq foot-pt (list (+ (car p1) (* tval dx)) (+ (cadr p1) (* tval dy)) 0.0))
-                (if (> (distance (hvac:3d0 pt-fk) foot-pt) 50.0)
-                  (hvac:draw-duct-run (list foot-pt (hvac:3d0 pt-fk))
-                                      *hvac-duct-sys* "RECT" br-w br-w *hvac-duct-el* 500.0 0.0 T nil)
+                (setq foot-pt (nth 0 seg-info))
+                (if (> (distance pt-fk foot-pt) 50.0)
+                  (hvac:draw-duct-run (list foot-pt pt-fk)
+                                      sys "RECT" br-w br-w el 500.0 0.0 T nil)
                 )
               )
             )

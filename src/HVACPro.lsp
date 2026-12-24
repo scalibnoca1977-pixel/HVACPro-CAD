@@ -1,7 +1,9 @@
 ;;; ============================================================================
-;;; HVACPro - Universal Entry Loader (Pure 7-bit ASCII)
+;;; HVAC Design Institute CAD Plugin - Universal Entry Loader (Pure 7-bit ASCII)
+;;; Release: v3.0.0 (Chinese UI loaded from dual UTF-8 / GBK core modules)
 ;;; Compatible with: AutoCAD 2004-2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD, BricsCAD
-;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules.
+;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules,
+;;; loads native menu/toolbar, and launches the persistent dockable side panel.
 ;;; ============================================================================
 
 (defun hvac:normalize-dir (path / len ch res i c)
@@ -184,6 +186,31 @@
   )
 )
 
+(defun hvac:resolve-panel-exe (/ arch p64 p86 pbat)
+  (setq arch (getenv "PROCESSOR_ARCHITECTURE"))
+  (setq p64 (strcat *hvac-root* "panel/HVACDockPanel_x64.exe"))
+  (setq p86 (strcat *hvac-root* "panel/HVACDockPanel_x86.exe"))
+  (setq pbat (strcat *hvac-root* "panel/launch_panel.bat"))
+  (cond
+    ((and arch (= (strcase arch) "X86") (findfile p86)) (findfile p86))
+    ((findfile p64) (findfile p64))
+    ((findfile p86) (findfile p86))
+    ((findfile pbat) (findfile pbat))
+    (T nil)
+  )
+)
+
+(defun hvac:launch-panel (/ exe)
+  (setq exe (hvac:resolve-panel-exe))
+  (if exe
+    (progn
+      (startapp exe)
+      T
+    )
+    nil
+  )
+)
+
 (defun hvac:try-load-menu (/ mnu old-fd old-cmd)
   (if (null (menugroup "HVACPRO"))
     (if (setq mnu (hvac:resolve-menu-path))
@@ -212,7 +239,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "2.0.0")
+  (setq *hvac-version* "3.0.0")
   (setq modules
     (list
       "00_compat.lsp"
@@ -244,7 +271,7 @@
         (setq ok-cnt (1+ ok-cnt))
       )
       (progn
-        (princ (strcat "\n[HVACPro] Warning: Missing module " mod))
+        (princ (strcat "\n[HVAC-DI] Warning: Missing module " mod))
         (setq fail-cnt (1+ fail-cnt))
       )
     )
@@ -252,21 +279,47 @@
   (if (and (= fail-cnt 0) hvac:init-defaults)
     (hvac:init-defaults)
   )
+  ;; Auto-load native CAD menu & left docked fallback toolbar on first load
+  (if (and (= fail-cnt 0) (null *hvac-menu-checked*))
+    (progn
+      (setq *hvac-menu-checked* T)
+      (hvac:try-load-menu)
+    )
+  )
+  ;; Auto-launch persistent dockable/floating side panel on CAD startup (single-instance mutex)
+  (if (and (= fail-cnt 0) *hvac-auto-panel* (null *hvac-panel-booted*))
+    (progn
+      (setq *hvac-panel-booted* T)
+      (hvac:launch-panel)
+    )
+  )
   (if (and (= fail-cnt 0) hvac:print-banner)
     (hvac:print-banner ok-cnt enc)
-    (princ (strcat "\n[HVACPro] Loaded " (itoa ok-cnt) " modules (" enc "). Type HV to open toolbox."))
+    (princ (strcat "\n[HVAC-DI] Loaded " (itoa ok-cnt) " modules (" enc "). Type HVPANEL or HV."))
   )
   (princ)
 )
 
 (defun c:HVRELOAD ()
+  (setq *hvac-panel-booted* nil)
   (hvac:bootstrap)
   (princ)
 )
 
 (defun c:HVMENU ()
   (hvac:try-load-menu)
-  (princ "\n[HVACPro] Menu check completed.")
+  (princ "\n[HVAC-DI] Menu and docked toolbar check completed.")
+  (princ)
+)
+
+(defun c:HVPANEL ()
+  (if (hvac:launch-panel)
+    (princ "\n[HVAC-DI] Dockable side panel launched/activated.")
+    (progn
+      (princ "\n[HVAC-DI] Side panel binary not found; opening built-in DCL toolbox (HV)...")
+      (if c:HV (c:HV))
+    )
+  )
   (princ)
 )
 

@@ -256,40 +256,38 @@
   )
 )
 
-(defun c:SVAL (/ vtype pick ent pt ang dn xd pts)
+(defun c:SVAL (/ vtype pick ent pt ang dn xd seg-info keep)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (initget "GATE GLOBE BUTTER CHECK YFILT E2V BAL AIRV FLEX")
   (setq vtype (getkword "\n选择水阀 [闸阀(GATE)/截止阀(GLOBE)/蝶阀(BUTTER)/止回阀(CHECK)/Y过滤器(YFILT)/电动二通阀(E2V)/平衡阀(BAL)/排气阀(AIRV)/软接(FLEX)] <GLOBE>: "))
   (if (null vtype) (setq vtype "GLOBE"))
-  (setq dn *hvac-pipe-dn* ang 0.0)
-  (setq pick (entsel "\n点选水管位置(自动对齐角度与管径)，或回车手动选点: "))
-  (if pick
-    (progn
-      (setq ent (car pick) pt (hvac:3d0 (cadr pick)))
-      (setq xd (hvac:xdata-get ent))
-      (if (and xd (= (hvac:alist-get "TYPE" xd "") "PIPE"))
-        (setq dn (atoi (hvac:alist-get "DN" xd (itoa dn))))
-      )
-      (if (= (cdr (assoc 0 (entget ent))) "LINE")
-        (setq ang (angle (cdr (assoc 10 (entget ent))) (cdr (assoc 11 (entget ent)))))
-        (if (= (cdr (assoc 0 (entget ent))) "LWPOLYLINE")
-          (progn
-            (setq pts (hvac:lwpoly-verts ent))
-            (if (>= (length pts) 2) (setq ang (angle (nth 0 pts) (nth 1 pts))))
-          )
+  (setq dn *hvac-pipe-dn* ang 0.0 keep T)
+  (while keep
+    (setq pick (entsel (strcat "\n点选水管位置插入 " vtype " (自动投影并对齐该管段)，或回车手动选点/退出: ")))
+    (if pick
+      (progn
+        (setq ent (car pick) pt (hvac:3d0 (cadr pick)))
+        (setq xd (hvac:xdata-get ent))
+        (if (and xd (= (hvac:alist-get "TYPE" xd "") "PIPE"))
+          (setq dn (atoi (hvac:alist-get "DN" xd (itoa dn))))
         )
+        (setq seg-info (hvac:closest-seg-on-ent ent pt))
+        (if seg-info
+          (setq pt (nth 0 seg-info) ang (nth 1 seg-info))
+        )
+        (hvac:draw-water-valve-geom pt vtype dn ang)
+        (princ (strcat "\n[SVAL] 已精准投影对齐插入 " vtype " (DN" (itoa dn) ")。"))
       )
-      (hvac:draw-water-valve-geom pt vtype dn ang)
-      (princ (strcat "\n[SVAL] 已插入 " vtype " (DN" (itoa dn) ")。"))
-    )
-    (progn
-      (setq pt (getpoint "\n指定水阀插入点: "))
-      (if pt
-        (progn
-          (setq ang (cond ((getangle pt "\n指定水阀方向 <0>: ")) (0.0)))
-          (hvac:draw-water-valve-geom (hvac:3d0 pt) vtype dn ang)
-          (princ (strcat "\n[SVAL] 已插入水阀 " vtype "。"))
+      (progn
+        (setq pt (getpoint "\n手动指定水阀插入点 [直接回车结束 SVAL]: "))
+        (if pt
+          (progn
+            (setq ang (cond ((getangle pt "\n指定水阀方向 <0>: ")) (0.0)))
+            (hvac:draw-water-valve-geom (hvac:3d0 pt) vtype dn ang)
+            (princ (strcat "\n[SVAL] 已插入水阀 " vtype "。"))
+          )
+          (setq keep nil)
         )
       )
     )
@@ -348,32 +346,76 @@
 ;; 命令 25: DNPG - 地暖盘管自动绘制 (规范回字形/蛇形 + 实时管长与面积统计 + >120m预警)
 ;; ----------------------------------------------------------------------------
 
-(defun hvac:gen-spiral-coil (x0 y0 x1 y1 sp / pts ax0 ay0 ax1 ay1 in-pts out-pts step)
-  ;; 生成建筑暖通最规范的「回字形(双回折)」地暖盘管坐标序列: 供回水交替排布温度最均匀!
-  (setq step (* 2.0 (float sp)))
-  (setq ax0 x0 ay0 y0 ax1 x1 ay1 y1)
-  (setq in-pts nil out-pts nil)
-  ;; 外向内螺旋前进 (供水管路径)
-  (while (and (> (- ax1 ax0) (* 1.5 sp)) (> (- ay1 ay0) (* 1.5 sp)))
+(defun hvac:gen-spiral-coil (x0 y0 x1 y1 sp / k sx0 sy0 sx1 sy1 rx0 ry0 rx1 ry1 exit-x
+                                              in-pts out-rings ring pts clean p prev)
+  ;; 生成建筑暖通最规范的「双回折回字形」地暖盘管坐标序列:
+  ;; 数学证明: 100% 水平/竖直正交、零斜跨、零自交，供回水严格交替排布温度最均匀!
+  (setq sp (float sp) x0 (float x0) y0 (float y0) x1 (float x1) y1 (float y1))
+  (setq in-pts nil out-rings nil k 0)
+  (while (and (>= (- (- x1 x0) (* 4.0 k sp)) (- (* 4.0 sp) 1e-4))
+              (>= (- (- y1 y0) (* 4.0 k sp)) (- (* 4.0 sp) 1e-4)))
+    (setq sx0 (+ x0 (* 2.0 k sp))
+          sy0 (+ y0 (* 2.0 k sp))
+          sx1 (- x1 (* 2.0 k sp))
+          sy1 (- y1 (* 2.0 k sp)))
+    (if (= k 0) (setq in-pts (list (list sx0 sy0))))
     (setq in-pts (append in-pts
-                   (list (list ax0 ay0) (list ax1 ay0) (list ax1 ay1) (list (+ ax0 sp) ay1))))
-    (setq ax0 (+ ax0 step) ay0 (+ ay0 step)
-          ax1 (- ax1 step) ay1 (- ay1 step))
-    (if (and (> (- ax1 ax0) sp) (> (- ay1 ay0) sp))
-      (setq in-pts (append in-pts (list (list (- ax0 sp) ay0))))
+                   (list (list sx1 sy0) (list sx1 sy1)
+                         (list sx0 sy1) (list sx0 (+ sy0 (* 2.0 sp))))))
+    (setq rx0 (+ x0 (* (+ (* 2.0 k) 1.0) sp))
+          ry0 (+ y0 (* (+ (* 2.0 k) 1.0) sp))
+          rx1 (- x1 (* (+ (* 2.0 k) 1.0) sp))
+          ry1 (- y1 (* (+ (* 2.0 k) 1.0) sp)))
+    (setq exit-x (if (= k 0) x0 (+ x0 (* (- (* 2.0 k) 1.0) sp))))
+    (setq ring (list (list rx0 (+ ry0 (* 2.0 sp)))
+                     (list rx0 ry1)
+                     (list rx1 ry1)
+                     (list rx1 ry0)
+                     (list exit-x ry0)))
+    (setq out-rings (cons ring out-rings))
+    (setq k (1+ k))
+  )
+  (if (= k 0)
+    (hvac:gen-snake-coil x0 y0 x1 y1 sp)
+    (progn
+      (setq sx0 (+ x0 (* 2.0 k sp))
+            sy0 (+ y0 (* 2.0 k sp))
+            sx1 (- x1 (* 2.0 k sp))
+            sy1 (- y1 (* 2.0 k sp)))
+      ;; 中心核心区无缝正交折返至最内圈回水起点 (sx0 - sp, sy0 + sp)
+      (cond
+        ((and (>= (- sy1 sy0) (- (* 2.0 sp) 1e-4)) (>= (- sx1 sx0) (- sp 1e-4)))
+         (setq in-pts (append in-pts
+                        (list (list sx1 sy0) (list sx1 sy1) (list sx0 sy1)
+                              (list sx0 (+ sy0 sp)) (list (- sx0 sp) (+ sy0 sp)))))
+        )
+        ((and (>= (- sy1 sy0) (- sp 1e-4)) (>= sx1 (- sx0 1e-4)))
+         (setq in-pts (append in-pts
+                        (list (list sx1 sy0) (list sx1 (+ sy0 sp))
+                              (list (- sx0 sp) (+ sy0 sp)))))
+        )
+        (T
+         (setq in-pts (append in-pts
+                        (list (list (- sx0 sp) sy0) (list (- sx0 sp) (+ sy0 sp)))))
+        )
+      )
+      (setq pts in-pts)
+      (foreach ring out-rings
+        (setq pts (append pts ring))
+      )
+      ;; 去除连续重合顶点
+      (setq clean (list (car pts)) prev (car pts))
+      (foreach p (cdr pts)
+        (if (> (distance (hvac:2d p) (hvac:2d prev)) 1e-3)
+          (progn
+            (setq clean (cons p clean))
+            (setq prev p)
+          )
+        )
+      )
+      (reverse clean)
     )
   )
-  ;; 中心折返点后由内向外在间隙中回绕 (回水管路径)
-  (setq ax0 (+ x0 sp) ay0 (+ y0 sp) ax1 (- x1 sp) ay1 (- y1 sp))
-  (while (and (> (- ax1 ax0) sp) (> (- ay1 ay0) sp))
-    (setq out-pts (cons (list ax0 ay0) out-pts))
-    (setq out-pts (cons (list ax1 ay0) out-pts))
-    (setq out-pts (cons (list ax1 ay1) out-pts))
-    (setq out-pts (cons (list (+ ax0 sp) ay1) out-pts))
-    (setq ax0 (+ ax0 step) ay0 (+ ay0 step)
-          ax1 (- ax1 step) ay1 (- ay1 step))
-  )
-  (append in-pts out-pts)
 )
 
 (defun hvac:gen-snake-coil (x0 y0 x1 y1 sp / pts y dir)
@@ -511,48 +553,132 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 27: SGZD - 管线交叉自动遮挡打断 / 跨接半圆弧 (设计院每日最高频实用工具!)
+;; 命令 27: SGZD - 管线交叉自动遮挡打断 / 跨接半圆弧 (全面支持 LINE 与 LWPOLYLINE!)
 ;; ----------------------------------------------------------------------------
 
-(defun c:SGZD (/ mode gap e-top e-bot ed1 ed2 p1 p2 p3 p4 ip ang lay pw xd pt-a pt-b)
+(defun hvac:break-ent-cross (e-top e-bot mode gap / segs1 segs2 s1 s2 ip hit ed2 lay xd
+                                                    p3 p4 ang pt-a pt-b seg-idx)
+  (setq segs1 (hvac:ent-segments e-top)
+        segs2 (hvac:ent-segments e-bot)
+        hit nil)
+  (foreach s1 segs1
+    (foreach s2 segs2
+      (if (null hit)
+        (if (setq ip (inters (nth 0 s1) (nth 1 s1) (nth 0 s2) (nth 1 s2) T))
+          (setq hit (list (hvac:3d0 ip) (nth 0 s2) (nth 1 s2) (nth 2 s2)))
+        )
+      )
+    )
+  )
+  (if (null hit)
+    0
+    (progn
+      (setq ip (nth 0 hit) p3 (nth 1 hit) p4 (nth 2 hit) seg-idx (nth 3 hit))
+      (setq ed2 (entget e-bot) lay (cdr (assoc 8 ed2)) xd (hvac:xdata-get e-bot))
+      (setq ang (angle p3 p4))
+      (cond
+        ((= (cdr (assoc 0 ed2)) "LINE")
+         (if (and (> (distance (hvac:2d p3) (hvac:2d ip)) gap)
+                  (> (distance (hvac:2d ip) (hvac:2d p4)) gap))
+           (progn
+             (setq pt-a (polar ip (+ ang *hvac-pi*) gap)
+                   pt-b (polar ip ang gap))
+             (entdel e-bot)
+             (hvac:make-line p3 pt-a lay xd)
+             (hvac:make-line pt-b p4 lay xd)
+             (if (= mode "Arc")
+               (hvac:make-arc ip gap ang (+ ang *hvac-pi*) lay nil)
+             )
+             1
+           )
+           -1
+         )
+        )
+        ((= (cdr (assoc 0 ed2)) "LWPOLYLINE")
+         (if (hvac:split-lwpoly-gap e-bot seg-idx ip gap)
+           (progn
+             (if (= mode "Arc")
+               (hvac:make-arc ip gap ang (+ ang *hvac-pi*) lay nil)
+             )
+             1
+           )
+           -1
+         )
+        )
+        (T 0)
+      )
+    )
+  )
+)
+
+(defun c:SGZD (/ mode gap e-top e-bot rc)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (initget "Break Arc")
   (setq mode (getkword "\n交叉处理方式 [下管留隙打断(Break)/上管跨接半圆弧(Arc)] <Break>: "))
   (if (null mode) (setq mode "Break"))
   (setq gap (* 1.6 (float *hvac-scale*)))
-  (princ (strcat "\n[SGZD] 断口半径=" (itoa (fix gap)) "mm (随出图比例自适应)。按 ESC 退出。"))
-  (while (and (setq e-top (car (entsel "\n1. 点选上方不断开管线 (LINE): ")))
-              (setq e-bot (car (entsel "\n2. 点选下方需要遮挡打断的管线 (LINE): "))))
-    (setq ed1 (entget e-top) ed2 (entget e-bot))
-    (if (and (= (cdr (assoc 0 ed1)) "LINE") (= (cdr (assoc 0 ed2)) "LINE"))
-      (progn
-        (setq p1 (hvac:2d (cdr (assoc 10 ed1))) p2 (hvac:2d (cdr (assoc 11 ed1)))
-              p3 (hvac:2d (cdr (assoc 10 ed2))) p4 (hvac:2d (cdr (assoc 11 ed2))))
-        (setq ip (inters p1 p2 p3 p4 T))
-        (if ip
+  (princ (strcat "\n[SGZD] 断口半径=" (itoa (fix gap)) "mm (支持 LINE 与 LWPOLYLINE 多段线水管)。按回车退出。"))
+  (while (and (setq e-top (car (entsel "\n1. 点选上方不断开管线 (LINE/LWPOLYLINE) [回车退出]: ")))
+              (setq e-bot (car (entsel "\n2. 点选下方需要遮挡打断的管线 (LINE/LWPOLYLINE): "))))
+    (setq rc (hvac:break-ent-cross e-top e-bot mode gap))
+    (cond
+      ((= rc 1)  (princ "\n  -> 已完成管线交叉遮挡打断(完整保留线宽、图层与工程属性)。"))
+      ((= rc -1) (princ "\n  -> 交点离管线端点或拐点过近，已跳过。"))
+      (T         (princ "\n  -> 两条管线未实际相交或不支持该图元类型。"))
+    )
+  )
+  (hvac:end-cmd)
+)
+
+;; ----------------------------------------------------------------------------
+;; 命令 27B (新增): SGLJ - 水管支干管正交L型 / 45度斜接自动连接
+;; ----------------------------------------------------------------------------
+
+(defun c:SGLJ (/ mode pk-m ent-m xd sys dn el lay pw pt-s seg-info foot-pt ang-m
+                 d-perp p-mid pts)
+  (hvac:init-defaults)
+  (hvac:begin-cmd)
+  (initget "Ortho Ang45")
+  (setq mode (getkword "\n水管连接形式 [正交垂接(Ortho)/45度斜接(Ang45)] <Ortho>: "))
+  (if (null mode) (setq mode "Ortho"))
+  (setq pk-m (entsel "\n请点选目标主水管 (LINE / LWPOLYLINE): "))
+  (if pk-m
+    (progn
+      (setq ent-m (car pk-m) xd (hvac:xdata-get ent-m))
+      (setq sys (if xd (hvac:alist-get "SYS" xd *hvac-pipe-sys*) *hvac-pipe-sys*))
+      (setq dn  (if xd (atoi (hvac:alist-get "DN" xd (itoa *hvac-pipe-dn*))) *hvac-pipe-dn*))
+      (setq el  (if xd (atof (hvac:alist-get "EL" xd (hvac:num-str *hvac-pipe-el* 2))) *hvac-pipe-el*))
+      (setq lay (cdr (assoc 8 (entget ent-m))))
+      (setq pw (* 0.45 (float *hvac-scale*)))
+      (setq dn (cond ((getint (strcat "\n支管管径 DN <" (itoa (max 20 (/ dn 2))) ">: "))) ((max 20 (/ dn 2)))))
+      (while (setq pt-s (getpoint "\n点选支管/末端设备接管起点 [回车结束]: "))
+        (setq pt-s (hvac:3d0 pt-s))
+        (setq seg-info (hvac:closest-seg-on-ent ent-m pt-s))
+        (if seg-info
           (progn
-            (setq lay (cdr (assoc 8 ed2)) xd (hvac:xdata-get e-bot))
-            (setq ang (angle p3 p4))
-            (setq pt-a (polar ip (+ ang *hvac-pi*) gap)
-                  pt-b (polar ip ang gap))
-            (if (and (> (distance p3 ip) gap) (> (distance ip p4) gap))
+            (setq foot-pt (nth 0 seg-info) ang-m (nth 1 seg-info))
+            (setq d-perp (distance (hvac:2d pt-s) (hvac:2d foot-pt)))
+            (if (> d-perp 20.0)
               (progn
-                (entdel e-bot)
-                (hvac:make-line p3 pt-a lay xd)
-                (hvac:make-line pt-b p4 lay xd)
-                (if (= mode "Arc")
-                  (hvac:make-arc ip gap ang (+ ang *hvac-pi*) lay nil)
+                (if (= mode "Ang45")
+                  (progn
+                    ;; 45度斜入主管: 从末端垂直到距主管 min(d-perp*0.5, 400) 后 45度切入主管
+                    (setq p-mid (polar foot-pt (angle foot-pt pt-s) (min (* 0.45 d-perp) 350.0)))
+                    (setq foot-pt (polar foot-pt ang-m (min (* 0.45 d-perp) 350.0)))
+                    (setq pts (list pt-s p-mid foot-pt))
+                  )
+                  (setq pts (list pt-s foot-pt))
                 )
-                (princ "\n  -> 已完成管线交叉遮挡处理。")
+                (hvac:make-lwpoly pts nil lay pw (hvac:pipe-xdata sys dn el 0.002))
+                ;; 连接三通节点实心圆点
+                (hvac:make-circle foot-pt (* 0.45 (float *hvac-scale*)) lay nil)
+                (princ (strcat "\n[SGLJ] 已完成支管连接 (" sys " DN" (itoa dn) ")。"))
               )
-              (princ "\n  -> 交点离端点过近，已跳过。")
             )
           )
-          (princ "\n  -> 两条管线未实际相交。")
         )
       )
-      (princ "\n  -> 提示: 仅支持直线段，多段线请先炸开或分段后处理。")
     )
   )
   (hvac:end-cmd)

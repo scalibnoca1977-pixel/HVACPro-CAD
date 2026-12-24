@@ -1,32 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ApplicationPackage SchemaVersion="1.0"
                     AutodeskProduct="AutoCAD"
-                    Name="HVACPro 暖通设计工具箱"
-                    Description="建筑设计院暖通空调全专业CAD插件 - 支持AutoCAD全版本及AutoCAD LT 2024+"
-                    AppVersion="2.0.0"
-                    Author="HVACPro Open Source Contributors"
+                    Name="暖通设计院CAD插件"
+                    Description="建筑设计院暖通空调全专业CAD插件 v3.0 - 开机常驻侧边拖窗、142项核心命令、双坐标焓湿图与463图库，适配AutoCAD全版本及国产CAD"
+                    AppVersion="3.0.0"
+                    Author="暖通设计院CAD插件开源项目组"
                     ProductType="Application"
                     ProductCode="{9D4E72C1-8B1A-4A5E-9F23-10A2B3C4D5E6}"
                     UpgradeCode="{7A2B8F04-3C91-4E12-B845-9E8D7C6B5A4F}">
-  <CompanyDetails Name="HVACPro"
-                  Url="https://github.com/hvacpro/HVACPro-CAD"
-                  Email="support@hvacpro.local" />
+  <CompanyDetails Name="暖通设计院CAD插件"
+                  Url="https://github.com/scalibnoca1977-pixel/HVACPro-CAD"
+                  Email="support@hvac-di.local" />
   <RuntimeRequirements OS="Win32|Win64|MacOS"
                        Platform="AutoCAD*"
                        SeriesMin="R18.2" />
-  <Components Description="HVACPro Core AutoLISP Engine v2.0 (All Versions R18.2+ including 2025/2026/2027+)">
+  <Components Description="暖通设计院CAD插件 Core Engine v3.0 (AutoCAD 2012-2027+ / LT 2024+)">
     <RuntimeRequirements OS="Win32|Win64|MacOS"
                          Platform="AutoCAD*"
                          SeriesMin="R18.2" />
-    <ComponentEntry AppName="HVACProCore"
-                    Version="2.0.0"
+    <ComponentEntry AppName="HVACDesignInstituteCore"
+                    Version="3.0.0"
                     ModuleName="./Contents/HVACPro.lsp"
-                    AppDescription="HVACPro Universal AutoLISP Loader (UTF-8 / GBK Auto-Detect)"
+                    AppDescription="暖通设计院CAD插件 通用引擎与侧边拖窗启动器 (UTF-8 / GBK 自动适配)"
                     LoadOnAutoCADStartup="True"
                     PerDocument="True">
       <Commands GroupName="HVACPRO">
         <Command Local="HV" Global="HV" />
         <Command Local="HVAC" Global="HVAC" />
+        <Command Local="HVPANEL" Global="HVPANEL" />
+        <Command Local="HVAUTO" Global="HVAUTO" />
+        <Command Local="HVDIAG" Global="HVDIAG" />
         <Command Local="HVSET" Global="HVSET" />
         <Command Local="HVLAY" Global="HVLAY" />
         <Command Local="HVENC" Global="HVENC" />
@@ -34,6 +37,7 @@
         <Command Local="HVRELOAD" Global="HVRELOAD" />
         <Command Local="FD" Global="FD" />
         <Command Local="FDS" Global="FDS" />
+        <Command Local="FDLJ" Global="FDLJ" />
         <Command Local="FDWT" Global="FDWT" />
         <Command Local="FDST" Global="FDST" />
         <Command Local="FDBJ" Global="FDBJ" />
@@ -53,6 +57,7 @@
         <Command Local="PYAN" Global="PYAN" />
         <Command Local="FKLG" Global="FKLG" />
         <Command Local="SG" Global="SG" />
+        <Command Local="SGLJ" Global="SGLJ" />
         <Command Local="SGLG" Global="SGLG" />
         <Command Local="SVAL" Global="SVAL" />
         <Command Local="SRQ" Global="SRQ" />
@@ -71,6 +76,7 @@
         <Command Local="FYSC" Global="FYSC" />
         <Command Local="FDBZ" Global="FDBZ" />
         <Command Local="SGBZ" Global="SGBZ" />
+        <Command Local="GXBZ" Global="GXBZ" />
         <Command Local="FJBZ" Global="FJBZ" />
         <Command Local="FKBZ" Global="FKBZ" />
         <Command Local="BGBZ" Global="BGBZ" />

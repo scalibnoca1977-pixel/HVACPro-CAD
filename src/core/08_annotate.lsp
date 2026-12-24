@@ -4,14 +4,14 @@
 ;;; 命令: FDBZ, SGBZ, FJBZ, FKBZ, BGBZ, FLJT, SBBH, BZDQ
 ;;; ============================================================================
 
-;; 通用折线引出标注绘制器 (点 -> 拐点 -> 水平托线 -> 文字)
+;; 通用折线引出标注绘制器 (点 -> 拐点 -> 水平托线 -> 文字，自适应 UTF-8/GBK 字宽)
 (defun hvac:draw-leader-note (p1 p2 text-str lay / th dir len p3 txt-pt align)
   (hvac:ensure-layer lay 7 "Continuous" 18)
   (setq th (hvac:th))
   (setq dir (if (>= (car p2) (car p1)) 1.0 -1.0))
-  (setq len (max (* 8.0 th) (* 0.65 (float (strlen text-str)) th)))
+  (setq len (max (* 6.5 th) (* 0.72 (hvac:str-display-width text-str) th)))
   (setq p3 (list (+ (car p2) (* dir len)) (cadr p2) 0.0))
-  ;; 起点实心小圆点 + 折线引线
+  ;; 起点小圆点 + 折线引线
   (hvac:make-circle p1 (* 0.22 th) lay nil)
   (hvac:make-lwpoly (list p1 p2 p3) nil lay 0.0 nil)
   (setq txt-pt (list (+ (car p2) (* dir (* 0.35 th))) (+ (cadr p2) (* 0.35 th)) 0.0))
@@ -193,10 +193,49 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 42: BGBZ - 国标标高符号绘制与批量升降标高 (建筑改层高救命神器!)
+;; 命令 42: BGBZ - 国标标高符号绘制与批量升降标高 (支持独立标高及风管/水管标注内 H+标高!)
 ;; ----------------------------------------------------------------------------
 
-(defun c:BGBZ (/ mode el prefix pt th lay s dz ss i ent ed txt new-txt cnt num-part pre-part pos)
+(defun hvac:shift-elev-in-str (txt dz / pos i len c num-s end-i pre suf dec el new-num)
+  ;; 在任意标注字符串 (如 "H+3.200" 或 "SF 800x400 H+3.20 L=5000") 中精准定位并升降标高数值
+  (setq pos (or (hvac:str-pos "H+" txt) (hvac:str-pos "H-" txt)
+                (hvac:str-pos "h+" txt) (hvac:str-pos "h-" txt)
+                (hvac:str-pos "+" txt)  (hvac:str-pos "-" txt)))
+  (if (null pos)
+    nil
+    (progn
+      ;; 若命中 "H+"/"H-" 则符号位在 pos+1
+      (if (member (substr txt pos 1) '("H" "h"))
+        (setq pos (1+ pos))
+      )
+      (setq len (strlen txt) i (1+ pos) end-i pos)
+      (while (<= i len)
+        (setq c (substr txt i 1))
+        (if (or (and (>= (ascii c) 48) (<= (ascii c) 57)) (= c "."))
+          (setq end-i i i (1+ i))
+          (setq i (+ len 1))
+        )
+      )
+      (setq num-s (substr txt pos (1+ (- end-i pos))))
+      (if (and (> end-i pos) (hvac:str-is-num-p num-s))
+        (progn
+          (setq pre (substr txt 1 (1- pos))
+                suf (if (< end-i len) (substr txt (1+ end-i)) ""))
+          ;; 保留原小数位数 (2位或3位)
+          (setq dec (if (hvac:str-pos "." num-s)
+                      (min 3 (max 2 (- (strlen num-s) (hvac:str-pos "." num-s))))
+                      2))
+          (setq el (+ (atof num-s) dz))
+          (setq new-num (strcat (if (>= el 0.0) "+" "") (hvac:num-str el dec)))
+          (strcat pre new-num suf)
+        )
+        nil
+      )
+    )
+  )
+)
+
+(defun c:BGBZ (/ mode el prefix pt th lay s dz ss i ent ed txt new-txt cnt)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (initget "Draw Shift")
@@ -205,12 +244,15 @@
   (setq lay (hvac:ensure-layer "H-ANNO" 7 "Continuous" 18))
   (if (= mode "Draw")
     (progn
-      (setq prefix (getstring "\n标高前缀(如 H/底/顶, 留空仅数字) <H>: "))
+      (setq prefix (getstring "\n标高前缀(如 H/底/顶, 输入None仅数字) <H>: "))
+      (cond
+        ((= prefix "") (setq prefix "H"))
+        ((= (strcase prefix) "NONE") (setq prefix ""))
+      )
       (setq el (cond ((getreal (strcat "\n标高数值(m) <" (hvac:num-str *hvac-duct-el* 3) ">: "))) (*hvac-duct-el*)))
       (setq th (hvac:th) s (* 1.1 th))
       (while (setq pt (getpoint "\n指定标高尖点位置 [回车结束]: "))
         (setq pt (hvac:3d0 pt))
-        ;; 国标倒等腰直角三角形标高符号
         (hvac:make-lwpoly
           (list pt
                 (list (- (car pt) s) (+ (cadr pt) s) 0.0)
@@ -224,27 +266,19 @@
       )
     )
     (progn
-      (setq dz (cond ((getreal "\n输入标高调整增量(m, 上升输入正数如 0.3, 下降输入负数如 -0.2) <0.3>: ")) (0.3)))
-      (princ "\n请选择要批量升降数值的标高文字 (支持 H+3.200 / +3.20 / -1.500 等): ")
-      (setq ss (ssget '((0 . "TEXT"))))
+      (setq dz (cond ((getreal "\n输入标高调整增量(m, 上升正数如 0.3, 下降负数如 -0.2) <0.3>: ")) (0.3)))
+      (princ "\n请选择要批量升降标高的文字 (支持 TEXT/MTEXT 及风管/水管标注内 H+3.20): ")
+      (setq ss (ssget '((0 . "TEXT,MTEXT"))))
       (if ss
         (progn
           (setq i 0 cnt 0)
           (while (< i (sslength ss))
             (setq ent (ssname ss i) ed (entget ent) txt (cdr (assoc 1 ed)))
-            (setq pos (or (hvac:str-pos "+" txt) (hvac:str-pos "-" txt)))
-            (if pos
+            (setq new-txt (hvac:shift-elev-in-str txt dz))
+            (if new-txt
               (progn
-                (setq pre-part (substr txt 1 (1- pos))
-                      num-part (substr txt pos))
-                (if (hvac:str-is-num-p num-part)
-                  (progn
-                    (setq el (+ (atof num-part) dz))
-                    (setq new-txt (strcat pre-part (if (>= el 0.0) "+" "") (hvac:num-str el 3)))
-                    (entmod (subst (cons 1 new-txt) (assoc 1 ed) ed))
-                    (setq cnt (1+ cnt))
-                  )
-                )
+                (entmod (subst (cons 1 new-txt) (assoc 1 ed) ed))
+                (setq cnt (1+ cnt))
               )
             )
             (setq i (1+ i))
@@ -308,10 +342,29 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 45: BZDQ - 施工图文字标注一键对齐整理 (左齐/右齐/等距竖向排布)
+;; 命令 45: BZDQ - 施工图文字标注一键对齐整理 (彻底修复 MTEXT 组码11方向向量保护)
 ;; ----------------------------------------------------------------------------
 
-(defun c:BZDQ (/ mode ss ref-pt i ent ed p10 p11 new-x new-y items dy sorted item s cnt)
+(defun hvac:move-text-xy (ed new-x new-y / etype p10 p11 h72 v73)
+  (setq etype (cdr (assoc 0 ed)) p10 (cdr (assoc 10 ed)))
+  (setq ed (subst (list 10 (if new-x new-x (car p10)) (if new-y new-y (cadr p10)) 0.0) (assoc 10 ed) ed))
+  ;; 仅对非左对齐的 TEXT 同步修改对齐点组码 11; MTEXT 的组码 11 是旋转方向向量，严禁篡改!
+  (if (and (= etype "TEXT") (assoc 11 ed))
+    (progn
+      (setq h72 (if (assoc 72 ed) (cdr (assoc 72 ed)) 0)
+            v73 (if (assoc 73 ed) (cdr (assoc 73 ed)) 0))
+      (if (or (/= h72 0) (/= v73 0))
+        (progn
+          (setq p11 (cdr (assoc 11 ed)))
+          (setq ed (subst (list 11 (if new-x new-x (car p11)) (if new-y new-y (cadr p11)) 0.0) (assoc 11 ed) ed))
+        )
+      )
+    )
+  )
+  ed
+)
+
+(defun c:BZDQ (/ mode ss ref-pt i ent ed p10 new-x new-y items dy sorted item s cnt)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (initget "Left DistV Top")
@@ -328,15 +381,8 @@
            (progn
              (setq new-x (car ref-pt) i 0 cnt 0)
              (while (< i (sslength ss))
-               (setq ent (ssname ss i) ed (entget ent) p10 (cdr (assoc 10 ed)))
-               (setq ed (subst (list 10 new-x (cadr p10) 0.0) (assoc 10 ed) ed))
-               (if (assoc 11 ed)
-                 (progn
-                   (setq p11 (cdr (assoc 11 ed)))
-                   (setq ed (subst (list 11 new-x (cadr p11) 0.0) (assoc 11 ed) ed))
-                 )
-               )
-               (entmod ed)
+               (setq ent (ssname ss i) ed (entget ent))
+               (entmod (hvac:move-text-xy ed new-x nil))
                (setq i (1+ i) cnt (1+ cnt))
              )
              (princ (strcat "\n[BZDQ] 已竖向对齐 " (itoa cnt) " 条文字标注。"))
@@ -349,15 +395,8 @@
            (progn
              (setq new-y (cadr ref-pt) i 0 cnt 0)
              (while (< i (sslength ss))
-               (setq ent (ssname ss i) ed (entget ent) p10 (cdr (assoc 10 ed)))
-               (setq ed (subst (list 10 (car p10) new-y 0.0) (assoc 10 ed) ed))
-               (if (assoc 11 ed)
-                 (progn
-                   (setq p11 (cdr (assoc 11 ed)))
-                   (setq ed (subst (list 11 (car p11) new-y 0.0) (assoc 11 ed) ed))
-                 )
-               )
-               (entmod ed)
+               (setq ent (ssname ss i) ed (entget ent))
+               (entmod (hvac:move-text-xy ed nil new-y))
                (setq i (1+ i) cnt (1+ cnt))
              )
              (princ (strcat "\n[BZDQ] 已水平对齐 " (itoa cnt) " 条文字标注。"))
@@ -370,14 +409,12 @@
                         (* 1.8 (hvac:th))))
          (if ref-pt
            (progn
-             ;; 按原 Y 坐标从高到低排序后等距排列
              (setq items nil i 0)
              (while (< i (sslength ss))
                (setq ent (ssname ss i) p10 (cdr (assoc 10 (entget ent))))
                (setq items (cons (cons (cadr p10) ent) items))
                (setq i (1+ i))
              )
-             ;; 纯 LISP 降序插入排序
              (setq sorted nil)
              (foreach item items
                (setq cnt nil new-x nil)
@@ -394,11 +431,7 @@
              (foreach item sorted
                (setq ent (cdr item) ed (entget ent))
                (setq new-y (- (cadr ref-pt) (* i dy)))
-               (setq ed (subst (list 10 (car ref-pt) new-y 0.0) (assoc 10 ed) ed))
-               (if (assoc 11 ed)
-                 (setq ed (subst (list 11 (car ref-pt) new-y 0.0) (assoc 11 ed) ed))
-               )
-               (entmod ed)
+               (entmod (hvac:move-text-xy ed (car ref-pt) new-y))
                (setq i (1+ i))
              )
              (princ (strcat "\n[BZDQ] 已将 " (itoa i) " 条标注文字按间距 " (itoa (fix dy)) "mm 整齐排布。"))
@@ -406,6 +439,42 @@
          )
         )
       )
+    )
+  )
+  (hvac:end-cmd)
+)
+
+;; ----------------------------------------------------------------------------
+;; 命令 45B (新增): GXBZ - 管线综合净高与梁底净空快速校核标注
+;; ----------------------------------------------------------------------------
+
+(defun c:GXBZ (/ flr-h beam-h duct-h ins-mm gap-mm req-h beam-bot duct-bot duct-cen ok lay pt lbl)
+  (hvac:init-defaults)
+  (hvac:begin-cmd)
+  (setq flr-h  (cond ((getreal "\n本层结构层高 H(m, 如车库3.8/办公4.2) <3.90>: ")) (3.90)))
+  (setq beam-h (cond ((getreal "\n结构主梁高 Hb(m, 含板厚) <0.75>: ")) (0.75)))
+  (setq duct-h (cond ((getreal (strcat "\n风管/管道高度(mm) <" (itoa (fix *hvac-duct-h*)) ">: "))) (*hvac-duct-h*)))
+  (setq ins-mm (cond ((getreal "\n单侧保温+支吊架占高(mm, 不保温取60/保温取100) <80>: ")) (80.0)))
+  (setq gap-mm (cond ((getreal "\n梁底至管顶施工间隙(mm) <80>: ")) (80.0)))
+  (setq req-h  (cond ((getreal "\n建筑要求最小净高(m, 车库2.20/办公吊顶2.60) <2.20>: ")) (2.20)))
+  (setq beam-bot (- flr-h beam-h))
+  (setq duct-bot (- beam-bot (/ (+ gap-mm duct-h (* 2.0 ins-mm)) 1000.0)))
+  (setq duct-cen (+ duct-bot (/ (+ duct-h (* 2.0 ins-mm)) 2000.0)))
+  (setq ok (>= duct-bot req-h))
+  (princ (strcat "\n[GXBZ 管综净高校核] 梁底=" (hvac:num-str beam-bot 2) "m | 管中心="
+                 (hvac:num-str duct-cen 2) "m | 管底净高=" (hvac:num-str duct-bot 2)
+                 "m (要求>=" (hvac:num-str req-h 2) "m) -> "
+                 (if ok "【净高合格】" "【净高不足! 请改扁风管或梁上穿洞】")))
+  (if (setq pt (getpoint "\n点选标注管综净高校核结果位置 [回车跳过]: "))
+    (progn
+      (setq lay (if ok
+                  (hvac:ensure-layer "H-ANNO" 7 "Continuous" 18)
+                  (hvac:ensure-layer "H-AUDIT" 1 "Continuous" 30)))
+      (setq lbl (strcat "梁底+" (hvac:num-str beam-bot 2)
+                        "m\\P管中+" (hvac:num-str duct-cen 2)
+                        "m 管底净高" (hvac:num-str duct-bot 2) "m"
+                        (if ok " [OK]" " [净高不足!]")))
+      (hvac:make-mtext (hvac:3d0 pt) lbl (* 0.85 (hvac:th)) (* 36.0 (hvac:th)) lay 5 nil)
     )
   )
   (hvac:end-cmd)

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-HVACPro v2.0 Enterprise Release Packager (scripts/build_release.py)
-Builds the complete, ready-to-use CAD plugin distribution folder (`HVACPro_CAD_Plugin/`)
+暖通设计院CAD插件 v3.0.0 Enterprise Release Packager (scripts/build_release.py)
+Builds the complete, ready-to-use CAD plugin distribution folder (`暖通设计院CAD插件/`)
 containing:
-  1. Dual-encoded UTF-8 & GBK (CP936) 18-module AutoLISP/DCL/MNU engine (137 commands)
-  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer
-  3. Cross-compiled native Windows x64 & x86 HVACPro Studio Psychrometric & HVAC Workstation
-  4. Offline SQLite + CSV + JSON Engineering Database (358 cities, 25k+ psychro, 2k+ equipment, etc.)
-  5. 463 Valid AutoCAD DXF Blocks, 40 Full Construction Details & 10 Multi-Altitude DXF Psychro Charts
-  6. 46 Publication-Grade 300+ DPI A3 Engineering Wall Charts & Construction Detail Atlas Sheets
-  7. Offline Interactive HTML User Manual + Markdown / Notepad TXT Manuals + 137-Command Cheat Sheet
+  1. Dual-encoded UTF-8 & GBK (CP936) 18-module AutoLISP/DCL/MNU engine (142 commands)
+  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer + CTRL+3 `.xtp` Tool Palette
+  3. Cross-compiled native Windows x64 & x86 Persistent Dockable CAD Side Panel (`HVACDockPanel`)
+  4. Cross-compiled native Windows x64 & x86 Psychrometric & HVAC Engineering Workstation (`HVACPro_Studio`)
+  5. Offline SQLite + CSV + JSON Engineering Database (358 cities dual UTF-8/GBK, 25k+ psychro, 2k+ equipment)
+  6. 463 Valid AutoCAD DXF Blocks, 40 Full Construction Details & 10 Multi-Altitude DXF Psychro Charts
+  7. 46 Publication-Grade 300+ DPI A3 Engineering Wall Charts & Construction Detail Atlas Sheets
+  8. Offline Interactive HTML User Manual + Markdown / Notepad TXT Manuals + 142-Command Cheat Sheet
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import subprocess
 import sys
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_OUT = REPO_ROOT.parent / "HVACPro_CAD_Plugin"
+DEFAULT_OUT = REPO_ROOT.parent / "暖通设计院CAD插件"
 
 
 def validate_gbk_safe(text: str, label: str) -> bytes:
@@ -136,7 +137,7 @@ def build_offline_html_manual(md_text: str, cheat_text: str) -> str:
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>HVACPro v2.0 暖通设计工具箱 - 离线使用说明书与137项命令速查</title>
+<title>暖通设计院CAD插件 v3.0.0 - 离线使用说明书与{len(cmd_rows)}项命令速查</title>
 <style>
   body {{ font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.65; }}
   header {{ background: #1e293b; color: #fff; padding: 20px 32px; border-bottom: 3px solid #0284c7; }}
@@ -161,13 +162,13 @@ def build_offline_html_manual(md_text: str, cheat_text: str) -> str:
 </head>
 <body>
 <header>
-  <h1>HVACPro 暖通空调 CAD 专业插件 v2.0.0 — 完整使用说明书</h1>
-  <p>18 个纯 AutoLISP 核心模块 · 137 项暖通专业命令 · 原生桌面焓湿图与计算工作站 (HVACPro Studio) · 463 份 DXF 图库 · 46 张 300 DPI 参考挂图</p>
+  <h1>暖通设计院CAD插件 v3.0.0 — 完整使用说明书</h1>
+  <p>开机常驻侧边拖窗面板 + 18 个纯 AutoLISP 核心模块 ({len(cmd_rows)} 项暖通专业命令) · 独立桌面焓湿图与计算工作站 · 463 份 DXF 图库 · 46 张 300 DPI 参考挂图</p>
 </header>
 <div class="wrap">
   <div class="card">
     <h2 style="margin-top:0;">全部 {len(cmd_rows)} 项 CAD 快捷键实时检索</h2>
-    <input id="q" class="search-box" placeholder="输入命令缩写或中文关键词实时过滤 (如: HXTU / 焓湿图 / 排烟 / 抗震 / 洁净 / 冷媒 / 地暖 / 图块)..." oninput="filterCmds()">
+    <input id="q" class="search-box" placeholder="输入命令缩写或中文关键词实时过滤 (如: HVPANEL / FDLJ / SGLJ / GXBZ / HXTU / 排烟 / 抗震 / 地暖 / 图块)..." oninput="filterCmds()">
     <table id="cmdTbl">
       <thead><tr><th style="width:200px;">所属模块</th><th style="width:120px;">CAD命令</th><th>功能说明</th></tr></thead>
       <tbody>{table_html}</tbody>
@@ -188,6 +189,35 @@ function filterCmds() {{
 """
 
 
+def build_go_panel(panel_out: pathlib.Path) -> None:
+    panel_src = REPO_ROOT / "panel"
+    panel_out.mkdir(parents=True, exist_ok=True)
+    for arch, exe_name in [("amd64", "HVACDockPanel_x64.exe"), ("386", "HVACDockPanel_x86.exe")]:
+        env = os.environ.copy()
+        env["GOOS"] = "windows"
+        env["GOARCH"] = arch
+        env["CGO_ENABLED"] = "0"
+        target = panel_out / exe_name
+        print(f"[build_release] Cross-compiling Go Persistent Dock Panel ({arch}) -> {exe_name}")
+        subprocess.run(
+            ["go", "build", "-ldflags", "-H=windowsgui -s -w", "-o", str(target), "."],
+            cwd=str(panel_src),
+            env=env,
+            check=True,
+        )
+    bat_content = (
+        "@echo off\r\n"
+        "if \"%PROCESSOR_ARCHITECTURE%\"==\"AMD64\" (\r\n"
+        "  start \"\" \"%~dp0HVACDockPanel_x64.exe\" %*\r\n"
+        ") else if defined PROCESSOR_ARCHITEW6432 (\r\n"
+        "  start \"\" \"%~dp0HVACDockPanel_x64.exe\" %*\r\n"
+        ") else (\r\n"
+        "  start \"\" \"%~dp0HVACDockPanel_x86.exe\" %*\r\n"
+        ")\r\n"
+    )
+    (panel_out / "launch_panel.bat").write_bytes(bat_content.encode("ascii"))
+
+
 def build_go_studio(studio_out: pathlib.Path) -> None:
     studio_src = REPO_ROOT / "studio"
     studio_out.mkdir(parents=True, exist_ok=True)
@@ -197,7 +227,7 @@ def build_go_studio(studio_out: pathlib.Path) -> None:
         env["GOARCH"] = arch
         env["CGO_ENABLED"] = "0"
         target = studio_out / exe_name
-        print(f"[build_release] Cross-compiling Go HVACPro Studio ({arch}) -> {exe_name}")
+        print(f"[build_release] Cross-compiling Go HVAC Workstation ({arch}) -> {exe_name}")
         subprocess.run(
             ["go", "build", "-o", str(target), "."],
             cwd=str(studio_src),
@@ -208,6 +238,8 @@ def build_go_studio(studio_out: pathlib.Path) -> None:
     bat_content = (
         "@echo off\r\n"
         "if \"%PROCESSOR_ARCHITECTURE%\"==\"AMD64\" (\r\n"
+        "  start \"\" \"%~dp0HVACPro_Studio_x64.exe\"\r\n"
+        ") else if defined PROCESSOR_ARCHITEW6432 (\r\n"
         "  start \"\" \"%~dp0HVACPro_Studio_x64.exe\"\r\n"
         ") else (\r\n"
         "  start \"\" \"%~dp0HVACPro_Studio_x86.exe\"\r\n"
@@ -260,43 +292,51 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
             contents / "ui/gbk" / dcl.name,
         )
 
-    # 5. Build dual-encoded UTF-8 & GBK MNU menu files
+    # 5. Build dual-encoded UTF-8 & GBK MNU menu files + AutoCAD XTP Tool Palette
     for mnu in sorted((REPO_ROOT / "src/menu").glob("*.mnu")):
         write_utf8_and_gbk(
             mnu,
             contents / "menu/utf8" / mnu.name,
             contents / "menu/gbk" / mnu.name,
         )
+    xtp_src = REPO_ROOT / "src/menu/HVACDesignInstitute.xtp"
+    if xtp_src.exists():
+        (contents / "menu").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(xtp_src, contents / "menu/HVACDesignInstitute.xtp")
+        shutil.copy2(xtp_src, out_dir / "暖通设计院CAD插件_工具选项板.xtp")
 
-    # 6. Generate Offline Engineering Database (SQLite + CSV + JSON + studio/static/cities.json)
+    # 6. Generate Offline Engineering Database (SQLite + CSV + JSON + dual UTF-8/GBK cities_358.csv + studio cities.json)
     subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/generate_database.py"), "--out", str(contents / "database")],
         check=True,
     )
 
-    # 7. Cross-compile Native Windows x64 & x86 Go HVACPro Studio Workstation
+    # 7. Cross-compile Native Windows x64 & x86 Persistent Dockable CAD Side Panel
+    build_go_panel(contents / "panel")
+
+    # 8. Cross-compile Native Windows x64 & x86 Go Psychrometric & HVAC Workstation
     build_go_studio(contents / "studio")
 
-    # 8. Generate 463 Valid AutoCAD DXF Blocks, 40 Full Details & 10 Multi-Altitude Psychro DXF Charts
+    # 9. Generate 463 Valid AutoCAD DXF Blocks, 40 Full Details & 10 Multi-Altitude Psychro DXF Charts
     subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/generate_dxf_library.py"), "--out", str(contents / "library")],
         check=True,
     )
 
-    # 9. Render 46 Publication-Grade 300+ DPI Printable Engineering Wall Charts & Detail Atlas
+    # 10. Render 46 Publication-Grade 300+ DPI Printable Engineering Wall Charts & Detail Atlas
     if not skip_charts:
         subprocess.run(
             [sys.executable, str(REPO_ROOT / "scripts/generate_charts.py"), "--out", str(out_dir / "参考图册_300DPI高清打印版")],
             check=True,
         )
 
-    # 10. Copy Windows batch installers & Studio launcher in GBK CRLF
+    # 11. Copy Windows batch installers, Side Panel & Studio launchers in GBK CRLF
     for bat in sorted((REPO_ROOT / "installer").glob("*.bat")):
         text = bat.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\n", "\r\n")
         gbk_bytes = validate_gbk_safe(text, bat.name)
         (out_dir / bat.name).write_bytes(gbk_bytes)
 
-    # 11. Documentation: Markdown + Notepad GBK TXT + Cheat Sheet + Offline Interactive HTML Manual
+    # 12. Documentation: Markdown + Notepad GBK TXT + Cheat Sheet + Offline Interactive HTML Manual
     manual_md = REPO_ROOT / "docs/使用说明书.md"
     cheat_txt = REPO_ROOT / "docs/快捷键速查表.txt"
     md_text = manual_md.read_text(encoding="utf-8") if manual_md.exists() else ""
@@ -317,13 +357,15 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         (docs_dir / "HVACPro_Manual.html").write_text(html_doc, encoding="utf-8")
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] HVACPro v2.0.0 构建完成: {out_dir}")
+    print(f"[build_release] 暖通设计院CAD插件 v3.0.0 构建完成: {out_dir}")
     print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码)")
+    print(f"  - 原生侧边拖窗面板: HVACDockPanel_x64.exe / x86.exe (GUI)")
+    print(f"  - 独立桌面计算工作站: HVACPro_Studio_x64.exe / x86.exe")
     print(f"  - 交付目录总大小 (未压缩): {tot_mb:.2f} MB")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build HVACPro v2.0 CAD plugin release folder")
+    parser = argparse.ArgumentParser(description="Build 暖通设计院CAD插件 v3.0.0 release folder")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
     parser.add_argument("--skip-charts", action="store_true", help="Skip 300 DPI PNG chart rendering for fast CI")
     args = parser.parse_args()
@@ -333,3 +375,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

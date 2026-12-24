@@ -99,15 +99,44 @@ class TestDclMenuAndBundle(unittest.TestCase):
         self.assertIn("***MENUGROUP=HVACPRO", mnu_text)
         self.assertIn("***POP12", mnu_text)
         self.assertIn("***TOOLBARS", mnu_text)
+        self.assertIn("_Left, _Show", mnu_text)
+        self.assertIn("^C^CHVPANEL;", mnu_text)
+        self.assertIn("暖通设计院", mnu_text)
         opens = len(re.findall(r"\[->", mnu_text))
         closes = len(re.findall(r"\[<-", mnu_text))
         self.assertGreater(opens, 5)
         self.assertEqual(opens, closes, f"MNU submenu arrows unbalanced: -> ({opens}) vs <- ({closes})")
 
+    def test_xtp_tool_palette_valid_xml(self) -> None:
+        xtp_path = SRC_DIR / "menu/HVACDesignInstitute.xtp"
+        self.assertTrue(xtp_path.exists(), "Missing AutoCAD XTP Tool Palette")
+        tree = ET.parse(xtp_path)
+        root = tree.getroot()
+        self.assertEqual(root.tag, "ToolPalette")
+        pal = root.find("Palette")
+        self.assertIsNotNone(pal)
+        assert pal is not None
+        name_el = pal.find("./Properties/ItemName")
+        self.assertIsNotNone(name_el)
+        assert name_el is not None
+        self.assertEqual(name_el.text, "暖通设计院CAD插件")
+        tools = pal.findall("./Tools/Tool")
+        self.assertGreaterEqual(len(tools), 35)
+        for t in tools:
+            ref = t.find("./Source/StockToolRef")
+            macro = t.find("./Data/Command/Macro")
+            self.assertIsNotNone(ref)
+            self.assertIsNotNone(macro)
+            assert ref is not None and macro is not None
+            self.assertEqual(ref.attrib.get("id"), "{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}")
+            self.assertTrue((macro.text or "").startswith("^C^C"))
+
     def test_package_contents_all_versions_manifest(self) -> None:
         tree = ET.parse(SRC_DIR / "bundle/PackageContents.xml")
         root = tree.getroot()
         self.assertEqual(root.tag, "ApplicationPackage")
+        self.assertEqual(root.attrib.get("Name"), "暖通设计院CAD插件")
+        self.assertEqual(root.attrib.get("AppVersion"), "3.0.0")
         reqs = root.findall(".//RuntimeRequirements")
         self.assertGreaterEqual(len(reqs), 2)
         for r in reqs:

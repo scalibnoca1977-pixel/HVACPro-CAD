@@ -958,6 +958,18 @@ def generate_all(out_db_dir: pathlib.Path, write_studio_cities: bool = True) -> 
         encoding="utf-8",
     )
 
+    # Export dual-encoded pure-ASCII-path cities_358.csv for CAD AutoLISP HXCITY (UTF-8 & GBK)
+    lisp_city_lines = ["city,alt_m,patm_kpa,s_tdb,s_twb,w_tdb,w_rh"]
+    for c in cities:
+        lisp_city_lines.append(
+            f"{c['city']},{c['altitude_m']},{c['patm_kpa']},{c['summer_tdb']},{c['summer_twb']},{c['winter_tdb']},{c['winter_rh']}"
+        )
+    lisp_city_text = "\r\n".join(lisp_city_lines) + "\r\n"
+    for enc_dir, enc_name in [("utf8", "utf-8"), ("gbk", "gbk")]:
+        p = out_db_dir / enc_dir / "cities_358.csv"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(lisp_city_text.encode(enc_name, errors="replace"))
+
     db_mb = db_path.stat().st_size / (1024 * 1024)
     print(f"[generate_database] Built SQLite DB ({db_mb:.2f} MB): {db_path}")
     print(f"  - cities: {len(cities)} | hourly profiles: {len(hourly_rows)} | thermal materials: {len(mat_rows)}")

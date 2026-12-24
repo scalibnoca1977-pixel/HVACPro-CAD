@@ -1,6 +1,6 @@
 ;;; ============================================================================
-;;; HVACPro - Universal Drag-and-Drop Installer (Pure 7-bit ASCII)
-;;; Drag this file directly into ANY AutoCAD / ZWCAD / GstarCAD / BricsCAD window.
+;;; HVAC Design Institute CAD Plugin v3.0.0 - Universal Drag-and-Drop Installer
+;;; Pure 7-bit ASCII: drag into ANY AutoCAD / ZWCAD / GstarCAD / BricsCAD window.
 ;;; Compatible with AutoCAD 2004 - 2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD.
 ;;; ============================================================================
 
@@ -153,14 +153,15 @@
       (setq *hvac-root* dir)
       (load loader)
       (if hvac:try-load-menu (hvac:try-load-menu))
+      (if hvac:launch-panel (hvac:launch-panel))
       (initget "Yes No")
-      (setq ans (getkword "\n[HVACPro] Enable automatic startup on future CAD sessions? [Yes/No] <Yes>: "))
+      (setq ans (getkword "\n[HVAC-DI] Enable automatic startup on future CAD sessions? [Yes/No] <Yes>: "))
       (if (or (null ans) (= ans "Yes"))
         (hvac-inst:append-acaddoc dir loader)
       )
-      (princ "\n[HVACPro] Installation complete! Type HV to open toolbox.")
+      (princ "\n[HVAC-DI] Installation complete! Side panel opened (type HVPANEL or HV anytime).")
     )
-    (princ "\n[HVACPro] Installation cancelled: HVACPro.lsp not found.")
+    (princ "\n[HVAC-DI] Installation cancelled: HVACPro.lsp not found.")
   )
   (princ)
 )

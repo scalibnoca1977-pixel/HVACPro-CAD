@@ -1290,22 +1290,48 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 86: HXCITY - 中国城市气象参数查询 (GB 50736) 与冬夏设计状态落点
+;; 命令 86: HXCITY - 中国 358 城气象参数全库查询 (GB 50736) 与冬夏设计状态落点
 ;; ----------------------------------------------------------------------------
+
+(defun hvac:find-city-in-csv (key / p1 p2 p f line parts res)
+  ;; CSV 格式 (纯ASCII路径, UTF-8/GBK 双编码): 城市名,海拔m,大气压kPa,夏干球,夏湿球,冬干球,冬相对湿度
+  (setq p1 (strcat *hvac-root* "database/" *hvac-encoding* "/cities_358.csv")
+        p2 (strcat *hvac-root* "database/cities_358.csv"))
+  (setq p (cond ((findfile p1) (findfile p1)) ((findfile p2) (findfile p2)) (T nil)))
+  (setq res nil)
+  (if (and p (setq f (open p "r")))
+    (progn
+      (read-line f) ;; skip header
+      (while (and (null res) (setq line (read-line f)))
+        (setq parts (hvac:str-split (hvac:str-trim line) ","))
+        (if (and (>= (length parts) 7) (hvac:str-ipos key (nth 0 parts)))
+          (setq res (list (nth 0 parts)
+                          (atof (nth 1 parts)) (atof (nth 2 parts))
+                          (atof (nth 3 parts)) (atof (nth 4 parts))
+                          (atof (nth 5 parts)) (atof (nth 6 parts))))
+        )
+      )
+      (close f)
+    )
+  )
+  res
+)
 
 (defun c:HXCITY (/ key found row cname alt patm tw-s twb-s tw-w rhw-w st-s st-w pt rows)
   (hvac:init-defaults)
-  (setq key (getstring "\n请输入城市名关键词(如 北京/上海/广州/成都/拉萨/乌鲁木齐) <北京>: "))
+  (setq key (getstring "\n请输入全国城市名关键词(支持358城, 如 北京/上海/拉萨/乌鲁木齐/苏州/佛山) <北京>: "))
   (if (or (null key) (= key "")) (setq key "北京"))
-  (setq found nil)
-  (foreach row *hvac-cn-cities*
-    (if (and (null found) (hvac:str-pos key (car row)))
-      (setq found row)
+  (setq found (hvac:find-city-in-csv key))
+  (if (null found)
+    (foreach row *hvac-cn-cities*
+      (if (and (null found) (hvac:str-ipos key (car row)))
+        (setq found row)
+      )
     )
   )
   (if (null found)
     (progn
-      (princ (strcat "\n[HXCITY] 未在内置40城中找到 \"" key "\"，请运行 HXSTUDIO 查询全部 350+ 城市完整库。"))
+      (princ (strcat "\n[HXCITY] 未在气象库中找到 \"" key "\"，请确认城市名或运行 HXSTUDIO 检索。"))
     )
     (progn
       (setq cname (nth 0 found) alt (nth 1 found) patm (nth 2 found)
@@ -1354,7 +1380,7 @@
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 87: HXSTUDIO - 一键启动原生专业焓湿图与暖通计算桌面工作站 (HVACPro Studio)
+;; 命令 87: HXSTUDIO - 一键启动暖通设计院CAD插件 专业焓湿图与计算桌面工作站
 ;; ----------------------------------------------------------------------------
 
 (defun c:HXSTUDIO (/ root exe64 exe32 bat found)
@@ -1373,8 +1399,8 @@
   (if found
     (progn
       (startapp found)
-      (princ (strcat "\n[HXSTUDIO] 已启动 HVACPro 焓湿图与暖通计算桌面工作站: " found))
-      (princ "\n  提示: 工作站提供实时交互式双坐标系焓湿图、350+城市气象库、10种制冷剂压焓图、水力平衡与一键DXF导出。")
+      (princ (strcat "\n[HXSTUDIO] 已启动 暖通设计院CAD插件·焓湿图与计算工作站: " found))
+      (princ "\n  提示: 工作站提供交互式双坐标系焓湿图、358城气象库、10种制冷剂压焓图、水力平衡与一键DXF导出。")
     )
     (princ (strcat "\n[HXSTUDIO] 未检测到工作站程序，请确认目录中存在 studio/HVACPro_Studio_x64.exe (当前根目录: " root ")。"))
   )

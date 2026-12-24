@@ -65,7 +65,7 @@
 
 (defun hvac:error-handler (msg)
   (if (and msg (not (member msg '("Function cancelled" "quit / exit abort" "函数已取消" "退出/放弃"))))
-    (princ (strcat "\n[HVACPro 错误] " msg))
+    (princ (strcat "\n[暖通设计院CAD插件 错误] " msg))
   )
   (hvac:undo-end)
   (if *hvac-saved-vars*
@@ -81,6 +81,20 @@
     )
   )
   (princ)
+)
+
+(defun hvac:osnap-off ()
+  (setq *hvac-tmp-osmode* (getvar "OSMODE"))
+  (if *hvac-tmp-osmode* (setvar "OSMODE" 0))
+)
+
+(defun hvac:osnap-restore ()
+  (if *hvac-tmp-osmode*
+    (progn
+      (setvar "OSMODE" *hvac-tmp-osmode*)
+      (setq *hvac-tmp-osmode* nil)
+    )
+  )
 )
 
 (defun hvac:begin-cmd ()
@@ -800,16 +814,88 @@
   )
 )
 
-(defun hvac:poly-centroid (pts / n sx sy p)
-  (setq n (length pts) sx 0.0 sy 0.0)
-  (if (> n 0)
+(defun hvac:str-ipos (sub str)
+  ;; 忽略大小写子串检索 (用于图块库/城市库搜索)
+  (if (and sub str)
+    (hvac:str-pos (strcase sub) (strcase str))
+    nil
+  )
+)
+
+(defun hvac:str-display-width (s / i len b w)
+  ;; 计算字符串在图面上的视觉字符宽度 (兼容 AutoCAD 2021+ Unicode 字符索引、UTF-8 字节索引与 GBK 双字节)
+  (if (or (null s) (= (strlen s) 0))
+    0.0
     (progn
-      (foreach p pts
-        (setq sx (+ sx (car p)) sy (+ sy (cadr p)))
+      (setq len (strlen s) i 1 w 0.0)
+      (while (<= i len)
+        (setq b (ascii (substr s i 1)))
+        (cond
+          ((< b 128)
+           (setq w (+ w 1.0) i (1+ i))
+          )
+          ((>= b 256)
+           ;; AutoCAD 2021+ (LISPSYS>=1) 字符级 Unicode 索引，单个汉字长度为 1
+           (setq w (+ w 1.85) i (1+ i))
+          )
+          ((= *hvac-encoding* "utf8")
+           ;; 字节级 UTF-8 中文占 3 字节 (0xE0..0xEF)
+           (setq w (+ w 1.85)
+                 i (+ i (cond ((>= b 240) 4) ((>= b 224) 3) ((>= b 192) 2) (T 1))))
+          )
+          (T
+           ;; GBK 双字节中文
+           (setq w (+ w 1.85) i (+ i 2))
+          )
+        )
       )
-      (list (/ sx (float n)) (/ sy (float n)) 0.0)
+      w
     )
-    '(0.0 0.0 0.0)
+  )
+)
+
+(defun hvac:parse-real-list (str / s parts res tok)
+  ;; 解析逗号/空格分隔的数值列表
+  (setq s (hvac:str-replace "，" "," (hvac:str-replace " " "," (hvac:str-trim str))))
+  (setq parts (hvac:str-split s ",") res nil)
+  (foreach tok parts
+    (setq tok (hvac:str-trim tok))
+    (if (hvac:str-is-num-p tok)
+      (setq res (cons (atof tok) res))
+    )
+  )
+  (reverse res)
+)
+
+(defun hvac:poly-centroid (pts / n i p1 p2 cross a2 cx cy sx sy p)
+  ;; 精确鞋带面积加权重心 (Shoelace Centroid)，若退化则回退顶点平均
+  (setq n (length pts))
+  (cond
+    ((= n 0) '(0.0 0.0 0.0))
+    ((< n 3)
+     (setq sx 0.0 sy 0.0)
+     (foreach p pts (setq sx (+ sx (car p)) sy (+ sy (cadr p))))
+     (list (/ sx (float n)) (/ sy (float n)) 0.0)
+    )
+    (T
+     (setq i 0 a2 0.0 cx 0.0 cy 0.0)
+     (while (< i n)
+       (setq p1 (nth i pts) p2 (nth (rem (1+ i) n) pts))
+       (setq cross (- (* (car p1) (cadr p2)) (* (car p2) (cadr p1))))
+       (setq a2 (+ a2 cross)
+             cx (+ cx (* (+ (car p1) (car p2)) cross))
+             cy (+ cy (* (+ (cadr p1) (cadr p2)) cross)))
+       (setq i (1+ i))
+     )
+     (if (> (abs a2) 1e-6)
+       (list (/ cx (* 3.0 a2)) (/ cy (* 3.0 a2)) 0.0)
+       (progn
+         (setq sx 0.0 sy 0.0)
+         (foreach p pts (setq sx (+ sx (car p)) sy (+ sy (cadr p))))
+         (list (/ sx (float n)) (/ sy (float n)) 0.0)
+       )
+     )
+    )
   )
 )
 
@@ -839,12 +925,32 @@
   )
 )
 
+(defun hvac:ent-closed-p (ent / ed etype pts)
+  (setq ed (entget ent) etype (cdr (assoc 0 ed)))
+  (cond
+    ((= etype "CIRCLE") T)
+    ((= etype "LWPOLYLINE")
+     (setq pts (hvac:lwpoly-verts ent))
+     (and (>= (length pts) 3)
+          (or (hvac:lwpoly-closed-p ent)
+              (< (distance (car pts) (last pts)) 1.0)))
+    )
+    (T nil)
+  )
+)
+
 (defun hvac:ent-area (ent / ed etype pts r)
+  ;; 仅对真正闭合的多段线或圆计算面积，防止开放管线报假面积
   (setq ed (entget ent) etype (cdr (assoc 0 ed)))
   (cond
     ((= etype "LWPOLYLINE")
-     (setq pts (hvac:lwpoly-verts ent))
-     (hvac:poly-area pts)
+     (if (hvac:ent-closed-p ent)
+       (progn
+         (setq pts (hvac:lwpoly-verts ent))
+         (hvac:poly-area pts)
+       )
+       0.0
+     )
     )
     ((= etype "CIRCLE")
      (setq r (cdr (assoc 40 ed)))
@@ -865,6 +971,101 @@
       (setq px (+ (car p1) (* tval dx)) py (+ (cadr p1) (* tval dy)))
       (distance (hvac:2d pt) (list px py))
     )
+  )
+)
+
+(defun hvac:pt-seg-proj (pt p1 p2 / dx dy len2 tval)
+  ;; 返回点 pt 在线段 p1-p2 上的垂足坐标 (3D z=0)
+  (setq dx (- (car p2) (car p1)) dy (- (cadr p2) (cadr p1)))
+  (setq len2 (+ (* dx dx) (* dy dy)))
+  (if (< len2 1e-9)
+    (hvac:3d0 p1)
+    (progn
+      (setq tval (hvac:clamp (/ (+ (* (- (car pt) (car p1)) dx) (* (- (cadr pt) (cadr p1)) dy)) len2) 0.0 1.0))
+      (list (+ (car p1) (* tval dx)) (+ (cadr p1) (* tval dy)) 0.0)
+    )
+  )
+)
+
+(defun hvac:ent-segments (ent / ed etype pts closed n i res)
+  ;; 提取 LINE 或 LWPOLYLINE 的全部折线段: ((p1 p2 idx) ...)
+  (setq ed (entget ent) etype (cdr (assoc 0 ed)) res nil)
+  (cond
+    ((= etype "LINE")
+     (setq res (list (list (hvac:3d0 (cdr (assoc 10 ed))) (hvac:3d0 (cdr (assoc 11 ed))) 0)))
+    )
+    ((= etype "LWPOLYLINE")
+     (setq pts (mapcar 'hvac:3d0 (hvac:lwpoly-verts ent))
+           closed (hvac:lwpoly-closed-p ent)
+           n (length pts)
+           i 0)
+     (while (< i (1- n))
+       (setq res (cons (list (nth i pts) (nth (1+ i) pts) i) res))
+       (setq i (1+ i))
+     )
+     (if (and closed (>= n 3))
+       (setq res (cons (list (nth (1- n) pts) (nth 0 pts) (1- n)) res))
+     )
+     (setq res (reverse res))
+    )
+  )
+  res
+)
+
+(defun hvac:closest-seg-on-ent (ent pt / segs best-d best-res seg p1 p2 idx fp d)
+  ;; 在任意 LINE 或多段 LWPOLYLINE 上查找离 pt 最近的具体折线段
+  ;; 返回: (垂足点 线段方向角 起点p1 终点p2 段索引 最小距离)
+  (setq segs (hvac:ent-segments ent) best-d nil best-res nil)
+  (foreach seg segs
+    (setq p1 (nth 0 seg) p2 (nth 1 seg) idx (nth 2 seg))
+    (setq fp (hvac:pt-seg-proj pt p1 p2))
+    (setq d (distance (hvac:2d pt) (hvac:2d fp)))
+    (if (or (null best-d) (< d best-d))
+      (setq best-d d
+            best-res (list fp (angle p1 p2) p1 p2 idx d))
+    )
+  )
+  best-res
+)
+
+(defun hvac:split-lwpoly-gap (ent seg-idx ip gap / ed pts closed lay pw xd n i p-a p-b ang pt1 pt2 pts1 pts2)
+  ;; 在 LWPOLYLINE 的第 seg-idx 段上于交点 ip 处按半径 gap 精准留隙打断，保留图层/线宽/XDATA
+  (setq ed (entget ent)
+        pts (mapcar 'hvac:3d0 (hvac:lwpoly-verts ent))
+        closed (hvac:lwpoly-closed-p ent)
+        lay (cdr (assoc 8 ed))
+        pw (if (assoc 43 ed) (cdr (assoc 43 ed)) 0.0)
+        xd (hvac:xdata-get ent)
+        n (length pts))
+  (if (and (not closed) (>= n 2) (>= seg-idx 0) (< seg-idx (1- n)))
+    (progn
+      (setq p-a (nth seg-idx pts) p-b (nth (1+ seg-idx) pts))
+      (setq ang (angle p-a p-b))
+      (setq pt1 (polar (hvac:3d0 ip) (+ ang *hvac-pi*) gap)
+            pt2 (polar (hvac:3d0 ip) ang gap))
+      (if (and (> (distance (hvac:2d p-a) (hvac:2d ip)) gap)
+               (> (distance (hvac:2d ip) (hvac:2d p-b)) gap))
+        (progn
+          ;; 前半段: 0..seg-idx + pt1
+          (setq pts1 nil i 0)
+          (while (<= i seg-idx)
+            (setq pts1 (append pts1 (list (nth i pts))) i (1+ i))
+          )
+          (setq pts1 (append pts1 (list pt1)))
+          ;; 后半段: pt2 + (seg-idx+1)..(n-1)
+          (setq pts2 (list pt2) i (1+ seg-idx))
+          (while (< i n)
+            (setq pts2 (append pts2 (list (nth i pts))) i (1+ i))
+          )
+          (entdel ent)
+          (hvac:make-lwpoly pts1 nil lay pw xd)
+          (hvac:make-lwpoly pts2 nil lay pw xd)
+          T
+        )
+        nil
+      )
+    )
+    nil
   )
 )
 
@@ -891,8 +1092,9 @@
   ;; 外框与横线
   (setq total-h (* rh (+ 1 (length rows))))
   (hvac:make-rect (list x0 y0) (list (+ x0 tw) (- y0 total-h)) lay (* 0.4 sc) nil)
-  ;; 表头下加粗分隔线
+  ;; 表头下双线加粗分隔
   (hvac:make-line (list x0 (- y0 rh)) (list (+ x0 tw) (- y0 rh)) lay nil)
+  (hvac:make-line (list x0 (- y0 rh (* 0.35 sc))) (list (+ x0 tw) (- y0 rh (* 0.35 sc))) lay nil)
 
   ;; 各数据行横线
   (setq i 2)
@@ -985,20 +1187,20 @@
   (setq dcl-path (hvac:resolve-dcl-path))
   (if (null dcl-path)
     (progn
-      (princ "\n[HVACPro] 未找到对话框文件 hvacpro.dcl，请检查安装目录。")
+      (princ "\n[暖通设计院CAD插件] 未找到对话框文件 hvacpro.dcl，请检查安装目录。")
       nil
     )
     (progn
       (setq dcl-id (load_dialog dcl-path))
       (if (or (null dcl-id) (< dcl-id 0))
         (progn
-          (princ (strcat "\n[HVACPro] 无法加载对话框文件: " dcl-path))
+          (princ (strcat "\n[暖通设计院CAD插件] 无法加载对话框文件: " dcl-path))
           nil
         )
         (if (not (new_dialog dlg-name dcl-id))
           (progn
             (unload_dialog dcl-id)
-            (princ (strcat "\n[HVACPro] 无法打开对话框定义: " dlg-name))
+            (princ (strcat "\n[暖通设计院CAD插件] 无法打开对话框定义: " dlg-name))
             nil
           )
           dcl-id
@@ -1014,14 +1216,14 @@
   (end_list)
 )
 
-;; 辅助: 兼容旧版没有 vl-princ-to-string 的情况
+;; 纯 AutoLISP 安全转字符串 (零 vl-* 依赖)
 (defun hvac:to-str (v)
   (cond
     ((= (type v) 'STR) v)
     ((= (type v) 'INT) (itoa v))
     ((= (type v) 'REAL) (rtos v 2 3))
     ((null v) "")
-    (T (if vl-princ-to-string (vl-princ-to-string v) ""))
+    (T "")
   )
 )
 

@@ -44,32 +44,40 @@
   (reverse res)
 )
 
-(defun hvac:insert-dxf-file (rel-path ins-pt sc rot-deg / full-p old-fd old-cmd)
-  ;; 将随包附带的 R2000 标准 DXF 文件一键插入当前图纸
+(defun hvac:insert-dxf-file (rel-path ins-pt sc rot-deg / full-p old-fd old-cmd old-attd old-attr)
+  ;; 将随包附带的 R2000 标准 DXF 文件静默精准插入当前图纸 (使用 _.-INSERT 兼容 AutoCAD 2020-2027+)
   (setq full-p (findfile (strcat *hvac-root* "library/" rel-path)))
   (if (null full-p)
     (progn
-      (princ (strcat "\n[HVACPro] 未找到 DXF 文件: " *hvac-root* "library/" rel-path))
+      (princ (strcat "\n[暖通设计院CAD插件] 未找到 DXF 文件: " *hvac-root* "library/" rel-path))
       nil
     )
     (progn
-      (setq old-cmd (getvar "CMDECHO")
-            old-fd  (getvar "FILEDIA"))
+      (setq old-cmd  (getvar "CMDECHO")
+            old-fd   (getvar "FILEDIA")
+            old-attd (getvar "ATTDIA")
+            old-attr (getvar "ATTREQ"))
       (setvar "CMDECHO" 0)
-      (if old-fd (setvar "FILEDIA" 0))
+      (if old-fd   (setvar "FILEDIA" 0))
+      (if old-attd (setvar "ATTDIA" 0))
+      (if old-attr (setvar "ATTREQ" 0))
+      (hvac:osnap-off)
       (if (and command-s (= (type command-s) 'SUBR))
-        (command-s "_.INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
-        (command   "_.INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
+        (command-s "_.-INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
+        (command   "_.-INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
       )
-      (if old-fd  (setvar "FILEDIA" old-fd))
-      (if old-cmd (setvar "CMDECHO" old-cmd))
+      (hvac:osnap-restore)
+      (if old-attr (setvar "ATTREQ" old-attr))
+      (if old-attd (setvar "ATTDIA" old-attd))
+      (if old-fd   (setvar "FILEDIA" old-fd))
+      (if old-cmd  (setvar "CMDECHO" old-cmd))
       T
     )
   )
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 110: HVBLK - 暖通 350+ 国标 DXF 图块、40 套详图与 8 张多海拔焓湿图可视化浏览器
+;; 命令 110: HVBLK - 暖通 463 份国标 DXF 图块、详图与多海拔焓湿图可视化浏览器
 ;; ----------------------------------------------------------------------------
 
 (defun hvac:hvblk-update (/ cat-idx cur-cat kw filtered item)
@@ -80,8 +88,9 @@
   (foreach item *hvac-blk-all*
     (if (and (or (= cur-cat "全部图库") (= (car item) cur-cat))
              (or (= kw "")
-                 (hvac:str-pos kw (cadr item))
-                 (hvac:str-pos kw (cadddr item))))
+                 (hvac:str-ipos kw (cadr item))
+                 (hvac:str-ipos kw (cadddr item))
+                 (hvac:str-ipos kw (car item))))
       (setq filtered (cons item filtered))
     )
   )
@@ -271,8 +280,8 @@
   (hvac:end-cmd)
 )
 
-;; 通用模块化标准施工详图构造器 (供命令 114~125 共用，确保代码精炼无重复)
-(defun hvac:draw-std-detail (title sub-boxes pipe-note1 pipe-note2 / pt sc x0 y0 box)
+;; 通用模块化标准施工详图构造器 (边到边洁净管路连接，不穿字、清晰规范)
+(defun hvac:draw-std-detail (title sub-boxes pipe-note1 pipe-note2 / pt sc x0 y0 box prev-x prev-y cur-x cur-y)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (if (setq pt (getpoint (strcat "\n指定 [" title "] 插入点: ")))
@@ -281,19 +290,24 @@
       (hvac:ensure-layer "H-EQUIP" 3 "Continuous" 30)
       (hvac:ensure-layer "H-PIPE-LDG" 4 "Continuous" 25)
       (hvac:ensure-layer "H-ANNO" 7 "Continuous" 18)
-      (setq x0 (car pt) y0 (cadr pt))
+      (setq x0 (car pt) y0 (cadr pt) prev-x nil prev-y nil)
       (foreach box sub-boxes
         (hvac:make-rect (list (+ x0 (* (nth 0 box) sc)) (+ y0 (* (nth 1 box) sc)))
                         (list (+ x0 (* (nth 2 box) sc)) (+ y0 (* (nth 3 box) sc)))
                         "H-EQUIP" (* 22.0 sc) nil)
         (hvac:make-text (list (+ x0 (* (* 0.5 (+ (nth 0 box) (nth 2 box))) sc))
                               (+ y0 (* (* 0.5 (+ (nth 1 box) (nth 3 box))) sc)))
-                        (nth 4 box) (* 150.0 sc) 0.0 "H-ANNO" "MC" nil)
+                        (nth 4 box) (* 145.0 sc) 0.0 "H-ANNO" "MC" nil)
+        ;; 仅在水平相邻模块的外壁端口间画连接管，绝不穿过方框文字
+        (setq cur-x (+ x0 (* (nth 0 box) sc))
+              cur-y (+ y0 (* (* 0.5 (+ (nth 1 box) (nth 3 box))) sc)))
+        (if (and prev-x (> (- cur-x prev-x) (* 60.0 sc)) (< (abs (- cur-y prev-y)) (* 450.0 sc)))
+          (hvac:make-line (list prev-x (* 0.5 (+ prev-y cur-y)))
+                          (list cur-x  (* 0.5 (+ prev-y cur-y))) "H-PIPE-LDG" nil)
+        )
+        (setq prev-x (+ x0 (* (nth 2 box) sc)) prev-y cur-y)
       )
-      ;; 连通管路主干示意线
-      (hvac:make-line (list (+ x0 (* 350.0 sc)) (+ y0 (* 1450.0 sc)))
-                      (list (+ x0 (* 4650.0 sc)) (+ y0 (* 1450.0 sc))) "H-PIPE-LDG" nil)
-      (princ (strcat "\n[HVACPro] 已生成施工大样详图: " title))
+      (princ (strcat "\n[暖通设计院CAD插件] 已生成施工大样详图: " title))
     )
   )
   (hvac:end-cmd)

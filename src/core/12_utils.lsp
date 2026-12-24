@@ -6,20 +6,42 @@
 ;;; ============================================================================
 
 ;; ----------------------------------------------------------------------------
-;; 命令 58: DTCL - 建筑底图一键变淡灰色并可选锁定 (设计院开工第一步!)
+;; 命令 58: DTCL - 建筑底图深度变淡灰色并锁定 (含非ByLayer实体与图块内部深度变灰!)
 ;; ----------------------------------------------------------------------------
 
-(defun c:DTCL (/ col lock-ans lay-rec lname lay-ent ed flg cnt)
+(defun hvac:set-ent-gray (ent col / ed lname)
+  (setq ed (entget ent) lname (cdr (assoc 8 ed)))
+  (if (and lname (not (wcmatch (strcase lname) "H-*")))
+    (progn
+      ;; 清除实体的硬编码覆盖色 (62) 与真彩色 (420)，改为随层 (ByLayer)
+      (if (assoc 420 ed) (setq ed (hvac:remove-group 420 ed)))
+      (if (assoc 62 ed)
+        (setq ed (subst (cons 62 col) (assoc 62 ed) ed))
+        (setq ed (append ed (list (cons 62 col))))
+      )
+      (entmod ed)
+      T
+    )
+    nil
+  )
+)
+
+(defun c:DTCL (/ col lock-ans deep-ans lay-rec lname lay-ent ed flg cnt
+                 ss i ent-cnt blk-rec bname bent sub-ent blk-cnt)
   (hvac:init-defaults)
   (hvac:begin-cmd)
   (setq col (cond ((getint "\n底图统一颜色号 (推荐 8=深灰 / 9=浅灰 / 252=极淡灰) <8>: ")) (8)))
   (initget "Yes No")
   (setq lock-ans (getkword "\n是否同时锁定非暖通(H-*)底图图层? [Yes/No] <Yes>: "))
   (if (null lock-ans) (setq lock-ans "Yes"))
+  (initget "Yes No")
+  (setq deep-ans (getkword "\n是否深度清除实体覆盖色及建筑图块内部颜色? [Yes/No] <Yes>: "))
+  (if (null deep-ans) (setq deep-ans "Yes"))
+
+  ;; 1. 所有非暖通图层统一改灰、线宽归零
   (setq lay-rec (tblnext "LAYER" T) cnt 0)
   (while lay-rec
     (setq lname (cdr (assoc 2 lay-rec)))
-    ;; 跳过暖通专业图层 (H-*) 和 0/Defpoints 图层
     (if (and (not (wcmatch (strcase lname) "H-*"))
              (/= (strcase lname) "DEFPOINTS"))
       (progn
@@ -27,19 +49,10 @@
         (if lay-ent
           (progn
             (setq ed (entget lay-ent))
-            ;; 修改图层颜色 (保留正负号以维持开关状态)
             (setq ed (subst (cons 62 (if (< (cdr (assoc 62 ed)) 0) (- (abs col)) (abs col)))
                             (assoc 62 ed) ed))
-            ;; 线宽归零 (0.00mm)
             (if (assoc 370 ed)
               (setq ed (subst '(370 . 0) (assoc 370 ed) ed))
-            )
-            ;; 可选锁定图层 (位标志 4)
-            (if (= lock-ans "Yes")
-              (progn
-                (setq flg (cdr (assoc 70 ed)))
-                (setq ed (subst (cons 70 (logior flg 4)) (assoc 70 ed) ed))
-              )
             )
             (entmod ed)
             (setq cnt (1+ cnt))
@@ -49,8 +62,68 @@
     )
     (setq lay-rec (tblnext "LAYER"))
   )
-  (princ (strcat "\n[DTCL] 已将 " (itoa cnt) " 个建筑底图图层设为 " (itoa col)
-                 " 号淡灰色" (if (= lock-ans "Yes") "并锁定。" "。")))
+
+  ;; 2. 深度清理非暖通模型实体和图块定义内部的硬编码颜色 (需在锁定图层前执行)
+  (setq ent-cnt 0 blk-cnt 0)
+  (if (= deep-ans "Yes")
+    (progn
+      (setq ss (ssget "X"))
+      (if ss
+        (progn
+          (setq i 0)
+          (while (< i (sslength ss))
+            (if (hvac:set-ent-gray (ssname ss i) 256)
+              (setq ent-cnt (1+ ent-cnt))
+            )
+            (setq i (1+ i))
+          )
+        )
+      )
+      (setq blk-rec (tblnext "BLOCK" T))
+      (while blk-rec
+        (setq bname (cdr (assoc 2 blk-rec)))
+        (if (and bname (> (strlen bname) 0) (/= (substr bname 1 1) "*")
+                 (not (wcmatch (strcase bname) "H-*"))
+                 (not (wcmatch (strcase bname) "HVAC*")))
+          (progn
+            (setq bent (cdr (assoc -2 blk-rec)))
+            (while bent
+              (hvac:set-ent-gray bent (abs col))
+              (setq bent (entnext bent))
+            )
+            (setq blk-cnt (1+ blk-cnt))
+          )
+        )
+        (setq blk-rec (tblnext "BLOCK"))
+      )
+    )
+  )
+
+  ;; 3. 最后锁定非暖通底图图层
+  (if (= lock-ans "Yes")
+    (progn
+      (setq lay-rec (tblnext "LAYER" T))
+      (while lay-rec
+        (setq lname (cdr (assoc 2 lay-rec)))
+        (if (and (not (wcmatch (strcase lname) "H-*"))
+                 (/= (strcase lname) "DEFPOINTS")
+                 (setq lay-ent (tblobjname "LAYER" lname)))
+          (progn
+            (setq ed (entget lay-ent) flg (cdr (assoc 70 ed)))
+            (entmod (subst (cons 70 (logior flg 4)) (assoc 70 ed) ed))
+          )
+        )
+        (setq lay-rec (tblnext "LAYER"))
+      )
+    )
+  )
+  (if (and command-s (= (type command-s) 'SUBR))
+    (command-s "_.REGEN")
+    (command "_.REGEN")
+  )
+  (princ (strcat "\n[DTCL] 建筑底图深度变灰完成: " (itoa cnt) " 个图层"
+                 (if (= deep-ans "Yes") (strcat " / " (itoa ent-cnt) " 个实体 / " (itoa blk-cnt) " 个图块内部") "")
+                 " 设为 " (itoa col) " 号灰" (if (= lock-ans "Yes") "并锁定。" "。")))
   (hvac:end-cmd)
 )
 
