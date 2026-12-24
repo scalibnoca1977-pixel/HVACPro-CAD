@@ -4,14 +4,14 @@
   AutodeskProduct="AutoCAD"
   ProductType="Application"
   Name="GeekLab 暖通社 CAD智能设计辅助插件"
-  Description="GeekLab 暖通社 v4.0.0 — 面向全行业暖通设计师的十大模块182项CAD命令、开机常驻侧边拖窗、AI自然语言助手与离线工程计算套件（兼容 AutoCAD 2004-2027+、LT 2024+、中望、浩辰）"
-  AppVersion="4.0.0"
+  Description="GeekLab 暖通社 v5.0.0 — 面向全行业暖通设计师的十大模块222项CAD命令、开机常驻黑白侧边拖窗、AI自然语言助手与权威专业参考图集（兼容 AutoCAD 2004-2027+、LT 2024+、中望、浩辰）"
+  AppVersion="5.0.0"
   Author="GeekLab 暖通社 开源共创社区"
-  FriendlyVersion="4.0.0"
+  FriendlyVersion="5.0.0"
   SupportedLocales="Chs|Enu"
   OnlineDocumentation="https://github.com/scalibnoca1977-pixel/HVACPro-CAD"
   UpgradeCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E1001}"
-  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E4000}">
+  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E5000}">
 
   <CompanyDetails
     Name="GeekLab 暖通社"
@@ -20,13 +20,13 @@
 
   <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
 
-  <Components Description="GeekLab 暖通社 v4.0.0 纯标准 AutoLISP 核心与常驻侧边拖窗 (全版本兼容)">
+  <Components Description="GeekLab 暖通社 v5.0.0 纯标准 AutoLISP 核心与常驻侧边拖窗 (全版本兼容)">
     <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
     <ComponentEntry
       AppName="GeekLab 暖通社"
-      Version="4.0.0"
+      Version="5.0.0"
       ModuleName="./Contents/HVACPro.lsp"
-      AppDescription="GeekLab 暖通社全版本双编码引导器、22个核心模块(182项命令)与开机常驻侧边拖窗"
+      AppDescription="GeekLab 暖通社全版本双编码引导器、24个核心模块(222项命令)与开机常驻侧边拖窗"
       LoadOnAutoCADStartup="True"
       LoadOnCommandInvocation="True"
       PerDocument="True">
@@ -38,11 +38,16 @@
         <Command Local="BHJC" Global="BHJC" />
         <Command Local="BHRQ" Global="BHRQ" />
         <Command Local="BJTQ" Global="BJTQ" />
+        <Command Local="BKCJ" Global="BKCJ" />
         <Command Local="BKGL" Global="BKGL" />
+        <Command Local="BKGM" Global="BKGM" />
+        <Command Local="BKJD" Global="BKJD" />
         <Command Local="BKSC" Global="BKSC" />
         <Command Local="BKSX" Global="BKSX" />
+        <Command Local="BKTY" Global="BKTY" />
         <Command Local="BLTZ" Global="BLTZ" />
         <Command Local="BZDQ" Global="BZDQ" />
+        <Command Local="BZLJ" Global="BZLJ" />
         <Command Local="CGJC" Global="CGJC" />
         <Command Local="CLFG" Global="CLFG" />
         <Command Local="CLSB" Global="CLSB" />
@@ -59,6 +64,7 @@
         <Command Local="DXDJ" Global="DXDJ" />
         <Command Local="DXDQ" Global="DXDQ" />
         <Command Local="DXGL" Global="DXGL" />
+        <Command Local="DXPX" Global="DXPX" />
         <Command Local="DXSX" Global="DXSX" />
         <Command Local="DYAHU" Global="DYAHU" />
         <Command Local="DYCH" Global="DYCH" />
@@ -78,6 +84,7 @@
         <Command Local="EXDB" Global="EXDB" />
         <Command Local="EXGX" Global="EXGX" />
         <Command Local="FD" Global="FD" />
+        <Command Local="FDBH" Global="FDBH" />
         <Command Local="FDBJ" Global="FDBJ" />
         <Command Local="FDBW" Global="FDBW" />
         <Command Local="FDBZ" Global="FDBZ" />
@@ -91,7 +98,12 @@
         <Command Local="FDS" Global="FDS" />
         <Command Local="FDST" Global="FDST" />
         <Command Local="FDWT" Global="FDWT" />
+        <Command Local="FGBD" Global="FGBD" />
         <Command Local="FGBZ2" Global="FGBZ2" />
+        <Command Local="FGLD" Global="FGLD" />
+        <Command Local="FGPX" Global="FGPX" />
+        <Command Local="FGPZ" Global="FGPZ" />
+        <Command Local="FGYL" Global="FGYL" />
         <Command Local="FHJS" Global="FHJS" />
         <Command Local="FJ" Global="FJ" />
         <Command Local="FJBZ" Global="FJBZ" />
@@ -100,6 +112,8 @@
         <Command Local="FKBZ" Global="FKBZ" />
         <Command Local="FKJB" Global="FKJB" />
         <Command Local="FKLG" Global="FKLG" />
+        <Command Local="FKSX" Global="FKSX" />
+        <Command Local="FKXH" Global="FKXH" />
         <Command Local="FLJS" Global="FLJS" />
         <Command Local="FLJT" Global="FLJT" />
         <Command Local="FLPH" Global="FLPH" />
@@ -107,8 +121,10 @@
         <Command Local="FSQ" Global="FSQ" />
         <Command Local="FVAL" Global="FVAL" />
         <Command Local="FYSC" Global="FYSC" />
+        <Command Local="GCTZ" Global="GCTZ" />
         <Command Local="GJJC" Global="GJJC" />
         <Command Local="GLF" Global="GLF" />
+        <Command Local="GRHS" Global="GRHS" />
         <Command Local="GWRP" Global="GWRP" />
         <Command Local="GXBZ" Global="GXBZ" />
         <Command Local="HV" Global="HV" />
@@ -137,13 +153,17 @@
         <Command Local="HXTU" Global="HXTU" />
         <Command Local="HXYC" Global="HXYC" />
         <Command Local="HXZL" Global="HXZL" />
+        <Command Local="JHTJ" Global="JHTJ" />
         <Command Local="JJFFU" Global="JJFFU" />
         <Command Local="JJJS" Global="JJJS" />
         <Command Local="JJYC" Global="JJYC" />
         <Command Local="JNJS" Global="JNJS" />
         <Command Local="JYJS" Global="JYJS" />
+        <Command Local="JZZB" Global="JZZB" />
         <Command Local="KBTJ" Global="KBTJ" />
+        <Command Local="KJBL" Global="KJBL" />
         <Command Local="KTH" Global="KTH" />
+        <Command Local="KTSY" Global="KTSY" />
         <Command Local="KZFG" Global="KZFG" />
         <Command Local="KZJS" Global="KZJS" />
         <Command Local="KZSG" Global="KZSG" />
@@ -154,23 +174,31 @@
         <Command Local="MJLE" Global="MJLE" />
         <Command Local="PLBH" Global="PLBH" />
         <Command Local="PLDY" Global="PLDY" />
+        <Command Local="PLFX" Global="PLFX" />
         <Command Local="PLHB" Global="PLHB" />
+        <Command Local="PLJD" Global="PLJD" />
         <Command Local="PYAN" Global="PYAN" />
+        <Command Local="PYFQ" Global="PYFQ" />
         <Command Local="PYJS" Global="PYJS" />
         <Command Local="QLTU" Global="QLTU" />
         <Command Local="QSEL" Global="QSEL" />
         <Command Local="QYBB" Global="QYBB" />
         <Command Local="RGK" Global="RGK" />
         <Command Local="RGLD" Global="RGLD" />
+        <Command Local="RSJS" Global="RSJS" />
         <Command Local="SBBH" Global="SBBH" />
         <Command Local="SBHD" Global="SBHD" />
         <Command Local="SBJC" Global="SBJC" />
         <Command Local="SBJS" Global="SBJS" />
+        <Command Local="SFJS" Global="SFJS" />
         <Command Local="SG" Global="SG" />
+        <Command Local="SGBD" Global="SGBD" />
         <Command Local="SGBZ" Global="SGBZ" />
         <Command Local="SGLG" Global="SGLG" />
         <Command Local="SGLJ" Global="SGLJ" />
+        <Command Local="SGPJ" Global="SGPJ" />
         <Command Local="SGTG" Global="SGTG" />
+        <Command Local="SGYL" Global="SGYL" />
         <Command Local="SGZD" Global="SGZD" />
         <Command Local="SJSM" Global="SJSM" />
         <Command Local="SLJS" Global="SLJS" />
@@ -180,12 +208,14 @@
         <Command Local="STJC" Global="STJC" />
         <Command Local="SVAL" Global="SVAL" />
         <Command Local="SYBX" Global="SYBX" />
+        <Command Local="TCBF" Global="TCBF" />
         <Command Local="TCCZ" Global="TCCZ" />
         <Command Local="TCGB" Global="TCGB" />
         <Command Local="TCGD" Global="TCGD" />
         <Command Local="TCGL" Global="TCGL" />
         <Command Local="TCJD" Global="TCJD" />
         <Command Local="TCKQ" Global="TCKQ" />
+        <Command Local="TCYS" Global="TCYS" />
         <Command Local="TKCR" Global="TKCR" />
         <Command Local="TKSB" Global="TKSB" />
         <Command Local="TQXG" Global="TQXG" />
@@ -194,20 +224,30 @@
         <Command Local="TZKD" Global="TZKD" />
         <Command Local="TZML" Global="TZML" />
         <Command Local="VRV" Global="VRV" />
+        <Command Local="WJJG" Global="WJJG" />
         <Command Local="WZBR" Global="WZBR" />
         <Command Local="WZCT" Global="WZCT" />
         <Command Local="WZDC" Global="WZDC" />
+        <Command Local="WZDX" Global="WZDX" />
         <Command Local="WZFY" Global="WZFY" />
+        <Command Local="WZHZ" Global="WZHZ" />
         <Command Local="WZJS" Global="WZJS" />
+        <Command Local="WZJX" Global="WZJX" />
         <Command Local="WZSH" Global="WZSH" />
         <Command Local="WZTZ" Global="WZTZ" />
+        <Command Local="WZXG" Global="WZXG" />
         <Command Local="WZZG" Global="WZZG" />
+        <Command Local="WZZJ" Global="WZZJ" />
+        <Command Local="XDDK" Global="XDDK" />
+        <Command Local="XFLJ" Global="XFLJ" />
+        <Command Local="XJCC" Global="XJCC" />
         <Command Local="XRFX" Global="XRFX" />
         <Command Local="XTCN" Global="XTCN" />
         <Command Local="XTLRY" Global="XTLRY" />
         <Command Local="XTPY" Global="XTPY" />
         <Command Local="XTVRV" Global="XTVRV" />
         <Command Local="Z0" Global="Z0" />
+        <Command Local="ZBXB" Global="ZBXB" />
         <Command Local="ZRPY" Global="ZRPY" />
         <Command Local="ZSJS" Global="ZSJS" />
         <Command Local="ZSNR" Global="ZSNR" />

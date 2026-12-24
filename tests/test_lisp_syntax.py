@@ -122,19 +122,19 @@ class TestLispSyntaxAndCompatibility(unittest.TestCase):
         # 2. Check HVACPro.mnu commands all exist in LISP
         mnu_text = (SRC_DIR / "menu/HVACPro.mnu").read_text(encoding="utf-8")
         mnu_cmds = {m.upper() for m in re.findall(r"\^C\^C([A-Za-z0-9_]+);", mnu_text)}
-        self.assertGreaterEqual(len(mnu_cmds), 182)
+        self.assertGreaterEqual(len(mnu_cmds), 222)
         self.assertEqual(mnu_cmds - defined_cmds, set(), f"Undefined commands in MNU: {mnu_cmds - defined_cmds}")
 
         # 3. Check *hvac-cmd-catalog* in 02_settings.lsp commands all exist in LISP
         settings_text = (SRC_DIR / "core/02_settings.lsp").read_text(encoding="utf-8")
         cat_cmds = {m.upper() for m in re.findall(r'\.\s*"([A-Z0-9]+)"\)', settings_text)}
-        self.assertGreaterEqual(len(cat_cmds), 182)
+        self.assertGreaterEqual(len(cat_cmds), 222)
         self.assertEqual(cat_cmds - defined_cmds, set(), f"Undefined commands in HV catalog: {cat_cmds - defined_cmds}")
 
         # 4. Check persistent dockable side panel catalog parity (panel/catalog.go)
         panel_text = (REPO_ROOT / "panel/catalog.go").read_text(encoding="utf-8")
         panel_cmds = {m.upper() for m in re.findall(r'Code:\s*"([A-Za-z0-9_]+)"', panel_text)}
-        self.assertEqual(len(panel_cmds), 182, f"Expected 182 unique panel commands, got {len(panel_cmds)}")
+        self.assertEqual(len(panel_cmds), 222, f"Expected 222 unique panel commands, got {len(panel_cmds)}")
         self.assertEqual(panel_cmds - defined_cmds, set(), f"Undefined commands in panel/catalog.go: {panel_cmds - defined_cmds}")
         expected_non_alias = defined_cmds - {"HVAC"}
         self.assertEqual(expected_non_alias - panel_cmds, set(), f"Defined commands missing from panel/catalog.go: {expected_non_alias - panel_cmds}")
@@ -142,7 +142,7 @@ class TestLispSyntaxAndCompatibility(unittest.TestCase):
         # 5. Check AutoCAD Tool Palette (.xtp) macros all exist in LISP
         xtp_text = (SRC_DIR / "menu/HVACDesignInstitute.xtp").read_text(encoding="utf-8")
         xtp_cmds = {m.upper() for m in re.findall(r"\^C\^C([A-Za-z0-9_]+);", xtp_text)}
-        self.assertGreaterEqual(len(xtp_cmds), 55)
+        self.assertGreaterEqual(len(xtp_cmds), 65)
         self.assertEqual(xtp_cmds - defined_cmds, set(), f"Undefined commands in XTP palette: {xtp_cmds - defined_cmds}")
 
 

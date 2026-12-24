@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 """
-GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 Release Packager (scripts/build_release.py)
+GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 Release Packager (scripts/build_release.py)
 Builds the complete, ready-to-use CAD plugin distribution folder (`GeekLab暖通社_CAD智能设计辅助插件/`)
 containing:
-  1. Dual-encoded UTF-8 & GBK (CP936) 22-module AutoLISP/DCL/MNU engine (10 Modules, 182 commands)
-  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer + CTRL+3 `.xtp` Tool Palette
-  3. Cross-compiled native Windows x64 & x86 Persistent Dockable CAD Side Panel + Embedded AI Agent (`HVACDockPanel`)
-  4. Cross-compiled native Windows x64 & x86 Psychrometric & HVAC Engineering Workstation (`HVACPro_Studio`)
+  1. Dual-encoded UTF-8 & GBK (CP936) 24-module AutoLISP/DCL/MNU engine (10 Modules, 222 unique commands + HVAC alias)
+  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer + CTRL+3 `.xtp` Tool Palette (71 tools)
+  3. Cross-compiled native Windows x64 & x86 Anti-Freeze Monochrome Dockable CAD Side Panel + AI Agent (`HVACDockPanel`)
+  4. Cross-compiled native Windows x64 & x86 Monochrome Psychrometric & HVAC Workstation (`HVACPro_Studio`)
   5. Offline SQLite + CSV + JSON Engineering Database (358 cities dual UTF-8/GBK, 25k+ psychro, 2k+ equipment)
-  6. 463 Valid AutoCAD DXF Blocks/Details/Psychro Charts + Personal/Enterprise/Community `user_blocks/` library
-  7. 46 Publication-Grade 300+ DPI A3 Engineering Wall Charts & Construction Detail Atlas Sheets
-  8. Offline Interactive HTML User Manual + Markdown / Notepad TXT Manuals + 182-Command Cheat Sheet
+  6. 463 Valid AutoCAD DXF Blocks/Details/Psychro Charts + Personal/Enterprise/Community/Vendor `user_blocks/` library
+  7. 28 Genuine International Authoritative Reference Charts & Manuals (ASHRAE / Carrier / UPM / Mollier / Danfoss / McGill)
+  8. 8 Real Open-Source HVAC/Architectural Test CAD (`.dxf`) Drawings + 3 Real Measured CSV Outputs
+  9. 6 Offline 720p Monochrome Engineering MP4 Video Tutorials (`视频教程/`)
+ 10. Monochrome Offline Interactive HTML Manual (embedded `<video>` + 222-cmd filter) + 26-Page A4 PDF Manual (`使用说明书_专业完整版.pdf`)
 """
 
 from __future__ import annotations
 
 import argparse
-import html
 import os
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
@@ -64,129 +64,6 @@ def write_utf8_and_gbk(src_file: pathlib.Path, utf8_dst: pathlib.Path, gbk_dst: 
     gbk_dst.write_bytes(gbk_bytes)
 
 
-def build_offline_html_manual(md_text: str, cheat_text: str) -> str:
-    """Generate a clean, searchable, zero-dependency offline HTML engineering manual."""
-    cmd_rows = []
-    cur_cat = "通用"
-    for ln in cheat_text.splitlines():
-        s = ln.strip()
-        if s.startswith("【") and "】" in s:
-            cur_cat = s.strip("【】")
-        elif " - " in s and not s.startswith("="):
-            parts = s.split(" - ", 1)
-            cmd = parts[0].strip()
-            desc = parts[1].strip()
-            if cmd and cmd.replace("_", "").isalnum():
-                cmd_rows.append((cur_cat, cmd, desc))
-
-    html_parts: list[str] = []
-    in_code = False
-    in_table = False
-    for raw_ln in md_text.splitlines():
-        if raw_ln.strip().startswith("```"):
-            if in_code:
-                html_parts.append("</code></pre>")
-                in_code = False
-            else:
-                html_parts.append("<pre><code>")
-                in_code = True
-            continue
-        if in_code:
-            html_parts.append(html.escape(raw_ln) + "\n")
-            continue
-        stripped = raw_ln.strip()
-        if stripped.startswith("|") and stripped.endswith("|"):
-            cells = [c.strip() for c in stripped.strip("|").split("|")]
-            if all(set(c) <= set("-: ") for c in cells):
-                continue
-            if not in_table:
-                html_parts.append("<table><thead><tr>" + "".join(f"<th>{html.escape(c)}</th>" for c in cells) + "</tr></thead><tbody>")
-                in_table = True
-            else:
-                html_parts.append("<tr>" + "".join(f"<td>{html.escape(c)}</td>" for c in cells) + "</tr>")
-            continue
-        elif in_table:
-            html_parts.append("</tbody></table>")
-            in_table = False
-
-        if stripped.startswith("### "):
-            html_parts.append(f"<h3>{html.escape(stripped[4:])}</h3>")
-        elif stripped.startswith("## "):
-            html_parts.append(f"<h2>{html.escape(stripped[3:])}</h2>")
-        elif stripped.startswith("# "):
-            html_parts.append(f"<h1>{html.escape(stripped[2:])}</h1>")
-        elif stripped.startswith("- ") or stripped.startswith("* "):
-            txt = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(stripped[2:]))
-            txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
-            html_parts.append(f"<p class='li'>• {txt}</p>")
-        elif stripped:
-            txt = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(stripped))
-            txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
-            html_parts.append(f"<p>{txt}</p>")
-    if in_table:
-        html_parts.append("</tbody></table>")
-
-    table_html = "".join(
-        f"<tr><td>{html.escape(cat)}</td><td class='cmd'>{html.escape(cmd)}</td><td>{html.escape(desc)}</td></tr>"
-        for cat, cmd, desc in cmd_rows
-    )
-    body_html = "\n".join(html_parts)
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<title>GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 - 离线使用说明书与{len(cmd_rows)}项命令速查</title>
-<style>
-  body {{ font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.65; }}
-  header {{ background: #1e293b; color: #fff; padding: 20px 32px; border-bottom: 3px solid #0284c7; }}
-  header h1 {{ margin: 0; font-size: 22px; }}
-  header p {{ margin: 6px 0 0; color: #cbd5e1; font-size: 13px; }}
-  .wrap {{ max-width: 1120px; margin: 20px auto; padding: 0 20px 60px; }}
-  .card {{ background: #fff; border: 1px solid #cbd5e1; border-radius: 5px; padding: 20px 26px; margin-bottom: 18px; }}
-  h1, h2, h3 {{ color: #0f172a; }}
-  h2 {{ border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-top: 24px; font-size: 18px; }}
-  h3 {{ font-size: 15px; margin-top: 16px; color: #0369a1; }}
-  code {{ background: #f1f5f9; border: 1px solid #e2e8f0; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12.5px; color: #0369a1; }}
-  pre {{ background: #0f172a; color: #e2e8f0; padding: 12px 16px; border-radius: 4px; overflow-x: auto; }}
-  pre code {{ background: none; border: none; color: inherit; }}
-  table {{ width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }}
-  th, td {{ border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }}
-  th {{ background: #f1f5f9; font-weight: 700; }}
-  tr:nth-child(even) td {{ background: #f8fafc; }}
-  td.cmd {{ font-family: Consolas, monospace; font-weight: 700; color: #0284c7; width: 120px; }}
-  .search-box {{ width: 100%; padding: 9px 12px; font-size: 14px; border: 2px solid #0284c7; border-radius: 4px; margin-bottom: 10px; box-sizing: border-box; }}
-  .li {{ margin: 4px 0 4px 12px; }}
-</style>
-</head>
-<body>
-<header>
-  <h1>GeekLab 暖通社 — CAD智能设计辅助插件 v4.0.0 使用说明书</h1>
-  <p>十大核心模块 · {len(cmd_rows)} 项命令 · 开机常驻侧边拖窗 &amp; 内置 AI 自然语言助手 · CAD↔Excel 双向联动 · 独立桌面计算工作站 · 463 份共享图库</p>
-</header>
-<div class="wrap">
-  <div class="card">
-    <h2 style="margin-top:0;">全部 {len(cmd_rows)} 项 CAD 快捷键实时检索</h2>
-    <input id="q" class="search-box" placeholder="输入命令缩写或中文关键词实时过滤 (如: HVAI / DTDB / FJSB / EXGX / STJC / PLDY / BHCP / HXTU)..." oninput="filterCmds()">
-    <table id="cmdTbl">
-      <thead><tr><th style="width:220px;">所属模块</th><th style="width:120px;">CAD命令</th><th>功能说明</th></tr></thead>
-      <tbody>{table_html}</tbody>
-    </table>
-  </div>
-  <div class="card">{body_html}</div>
-</div>
-<script>
-function filterCmds() {{
-  const q = document.getElementById("q").value.trim().toLowerCase();
-  document.querySelectorAll("#cmdTbl tbody tr").forEach(tr => {{
-    tr.style.display = (!q || tr.innerText.toLowerCase().includes(q)) ? "" : "none";
-  }});
-}}
-</script>
-</body>
-</html>
-"""
-
-
 def build_go_panel(panel_out: pathlib.Path) -> None:
     panel_src = REPO_ROOT / "panel"
     panel_out.mkdir(parents=True, exist_ok=True)
@@ -196,7 +73,7 @@ def build_go_panel(panel_out: pathlib.Path) -> None:
         env["GOARCH"] = arch
         env["CGO_ENABLED"] = "0"
         target = panel_out / exe_name
-        print(f"[build_release] Cross-compiling GeekLab Dock Panel + AI ({arch}) -> {exe_name}")
+        print(f"[build_release] Cross-compiling GeekLab Anti-Freeze Dock Panel ({arch}) -> {exe_name}")
         subprocess.run(
             ["go", "build", "-ldflags", "-H=windowsgui -s -w", "-o", str(target), "."],
             cwd=str(panel_src),
@@ -225,9 +102,9 @@ def build_go_studio(studio_out: pathlib.Path) -> None:
         env["GOARCH"] = arch
         env["CGO_ENABLED"] = "0"
         target = studio_out / exe_name
-        print(f"[build_release] Cross-compiling GeekLab Workstation ({arch}) -> {exe_name}")
+        print(f"[build_release] Cross-compiling GeekLab Monochrome Workstation ({arch}) -> {exe_name}")
         subprocess.run(
-            ["go", "build", "-o", str(target), "."],
+            ["go", "build", "-ldflags", "-s -w", "-o", str(target), "."],
             cwd=str(studio_src),
             env=env,
             check=True,
@@ -270,7 +147,7 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         crlf = txt.replace("\r\n", "\n").replace("\n", "\r\n")
         dst_path.write_bytes(crlf.encode("ascii"))
 
-    # 3. Build dual-encoded UTF-8 & GBK core AutoLISP modules (22 modules)
+    # 3. Build dual-encoded UTF-8 & GBK core AutoLISP modules (24 modules)
     core_files = sorted((REPO_ROOT / "src/core").glob("*.lsp"))
     if not core_files:
         raise RuntimeError("未找到 src/core/*.lsp 模块文件")
@@ -319,10 +196,8 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         [sys.executable, str(REPO_ROOT / "scripts/generate_dxf_library.py"), "--out", str(contents / "library")],
         check=True,
     )
-    # Create personal/enterprise/community/vendor shared block drop folders
     for sub in ("personal", "enterprise", "community", "vendors"):
-        d = contents / "library/user_blocks" / sub
-        d.mkdir(parents=True, exist_ok=True)
+        (contents / "library/user_blocks" / sub).mkdir(parents=True, exist_ok=True)
     (contents / "library/user_blocks/README.txt").write_text(
         "GeekLab 暖通社 共享图库目录\n"
         "- personal/   : 个人常用自定义图块 (.dxf / .dwg)\n"
@@ -333,20 +208,34 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         encoding="utf-8",
     )
 
-    # 10. Render 46 Publication-Grade 300+ DPI Printable Engineering Wall Charts & Detail Atlas
+    # 10. Copy 28 Curated International Authoritative Reference Charts & Manuals (NO crude self-drawn PNGs!)
     if not skip_charts:
-        subprocess.run(
-            [sys.executable, str(REPO_ROOT / "scripts/generate_charts.py"), "--out", str(out_dir / "参考图册_300DPI高清打印版")],
-            check=True,
-        )
+        auth_src = REPO_ROOT / "assets/authoritative_charts"
+        if not auth_src.exists():
+            raise RuntimeError(f"缺少国际权威参考图集目录: {auth_src}")
+        shutil.copytree(auth_src, out_dir / "专业参考图纸与权威图集")
 
-    # 11. Copy Windows batch installers, Side Panel & Studio launchers in GBK CRLF
+    # 11. Copy 8 Real Open-Source CAD Test Drawings (.dxf) + 3 Real Measured CSV Outputs
+    real_dwg_out = out_dir / "实测CAD图纸样本"
+    real_dwg_out.mkdir(parents=True, exist_ok=True)
+    for dxf in sorted((REPO_ROOT / "assets/real_test_drawings").glob("*.dxf")):
+        shutil.copy2(dxf, real_dwg_out / dxf.name)
+    for csv_f in sorted((REPO_ROOT / "assets/test_showcase").glob("*.csv")):
+        shutil.copy2(csv_f, real_dwg_out / csv_f.name)
+
+    # 12. Copy 6 Offline 720p Monochrome MP4 Video Tutorials
+    vid_out = out_dir / "视频教程"
+    vid_out.mkdir(parents=True, exist_ok=True)
+    for mp4 in sorted((REPO_ROOT / "assets/tutorial_videos").glob("*.mp4")):
+        shutil.copy2(mp4, vid_out / mp4.name)
+
+    # 13. Copy Windows batch installers, Side Panel & Studio launchers in GBK CRLF
     for bat in sorted((REPO_ROOT / "installer").glob("*.bat")):
         text = bat.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\n", "\r\n")
         gbk_bytes = validate_gbk_safe(text, bat.name)
         (out_dir / bat.name).write_bytes(gbk_bytes)
 
-    # 12. Documentation: Markdown + Notepad GBK TXT + Cheat Sheet + Offline Interactive HTML Manual
+    # 14. Documentation: Monochrome Offline HTML + 26-Page A4 PDF Manual + Markdown + Notepad GBK TXT + 222-Cmd Cheat Sheet
     manual_md = REPO_ROOT / "docs/使用说明书.md"
     cheat_txt = REPO_ROOT / "docs/快捷键速查表.txt"
     md_text = manual_md.read_text(encoding="utf-8") if manual_md.exists() else ""
@@ -359,25 +248,32 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
     if c_text:
         c_crlf = c_text.replace("\r\n", "\n").replace("\n", "\r\n")
         (out_dir / "快捷键速查表.txt").write_bytes(validate_gbk_safe(c_crlf, "快捷键速查表.txt"))
-    if md_text and c_text:
-        html_doc = build_offline_html_manual(md_text, c_text)
-        (out_dir / "使用说明书_离线网页版.html").write_text(html_doc, encoding="utf-8")
-        docs_dir = contents / "docs"
-        docs_dir.mkdir(parents=True, exist_ok=True)
-        (docs_dir / "HVACPro_Manual.html").write_text(html_doc, encoding="utf-8")
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(REPO_ROOT / "scripts/build_manuals.py"),
+            "--out",
+            str(out_dir),
+            "--bundle-manual",
+            str(contents / "docs/HVACPro_Manual.html"),
+        ],
+        check=True,
+    )
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 构建完成: {out_dir}")
-    print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码)")
-    print(f"  - 原生侧边拖窗+AI: HVACDockPanel_x64.exe / x86.exe (GUI)")
-    print(f"  - 独立桌面计算工作站: HVACPro_Studio_x64.exe / x86.exe")
+    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 构建完成: {out_dir}")
+    print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 222 项独立命令)")
+    print("  - 防卡死黑白侧边拖窗: HVACDockPanel_x64.exe / x86.exe (GUI)")
+    print("  - 黑白工程计算工作站: HVACPro_Studio_x64.exe / x86.exe")
+    print("  - 权威参考图集 / 实测CAD样本 / 6集视频教程 / HTML+PDF完整说明书均已就绪")
     print(f"  - 交付目录总大小 (未压缩): {tot_mb:.2f} MB")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 release folder")
+    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 release folder")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
-    parser.add_argument("--skip-charts", action="store_true", help="Skip 300 DPI PNG chart rendering for fast CI")
+    parser.add_argument("--skip-charts", action="store_true", help="Skip authoritative reference charts for fast CI")
     args = parser.parse_args()
     build_release(args.out.resolve(), skip_charts=args.skip_charts)
     return 0
@@ -385,5 +281,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
-

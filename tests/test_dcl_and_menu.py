@@ -122,7 +122,7 @@ class TestDclMenuAndBundle(unittest.TestCase):
         assert name_el is not None
         self.assertEqual(name_el.text, "GeekLab 暖通社")
         tools = pal.findall("./Tools/Tool")
-        self.assertGreaterEqual(len(tools), 55)
+        self.assertGreaterEqual(len(tools), 65)
         for t in tools:
             ref = t.find("./Source/StockToolRef")
             macro = t.find("./Data/Command/Macro")
@@ -137,7 +137,7 @@ class TestDclMenuAndBundle(unittest.TestCase):
         root = tree.getroot()
         self.assertEqual(root.tag, "ApplicationPackage")
         self.assertEqual(root.attrib.get("Name"), "GeekLab 暖通社 CAD智能设计辅助插件")
-        self.assertEqual(root.attrib.get("AppVersion"), "4.0.0")
+        self.assertEqual(root.attrib.get("AppVersion"), "5.0.0")
         reqs = root.findall(".//RuntimeRequirements")
         self.assertGreaterEqual(len(reqs), 2)
         for r in reqs:

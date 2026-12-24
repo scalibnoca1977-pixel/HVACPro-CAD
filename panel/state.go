@@ -43,7 +43,7 @@ type PanelState struct {
 func DefaultPanelState() PanelState {
 	return PanelState{
 		DockMode:      DockLeft,
-		Theme:         ThemeDark,
+		Theme:         ThemeLight,
 		SendMode:      SendAuto,
 		Pinned:        false,
 		Collapsed:     false,

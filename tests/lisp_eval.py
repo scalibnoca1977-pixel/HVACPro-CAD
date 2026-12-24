@@ -190,7 +190,7 @@ def to_list(val: Any) -> list[Any]:
 
 class AutoLispEnv:
     def __init__(self) -> None:
-        self.globals: dict[str, Any] = {"T": True, "NIL": None}
+        self.globals: dict[str, Any] = {"T": True, "NIL": None, "PI": math.pi}
         self.funcs: dict[str, Any] = {}
         self.sysvars: dict[str, Any] = {"LISPSYS": 1, "ACADVER": "25.1", "CLAYER": "0"}
         self._install_builtins()

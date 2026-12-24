@@ -1,5 +1,5 @@
 @echo off
-title GeekLab 暖通社 v4.0 - 暖通焓湿图与专业工程计算桌面工作站
+title GeekLab 暖通社 v5.0 - 暖通焓湿图与专业工程计算桌面工作站
 setlocal
 
 set "BASE=%~dp0HVACPro.bundle\Contents\studio"
@@ -19,7 +19,7 @@ if not exist "%EXE%" (
     exit /b 1
 )
 
-echo 正在启动 GeekLab 暖通社 v4.0 专业暖通焓湿图与工程计算桌面工作站...
+echo 正在启动 GeekLab 暖通社 v5.0 专业暖通焓湿图与工程计算桌面工作站...
 echo 启动后将自动在默认浏览器打开本地交互界面，关闭本窗口即可安全退出。
 echo.
 "%EXE%"

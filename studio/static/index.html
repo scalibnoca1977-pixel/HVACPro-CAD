@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeekLab 暖通社 v4.0 - 专业暖通焓湿图与工程计算工作站</title>
+<title>GeekLab 暖通社 v5.0 — 专业暖通焓湿图与工程计算工作站</title>
 <style>
   :root {
-    --bg: #f1f5f9;
+    --bg: #f5f5f5;
     --panel: #ffffff;
-    --border: #cbd5e1;
-    --header: #1e293b;
-    --text: #0f172a;
-    --muted: #475569;
-    --accent: #0284c7;
-    --accent-hover: #0369a1;
-    --danger: #dc2626;
-    --ok: #15803d;
+    --border: #c8c8c8;
+    --border-strong: #111111;
+    --header: #ffffff;
+    --text: #111111;
+    --muted: #555555;
+    --ink: #111111;
+    --ink-hover: #333333;
+    --tint: #f2f2f2;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -23,118 +23,141 @@
     background: var(--bg);
     color: var(--text);
     font-size: 13px;
-    line-height: 1.45;
+    line-height: 1.48;
   }
   header {
     background: var(--header);
-    color: #fff;
+    color: var(--text);
     padding: 0 18px;
     height: 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 2px solid var(--accent);
+    gap: 12px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
   }
-  .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
-  .brand span.badge { background: var(--accent); font-size: 11px; padding: 2px 7px; border-radius: 3px; font-weight: 600; }
-  nav { display: flex; gap: 4px; height: 100%; align-items: flex-end; }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .brand span.badge {
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+  .brand span.sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+  nav { display: flex; gap: 2px; height: 100%; align-items: flex-end; flex-shrink: 0; }
   nav button {
     background: transparent;
-    color: #cbd5e1;
+    color: var(--muted);
     border: none;
-    padding: 10px 14px;
+    padding: 11px 11px 9px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     border-bottom: 3px solid transparent;
+    white-space: nowrap;
   }
-  nav button:hover { color: #fff; }
-  nav button.active { color: #fff; border-bottom-color: #38bdf8; background: rgba(255,255,255,0.06); }
+  nav button:hover { color: var(--ink); background: #f7f7f7; }
+  nav button.active { color: var(--ink); border-bottom-color: var(--ink); background: var(--tint); }
   .btn-exit {
-    background: #334155; color: #e2e8f0; border: 1px solid #475569;
-    padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px;
+    background: #ffffff; color: var(--ink); border: 1px solid #666666;
+    padding: 5px 10px; border-radius: 2px; cursor: pointer; font-size: 12px; font-weight: 600;
+    white-space: nowrap; flex-shrink: 0;
   }
-  .btn-exit:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-exit:hover { background: var(--ink); border-color: var(--ink); color: #ffffff; }
 
-  .tab-page { display: none; padding: 12px 16px; }
+  .tab-page { display: none; padding: 14px 18px; }
   .tab-page.active { display: block; }
 
-  .layout-psy { display: grid; grid-template-columns: 335px 1fr; gap: 12px; align-items: start; }
+  .layout-psy { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start; }
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 12px;
-    margin-bottom: 10px;
+    border-radius: 2px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
   }
   .card h3 {
     font-size: 13px;
     font-weight: 700;
-    color: #1e293b;
+    color: var(--ink);
     padding-bottom: 7px;
-    margin-bottom: 9px;
-    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid var(--ink);
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .form-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; }
-  .form-row label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .form-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 6px; min-width: 0; }
+  .form-row label { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   input, select {
+    width: 100%;
+    min-width: 0;
     padding: 5px 7px;
-    border: 1px solid #94a3b8;
-    border-radius: 3px;
+    border: 1px solid #8c8c8c;
+    border-radius: 2px;
     font-size: 13px;
-    background: #fff;
+    background: #ffffff;
     color: var(--text);
   }
-  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  input[type="checkbox"], input[type="radio"] { width: auto; }
+  input:focus, select:focus { outline: none; border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .btn {
-    background: var(--accent);
-    color: #fff;
-    border: none;
+    background: var(--ink);
+    color: #ffffff;
+    border: 1px solid var(--ink);
     padding: 6px 12px;
-    border-radius: 3px;
+    border-radius: 2px;
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
   }
-  .btn:hover { background: var(--accent-hover); }
-  .btn-sec { background: #475569; }
-  .btn-sec:hover { background: #334155; }
-  .btn-ok { background: var(--ok); }
-  .btn-ok:hover { background: #166534; }
+  .btn:hover { background: var(--ink-hover); }
+  .btn-sec { background: #ffffff; color: var(--ink); border: 1px solid #555555; }
+  .btn-sec:hover { background: var(--tint); }
+  .btn-ok { background: #262626; color: #ffffff; border: 1px solid #111111; }
+  .btn-ok:hover { background: #000000; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
   .toolbar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    background: #f8fafc; border: 1px solid var(--border); border-radius: 4px;
-    padding: 7px 10px; margin-bottom: 8px; font-size: 12px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    background: #ffffff; border: 1px solid var(--border); border-radius: 2px;
+    padding: 7px 11px; margin-bottom: 8px; font-size: 12px;
   }
-  .toolbar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600; }
-  .canvas-wrap { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .toolbar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600; color: var(--ink); }
+  .toolbar input[type="checkbox"] { accent-color: #111111; }
+  .canvas-wrap { position: relative; background: #ffffff; border: 1px solid var(--border-strong); border-radius: 2px; overflow: hidden; }
   canvas { display: block; width: 100%; cursor: crosshair; }
 
   .hud-bar {
     display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
-    background: #0f172a; color: #f8fafc; padding: 7px 10px;
+    background: #f4f4f4; color: #444444; padding: 8px 12px;
+    border-top: 1px solid var(--border-strong);
     font-family: "Consolas", "SFMono-Regular", monospace; font-size: 12px;
   }
-  .hud-bar span b { color: #38bdf8; }
+  .hud-bar span b { color: #000000; font-weight: 700; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; font-variant-numeric: tabular-nums; }
-  th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
-  tr:nth-child(even) td { background: #f8fafc; }
+  table {
+    width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px;
+    border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  }
+  th, td { border: 1px solid #d0d0d0; padding: 5px 7px; text-align: center; font-variant-numeric: tabular-nums; }
+  th { background: #efefef; font-weight: 700; color: var(--ink); border-bottom: 1.5px solid var(--ink); }
+  tr:nth-child(even) td { background: #fafafa; }
 
   .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
-  .kv-box { background: #f8fafc; border: 1px solid #e2e8f0; border-left: 3px solid var(--accent); padding: 6px 8px; border-radius: 2px; }
+  .kv-box { background: #fafafa; border: 1px solid #d4d4d4; border-left: 3px solid var(--ink); padding: 6px 8px; border-radius: 1px; }
   .kv-box .k { font-size: 11px; color: var(--muted); }
-  .kv-box .v { font-size: 13px; font-weight: 700; color: var(--text); font-family: "Consolas", monospace; }
+  .kv-box .v { font-size: 13px; font-weight: 700; color: var(--ink); font-family: "Consolas", monospace; }
 
-  .warn-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 7px 10px; border-radius: 3px; margin-top: 6px; font-weight: 600; }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .warn-box {
+    background: #f5f5f5; border: 1px solid #222222; border-left: 4px solid #000000;
+    color: #111111; padding: 7px 10px; border-radius: 1px; margin-top: 6px; font-weight: 600;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .mono { font-family: "Consolas", "SFMono-Regular", monospace; }
 </style>
 </head>
@@ -142,8 +165,8 @@
 <header>
   <div class="brand">
     <span>GeekLab 暖通社</span>
-    <span class="badge">v4.0 专业暖通焓湿图与工程计算工作站</span>
-    <span style="font-size:11px;color:#94a3b8;font-weight:400;">ASHRAE Hyland-Wexler 真实气体算法 · 国标 GB 50736 / GB 50176 / GB 50243</span>
+    <span class="badge">v5.0 工程工作站</span>
+    <span class="sub">Hyland-Wexler · GB 50736</span>
   </div>
   <nav>
     <button class="active" onclick="switchTab('psy', this)">焓湿图交互工作台</button>
@@ -175,7 +198,7 @@
           </div>
           <div class="form-row">
             <label>对应大气压 (kPa)</label>
-            <input type="text" id="patmOut" value="101.325" readonly style="background:#f8fafc;">
+            <input type="text" id="patmOut" value="101.325" readonly style="background:#f4f4f4;">
           </div>
         </div>
         <div class="form-row">
@@ -228,7 +251,7 @@
           <button class="btn" onclick="exportPNG()">导出高清 PNG 图</button>
           <button class="btn btn-sec" onclick="exportCSV()">导出过程表 CSV</button>
         </div>
-        <div style="font-size:11px;color:#64748b;margin-top:6px;">
+        <div style="font-size:11px;color:#555555;margin-top:6px;">
           提示：在右侧焓湿图上移动鼠标可实时读取 15 项湿空气物性；左键单击图面可直接钉入自定义状态点。
         </div>
       </div>
@@ -262,7 +285,7 @@
       </div>
 
       <div class="card" style="margin-top:10px;">
-        <h3><span id="procTitle">空调空气处理过程计算汇总</span><span id="procAltTag" style="font-size:11px;color:#64748b;">海拔 0m | 101.325 kPa</span></h3>
+        <h3><span id="procTitle">空调空气处理过程计算汇总</span><span id="procAltTag" style="font-size:11px;color:#555555;">海拔 0m | 101.325 kPa</span></h3>
         <div id="procWarnings"></div>
         <div class="summary-grid" id="procSummary"></div>
         <table>
@@ -358,7 +381,7 @@
     </div>
     <div class="card">
       <h3>制冷剂 lgP-h 压焓图与单级压缩制冷循环 (1-2-3-4)</h3>
-      <canvas id="phCanvas" width="980" height="540" style="border:1px solid #cbd5e1;background:#fff;"></canvas>
+      <canvas id="phCanvas" width="980" height="540" style="border:1px solid #111111;background:#fff;"></canvas>
       <table>
         <thead><tr><th>状态点</th><th>位置说明</th><th>温度 (℃)</th><th>压力 (kPa)</th><th>比焓 (kJ/kg)</th></tr></thead>
         <tbody id="cycleTableBody"></tbody>
@@ -528,8 +551,8 @@ function redrawChart(hoverPt) {
       const [x1, y1] = projectPt(tSat, d, mode, box);
       const [x2, y2] = projectPt(tMax, d, mode, box);
       ctx.beginPath();
-      ctx.strokeStyle = (d % 5 === 0) ? "#cbd5e1" : "#f1f5f9";
-      ctx.lineWidth = (d % 5 === 0) ? 1.0 : 0.7;
+      ctx.strokeStyle = (d % 5 === 0) ? "#c8c8c8" : "#ececec";
+      ctx.lineWidth = (d % 5 === 0) ? 0.95 : 0.65;
       ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     }
   }
@@ -540,16 +563,16 @@ function redrawChart(hoverPt) {
     const [x1, y1] = projectPt(t, 0, mode, box);
     const [x2, y2] = projectPt(t, dsat, mode, box);
     ctx.beginPath();
-    ctx.strokeStyle = (t % 5 === 0) ? "#cbd5e1" : "#f1f5f9";
-    ctx.lineWidth = (t % 5 === 0) ? 1.0 : 0.7;
+    ctx.strokeStyle = (t % 5 === 0) ? "#c8c8c8" : "#ececec";
+    ctx.lineWidth = (t % 5 === 0) ? 0.95 : 0.65;
     ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
   }
 
-  // 3. Constant Enthalpy lines (-10 to 130 step 5 kJ/kg)
+  // 3. Constant Enthalpy lines (-10 to 130 step 5 kJ/kg) — Monochrome dashed/solid ink
   for (let h = -10; h <= 130; h += 5) {
     ctx.beginPath();
-    ctx.strokeStyle = (h % 20 === 0) ? "rgba(217,119,6,0.55)" : "rgba(217,119,6,0.22)";
-    ctx.lineWidth = (h % 20 === 0) ? 1.0 : 0.7;
+    ctx.strokeStyle = (h % 20 === 0) ? "#666666" : "#bdbdbd";
+    ctx.lineWidth = (h % 20 === 0) ? 0.95 : 0.65;
     ctx.setLineDash(h % 20 === 0 ? [] : [4, 3]);
     let started = false, lastP = null;
     for (let d = 0; d <= dMax; d += 0.5) {
@@ -566,17 +589,17 @@ function redrawChart(hoverPt) {
     ctx.stroke();
     ctx.setLineDash([]);
     if (h % 20 === 0 && lastP) {
-      ctx.fillStyle = "#b45309";
+      ctx.fillStyle = "#333333";
       ctx.font = "10px Consolas, monospace";
       ctx.fillText("h=" + h, lastP[0] + 3, lastP[1] - 3);
     }
   }
 
-  // 4. Constant Specific Volume v lines (0.76..0.98)
+  // 4. Constant Specific Volume v lines (0.76..0.98) — Dotted neutral gray
   if (document.getElementById("chkVol").checked) {
-    ctx.strokeStyle = "rgba(124,58,237,0.35)";
-    ctx.lineWidth = 0.8;
-    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#888888";
+    ctx.lineWidth = 0.75;
+    ctx.setLineDash([2, 3]);
     for (let v = 0.76; v <= 0.99; v += 0.02) {
       ctx.beginPath();
       let started = false, labelP = null;
@@ -592,7 +615,7 @@ function redrawChart(hoverPt) {
       }
       ctx.stroke();
       if (labelP) {
-        ctx.fillStyle = "#6d28d9";
+        ctx.fillStyle = "#555555";
         ctx.font = "10px Consolas, monospace";
         ctx.fillText("v=" + v.toFixed(2), labelP[0] + 2, labelP[1] - 4);
       }
@@ -600,10 +623,11 @@ function redrawChart(hoverPt) {
     ctx.setLineDash([]);
   }
 
-  // 5. Constant Wet-Bulb lines (every 5 C)
+  // 5. Constant Wet-Bulb lines (every 5 C) — Dash-dot neutral gray
   if (document.getElementById("chkTwb").checked) {
-    ctx.strokeStyle = "rgba(13,148,136,0.35)";
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = "#9a9a9a";
+    ctx.lineWidth = 0.75;
+    ctx.setLineDash([6, 3, 2, 3]);
     for (let tw = -5; tw <= 35; tw += 5) {
       const dsat = dFromPw(hwPws(tw) * enhFactor(tw, patm), patm);
       if (dsat > dMax) continue;
@@ -613,16 +637,17 @@ function redrawChart(hoverPt) {
       const p2 = projectPt(tEnd, Math.max(0, (hSat - 1.006 * tEnd) / (2.501 + 0.00186 * tEnd)), mode, box);
       ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
     }
+    ctx.setLineDash([]);
   }
 
-  // 6. Standard Comfort & Data Center Overlays
-  function drawZone(t1, t2, r1, r2, fill, stroke, name) {
+  // 6. Standard Comfort & Data Center Overlays (Monochrome drafting envelopes)
+  function drawZone(t1, t2, r1, r2, fill, stroke, dash, name) {
     ctx.beginPath();
     let first = true;
     for (let t = t1; t <= t2 + 0.01; t += 0.5) {
       const d = dFromPw((r1 / 100) * hwPws(t) * enhFactor(t, patm), patm);
       const p = projectPt(t, d, mode, box);
-      if (first) { ctx.moveTo(p[0], p[1]); first = false; } else ctx.lineTo(p[0], p[1]);
+      if (first) { ctx.moveTo(p[0], p[1]); first = false; } else { ctx.lineTo(p[0], p[1]); }
     }
     for (let t = t2; t >= t1 - 0.01; t -= 0.5) {
       const d = dFromPw((r2 / 100) * hwPws(t) * enhFactor(t, patm), patm);
@@ -631,56 +656,59 @@ function redrawChart(hoverPt) {
     }
     ctx.closePath();
     ctx.fillStyle = fill; ctx.fill();
-    ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.setLineDash(dash || []);
+    ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.setLineDash([]);
     const tm = 0.5 * (t1 + t2), rm = 0.5 * (r1 + r2);
     const dm = dFromPw((rm / 100) * hwPws(tm) * enhFactor(tm, patm), patm);
     const pm = projectPt(tm, dm, mode, box);
-    ctx.fillStyle = stroke; ctx.font = "bold 11px Microsoft YaHei, sans-serif";
+    ctx.fillStyle = "#111111"; ctx.font = "bold 10.5px Microsoft YaHei, sans-serif";
     ctx.textAlign = "center"; ctx.fillText(name, pm[0], pm[1] + 4); ctx.textAlign = "left";
   }
 
   if (document.getElementById("chkComfort").checked) {
-    drawZone(24, 26, 40, 60, "rgba(22,163,74,0.16)", "#15803d", "GB夏舒适区");
-    drawZone(20, 24, 30, 60, "rgba(2,132,199,0.14)", "#0369a1", "GB冬舒适区");
+    drawZone(24, 26, 40, 60, "rgba(0,0,0,0.08)", "#111111", [], "GB夏舒适区");
+    drawZone(20, 24, 30, 60, "rgba(0,0,0,0.04)", "#444444", [5, 3], "GB冬舒适区");
   }
   if (document.getElementById("chkAshrae55").checked) {
-    drawZone(22.5, 26.8, 30, 65, "rgba(234,88,12,0.13)", "#c2410c", "ASHRAE 55");
+    drawZone(22.5, 26.8, 30, 65, "rgba(0,0,0,0.05)", "#333333", [3, 2], "ASHRAE 55");
   }
   if (document.getElementById("chkDC").checked) {
-    drawZone(18, 27, 20, 60, "rgba(147,51,234,0.13)", "#7e22ce", "TC9.9数据中心推荐区");
+    drawZone(18, 27, 20, 60, "rgba(0,0,0,0.04)", "#222222", [7, 3, 2, 3], "TC9.9数据中心推荐区");
   }
 
-  // 7. Constant RH curves 10%..100%
+  // 7. Constant RH curves 10%..100% — Publication monochrome ink
   for (let rh = 10; rh <= 100; rh += 10) {
     ctx.beginPath();
-    ctx.strokeStyle = (rh === 100) ? "#0f172a" : "#0284c7";
-    ctx.lineWidth = (rh === 100) ? 2.2 : 1.0;
+    ctx.strokeStyle = (rh === 100) ? "#000000" : "#555555";
+    ctx.lineWidth = (rh === 100) ? 2.1 : 0.95;
     let started = false, lblPt = null;
     for (let t = tMin; t <= tMax; t += 0.5) {
       const d = dFromPw((rh / 100) * hwPws(t) * enhFactor(t, patm), patm);
       if (d <= dMax + 0.1) {
         const p = projectPt(t, Math.min(dMax, d), mode, box);
-        if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else ctx.lineTo(p[0], p[1]);
+        if (!started) { ctx.moveTo(p[0], p[1]); started = true; } else { ctx.lineTo(p[0], p[1]); }
         if (Math.abs(t - 34) < 0.3 || (rh >= 70 && Math.abs(t - 24) < 0.3)) lblPt = p;
       }
     }
     ctx.stroke();
     if (lblPt && rh < 100) {
-      ctx.fillStyle = "#0369a1"; ctx.font = "bold 10px Consolas, monospace";
+      ctx.fillStyle = "#222222"; ctx.font = "bold 10px Consolas, monospace";
       ctx.fillText(rh + "%", lblPt[0] + 2, lblPt[1] - 3);
     }
   }
 
-  // 8. Active HVAC Air-Handling Process Curves & Arrows
+  // 8. Active HVAC Air-Handling Process Curves & Arrows (Bold black engineering ink)
   if (LAST_PROC && LAST_PROC.points) {
     const ptMap = {};
     LAST_PROC.points.forEach(pp => { ptMap[pp.state.label] = pp.state; });
-    (LAST_PROC.segments || []).forEach(seg => {
+    (LAST_PROC.segments || []).forEach((seg, idx) => {
       const s1 = ptMap[seg.from], s2 = ptMap[seg.to];
       if (!s1 || !s2) return;
       ctx.beginPath();
-      ctx.strokeStyle = seg.color || "#dc2626";
-      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash(idx === 0 ? [7, 4] : []);
       const p1 = projectPt(s1.tdb, s1.d, mode, box);
       const p2 = projectPt(s2.tdb, s2.d, mode, box);
       if (seg.curved) {
@@ -696,12 +724,13 @@ function redrawChart(hoverPt) {
         ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
       }
       ctx.stroke();
+      ctx.setLineDash([]);
       // Midpoint arrow
       const mx = 0.5 * (p1[0] + p2[0]), my = 0.5 * (p1[1] + p2[1]);
       const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
-      ctx.fillStyle = seg.color || "#dc2626";
+      ctx.fillStyle = "#000000";
       ctx.beginPath();
-      ctx.moveTo(mx + 6*Math.cos(ang), my + 6*Math.sin(ang));
+      ctx.moveTo(mx + 7*Math.cos(ang), my + 7*Math.sin(ang));
       ctx.lineTo(mx - 6*Math.cos(ang - 0.45), my - 6*Math.sin(ang - 0.45));
       ctx.lineTo(mx - 6*Math.cos(ang + 0.45), my - 6*Math.sin(ang + 0.45));
       ctx.closePath(); ctx.fill();
@@ -710,39 +739,47 @@ function redrawChart(hoverPt) {
     LAST_PROC.points.forEach(pp => {
       const st = pp.state;
       const [x, y] = projectPt(st.tdb, st.d, mode, box);
-      ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#dc2626"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#000000"; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = "#ffffff"; ctx.stroke();
-      ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Microsoft YaHei, sans-serif";
-      ctx.fillText(st.label + " (" + st.tdb.toFixed(1) + "℃/" + st.rh.toFixed(0) + "%)", x + 8, y - 5);
+      const lbl = st.label + " (" + st.tdb.toFixed(1) + "℃/" + st.rh.toFixed(0) + "%)";
+      ctx.font = "bold 11.5px Microsoft YaHei, sans-serif";
+      const tw = ctx.measureText(lbl).width;
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.fillRect(x + 7, y - 16, tw + 6, 15);
+      ctx.strokeStyle = "#111111"; ctx.lineWidth = 0.6;
+      ctx.strokeRect(x + 7, y - 16, tw + 6, 15);
+      ctx.fillStyle = "#000000";
+      ctx.fillText(lbl, x + 10, y - 4);
     });
   }
 
-  // 9. User Pinned Custom Points
+  // 9. User Pinned Custom Points (Double-ring monochrome marker)
   PINNED_POINTS.forEach(st => {
     const [x, y] = projectPt(st.tdb, st.d, mode, box);
-    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
-    ctx.fillStyle = "#7c3aed"; ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = "#5b21b6"; ctx.font = "bold 11px Consolas, monospace";
-    ctx.fillText(st.label + " (" + st.tdb.toFixed(1) + "℃)", x + 7, y + 4);
+    ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = "#000000"; ctx.lineWidth = 2.0; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#000000"; ctx.fill();
+    ctx.fillStyle = "#111111"; ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillText(st.label + " (" + st.tdb.toFixed(1) + "℃)", x + 8, y + 4);
   });
 
   // 10. SHR Protractor Mini-Overlay
   if (document.getElementById("chkProtractor").checked) {
     const cx = box.l + 68, cy = box.t + 68, rad = 46;
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
     ctx.beginPath(); ctx.arc(cx, cy, rad + 8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 10px Consolas"; ctx.textAlign = "center";
+    ctx.strokeStyle = "#222222"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = "#111111"; ctx.font = "bold 10px Consolas"; ctx.textAlign = "center";
     ctx.fillText("SHR 量角器", cx, cy - rad - 11);
     [1.0, 0.8, 0.6, 0.4, 0.2].forEach(shr => {
-      // Approximate angle for visual SHR guide
       const a = (1 - shr) * 1.15;
       ctx.beginPath(); ctx.moveTo(cx, cy);
       ctx.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
-      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = "#0369a1"; ctx.font = "9px Consolas";
+      ctx.strokeStyle = "#333333"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#111111"; ctx.font = "9px Consolas";
       ctx.fillText(shr.toFixed(1), cx + (rad + 2) * Math.cos(a), cy + (rad + 2) * Math.sin(a) + 3);
     });
     ctx.textAlign = "left";
@@ -750,7 +787,7 @@ function redrawChart(hoverPt) {
 
   // 11. Hover crosshair
   if (hoverPt) {
-    ctx.strokeStyle = "rgba(15,23,42,0.45)";
+    ctx.strokeStyle = "rgba(0,0,0,0.45)";
     ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(hoverPt[0], box.t); ctx.lineTo(hoverPt[0], box.h - box.b); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(box.l, hoverPt[1]); ctx.lineTo(box.w - box.r, hoverPt[1]); ctx.stroke();
@@ -760,14 +797,14 @@ function redrawChart(hoverPt) {
   ctx.restore();
 
   // Frame border & axes ticks outside clip
-  ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.5;
   ctx.strokeRect(box.l, box.t, box.w - box.l - box.r, box.h - box.t - box.b);
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Microsoft YaHei, sans-serif";
+  ctx.fillStyle = "#111111"; ctx.font = "bold 13px Microsoft YaHei, sans-serif";
   const titleStr = (mode === "gb_id" ? "中国国标 135° 斜角湿空气焓湿图 (i-d)" : "ASHRAE 正交湿空气焓湿图 (t-d)")
                  + `  |  海拔 ${alt.toFixed(0)} m  |  大气压 ${patm.toFixed(2)} kPa`;
   ctx.fillText(titleStr, box.l, 22);
 
-  ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#334155";
+  ctx.font = "11px Consolas, monospace"; ctx.fillStyle = "#222222";
   if (mode === "ashrae") {
     for (let t = -10; t <= 50; t += 5) {
       const [x] = projectPt(t, 0, mode, box);
@@ -1066,7 +1103,7 @@ function drawPhDiagram(data) {
   const toY = p => H - B - ((Math.log10(p) - lpMin) / (lpMax - lpMin)) * (H - T - B);
 
   // Log-P grid lines
-  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "11px Consolas"; ctx.fillStyle = "#475569";
+  ctx.strokeStyle = "#dcdcdc"; ctx.lineWidth = 0.9; ctx.font = "11px Consolas"; ctx.fillStyle = "#444444";
   [50, 100, 200, 500, 1000, 2000, 3000, 5000, 10000].forEach(p => {
     if (Math.log10(p) >= lpMin && Math.log10(p) <= lpMax) {
       const y = toY(p);
@@ -1080,30 +1117,30 @@ function drawPhDiagram(data) {
     ctx.fillText(h, x - 12, H - B + 16);
   }
 
-  // Saturation dome
+  // Saturation dome (Monochrome heavy ink + soft neutral tint)
   ctx.beginPath();
   dome.forEach((d, i) => { const x = toX(d.hf), y = toY(d.p_kpa); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
   for (let i = dome.length - 1; i >= 0; i--) ctx.lineTo(toX(dome[i].hg), toY(dome[i].p_kpa));
-  ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.2; ctx.stroke();
-  ctx.fillStyle = "rgba(2,132,199,0.08)"; ctx.fill();
+  ctx.strokeStyle = "#222222"; ctx.lineWidth = 2.0; ctx.stroke();
+  ctx.fillStyle = "rgba(0,0,0,0.05)"; ctx.fill();
 
-  // Cycle 1->2->3->4->1
+  // Cycle 1->2->3->4->1 (Bold black engineering cycle)
   const cyc = data.cycle;
   ctx.beginPath();
   cyc.forEach((p, i) => { const x = toX(p.h_kjkg), y = toY(p.p_kpa); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
   ctx.closePath();
-  ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2.8; ctx.stroke();
+  ctx.strokeStyle = "#000000"; ctx.lineWidth = 2.6; ctx.stroke();
   cyc.forEach(p => {
     const x = toX(p.h_kjkg), y = toY(p.p_kpa);
-    ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#dc2626"; ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 12px Consolas";
+    ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = "#000000"; ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#111111"; ctx.font = "bold 12px Consolas";
     ctx.fillText(`${p.id} (${p.t_c}℃)`, x + 8, y - 5);
   });
 
-  ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4; ctx.strokeRect(L, T, W - L - R, H - T - B);
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 13px Microsoft YaHei";
+  ctx.strokeStyle = "#111111"; ctx.lineWidth = 1.5; ctx.strokeRect(L, T, W - L - R, H - T - B);
+  ctx.fillStyle = "#111111"; ctx.font = "bold 13px Microsoft YaHei";
   ctx.fillText(`${data.refrigerant.code} lgP-h 压焓图 | 蒸发 ${data.t_evap}℃ / 冷凝 ${data.t_cond}℃ | COP=${data.cop_cool}`, L, 20);
   ctx.fillText("比焓 h (kJ/kg)", W / 2 - 40, H - 8);
 }
@@ -1158,11 +1195,11 @@ async function calcPipeBalanceAPI() {
   const r = await (await fetch("/api/pipe-balance", { method: "POST", body: JSON.stringify({ is_hot: isHot, branches: DEFAULT_BRANCHES }) })).json();
   document.getElementById("pipeBalBody").innerHTML = r.branches.map((b, idx) => {
     const src = DEFAULT_BRANCHES[idx];
-    return `<tr><td>${b.name}</td><td>${b.flow_m3h}</td><td>DN${b.dn}</td><td>${src.len_m}</td><td>${src.zeta}</td><td>${src.equip_kpa}</td><td>${b.v_ms}</td><td>${b.rm_pam}</td><td><b>${b.dp_kpa}</b></td><td>${b.excess_kpa}</td><td><b>${b.kv_req}</b></td><td style="color:${b.status.includes('需设') ? '#dc2626' : '#15803d'};font-weight:700;">${b.status}</td></tr>`;
+    return `<tr><td>${b.name}</td><td>${b.flow_m3h}</td><td>DN${b.dn}</td><td>${src.len_m}</td><td>${src.zeta}</td><td>${src.equip_kpa}</td><td>${b.v_ms}</td><td>${b.rm_pam}</td><td><b>${b.dp_kpa}</b></td><td>${b.excess_kpa}</td><td><b>${b.kv_req}</b></td><td style="color:#111111;font-weight:${b.status.includes('需设') ? '700;text-decoration:underline' : '600'};">${b.status}</td></tr>`;
   }).join("");
   document.getElementById("pipeBalSummary").innerHTML =
     `最不利环路阻力 = ${r.dp_max_kpa} kPa | 最大水力不平衡率 = ${r.unbalance}% -> ` +
-    (r.gb50736_pass ? `<span style="color:#15803d;">符合 GB 50736 <=15% 要求</span>` : `<span style="color:#dc2626;">超过 15% 限值，须按上表 Kv 值增设静态/动态水力平衡阀!</span>`);
+    (r.gb50736_pass ? `<span style="color:#111111;">[合格] 符合 GB 50736 <=15% 要求</span>` : `<span style="color:#000000;text-decoration:underline;">[超限] 超过 15% 限值，须按上表 Kv 值增设静态/动态水力平衡阀</span>`);
 }
 
 function switchTab(id, btn) {

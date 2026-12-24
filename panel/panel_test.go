@@ -27,8 +27,8 @@ func TestCatalogCompletenessAndUniqueness(t *testing.T) {
 			total++
 		}
 	}
-	if total != 182 {
-		t.Fatalf("expected 182 unique commands, got %d", total)
+	if total != 222 {
+		t.Fatalf("expected 222 unique commands, got %d", total)
 	}
 	for _, fav := range FavoriteCommands {
 		if _, ok := seen[fav.Code]; !ok {
@@ -54,6 +54,11 @@ func TestFilterCatalog(t *testing.T) {
 		{"换算", "DWHS"},
 		{"AI", "HVAI"},
 		{"焓湿", "HXTU"},
+		{"线长", "XJCC"},
+		{"留洞", "FGLD"},
+		{"碰撞", "FGPZ"},
+		{"扬程", "SGYL"},
+		{"提资", "GCTZ"},
 	}
 	for _, tc := range cases {
 		res := FilterCatalog(groups, tc.query)
@@ -71,7 +76,7 @@ func TestFilterCatalog(t *testing.T) {
 }
 
 func TestAIAgentNaturalLanguageRouting(t *testing.T) {
-	// Verify all 6 user-specified natural-language prompts + core HVAC prompts route cleanly offline
+	// Verify all 6 user-specified natural-language prompts + core & v5.0 HVAC prompts route cleanly offline
 	cases := []struct {
 		prompt  string
 		wantCmd string
@@ -88,6 +93,10 @@ func TestAIAgentNaturalLanguageRouting(t *testing.T) {
 		{"检查一下设计说明有没有错别字和废止规范", "WZCT"},
 		{"算一下冷机节能改造投资回收期", "JNJS"},
 		{"冷吨和kW单位换算", "DWHS"},
+		{"统计一下选中风管的总长度", "XJCC"},
+		{"帮我算穿墙留洞尺寸并出提资表", "FGLD"},
+		{"扫描风管和水管的管综碰撞点", "FGPZ"},
+		{"生成水泵扬程计算书", "SGYL"},
 	}
 	for _, tc := range cases {
 		plan := ParseNaturalIntent(tc.prompt)

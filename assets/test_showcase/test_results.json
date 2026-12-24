@@ -1,0 +1,207 @@
+{
+  "version": "5.0.0",
+  "cases": [
+    {
+      "id": "CASE-01",
+      "drawing": "08_开源实测商业综合体暖通施工图_GrandMall_M100_GF.dxf",
+      "source": "GitHub ajisrawi/grand-mall-mep-elv-bim (M-100_GF.dxf)",
+      "commands": [
+        "DTCL",
+        "XJCC",
+        "FGPZ"
+      ],
+      "entities_total": 292,
+      "layers_total": 7,
+      "layer_lengths": {
+        "A-GLAZ": {
+          "count": 11,
+          "total_len": 188.0
+        },
+        "A-WALL": {
+          "count": 61,
+          "total_len": 1230.0
+        },
+        "HVAC-AHU": {
+          "count": 8,
+          "total_len": 28.0
+        },
+        "HVAC-CHWR": {
+          "count": 24,
+          "total_len": 282.7
+        },
+        "HVAC-CHWS": {
+          "count": 24,
+          "total_len": 289.1
+        },
+        "HVAC-FCU": {
+          "count": 64,
+          "total_len": 57.6
+        },
+        "HVAC-SA": {
+          "count": 48,
+          "total_len": 311.4
+        }
+      },
+      "clashes_detected": 12,
+      "image": "case01_grandmall_dtcl_xjcc_fgpz.png"
+    },
+    {
+      "id": "CASE-02",
+      "drawing": "08_开源实测商业综合体暖通施工图_GrandMall_M100_GF.dxf vs 09_开源实测商业综合体暖通一层平面_GrandMall_M101_L1.dxf",
+      "source": "GitHub ajisrawi/grand-mall-mep-elv-bim",
+      "commands": [
+        "DTDB"
+      ],
+      "old_lines": 240,
+      "new_lines": 289,
+      "unchanged": 224,
+      "added": 65,
+      "deleted": 64,
+      "image": "case02_grandmall_diff_DTDB.png"
+    },
+    {
+      "id": "CASE-03",
+      "drawing": "01_开源实测建筑平面底图_GitHub_floorplan.dxf",
+      "source": "GitHub jscad/sample-files (floorplan.dxf, 1.09 MB)",
+      "commands": [
+        "JHTJ",
+        "DTQL",
+        "DTWZS",
+        "DTCL",
+        "PLJD"
+      ],
+      "entities_before": 967,
+      "entities_after_clean": 495,
+      "entities_removed": 472,
+      "poly_verts_before": 377,
+      "poly_verts_after": 370,
+      "entity_types": {
+        "TEXT": 89,
+        "DIMENSION": 63,
+        "LWPOLYLINE": 124,
+        "LINE": 624,
+        "CIRCLE": 9,
+        "LEADER": 6,
+        "MTEXT": 9,
+        "HATCH": 13,
+        "INSERT": 10,
+        "ARC": 20
+      },
+      "image": "case03_floorplan_dtql_jhtj.png"
+    },
+    {
+      "id": "CASE-04",
+      "drawing": "02_开源实测公寓户型平面_GitHub_apartment.dxf",
+      "source": "GitHub storytold/cadcraft (apartment.dxf)",
+      "commands": [
+        "FJSB",
+        "MJLE",
+        "FHJS"
+      ],
+      "rooms": [
+        {
+          "name": "客厅餐厅 (Living/Dining)",
+          "type": "餐厅",
+          "area_m2": 51.68,
+          "height_m": 3.0,
+          "vol_m3": 155.0,
+          "qc_kw": 9.56,
+          "qh_kw": 4.91,
+          "air_m3h": 517.0
+        },
+        {
+          "name": "主卧室 (Bedroom)",
+          "type": "客房卧室",
+          "area_m2": 22.56,
+          "height_m": 3.0,
+          "vol_m3": 67.7,
+          "qc_kw": 2.14,
+          "qh_kw": 1.58,
+          "air_m3h": 45.0
+        },
+        {
+          "name": "卫生间 (Toilet/WC)",
+          "type": "卫生间",
+          "area_m2": 12.69,
+          "height_m": 3.0,
+          "vol_m3": 38.1,
+          "qc_kw": 0.0,
+          "qh_kw": 0.76,
+          "air_m3h": 381.0
+        }
+      ],
+      "total_area_m2": 86.93,
+      "total_qc_kw": 11.7,
+      "total_qh_kw": 7.25,
+      "csv": "实测输出_房间面积与负荷统计表.csv",
+      "image": "case04_apartment_fjsb_rooms.png"
+    },
+    {
+      "id": "CASE-05",
+      "drawing": "10_开源实测中国建筑暖通图纸_CN_DWG_99DDCF.dxf + 07_开源实测暖通设备机房图_BIM_equipment.dxf",
+      "source": "GitHub tomatoparkdao/registered-architect & LYUml/building-services-bim-agent",
+      "commands": [
+        "WZDC",
+        "EXGX",
+        "BHCP",
+        "BHJC",
+        "WZCT",
+        "STJC"
+      ],
+      "cn_entities": 559,
+      "cn_texts_exported": 99,
+      "eq_tags_recognized": [
+        "U01",
+        "U02",
+        "U03"
+      ],
+      "seq_check_sample": {
+        "dups": [
+          2
+        ],
+        "missing": [
+          3,
+          5
+        ]
+      },
+      "typo_hits_sample": 3,
+      "csv": "实测输出_CAD文字带句柄导出.csv",
+      "image": "case05_cndwg_audit_bhcp_bhjc.png"
+    },
+    {
+      "id": "CASE-06",
+      "drawing": "03_开源实测暖通风系统图_ConduitCAD_hvac_air.dxf + 04_开源实测暖通水系统图_ConduitCAD_hvac_hydronic.dxf",
+      "source": "GitHub wieslawsoltes/ConduitCAD",
+      "commands": [
+        "FGYL",
+        "SGYL",
+        "FGLD",
+        "FKXH",
+        "PYFQ",
+        "GCTZ",
+        "HVAI"
+      ],
+      "duct_loop": {
+        "length_m": 48.0,
+        "total_pa": 182.0,
+        "fan_pa": 209.0
+      },
+      "pipe_loop": {
+        "length_m": 168.0,
+        "total_kpa": 142.8,
+        "pump_head_m": 16.0
+      },
+      "opening_1000x500": [
+        1250,
+        750
+      ],
+      "diffuser_800m3h": {
+        "neck_mm": 250,
+        "v_ms": 3.56,
+        "throw_m": 2.7
+      },
+      "csv": "实测输出_风管水系统计算书.csv",
+      "image": "case06_schematics_fgyl_sgyl_ai.png"
+    }
+  ]
+}

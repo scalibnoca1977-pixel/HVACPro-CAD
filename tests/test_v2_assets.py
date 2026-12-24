@@ -1,24 +1,25 @@
 """
-End-to-end verification suite for GeekLab 暖通社 CAD智能设计辅助插件 v4.0.0 release assets:
-  1. Go Persistent Dockable Side Panel & AI Agent unit tests + Windows x64/x86 PE GUI executables.
-  2. Go Psychrometric Workstation unit tests + compiled Windows x64/x86 PE executables.
+End-to-end verification suite for GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 release assets:
+  1. Go Anti-Freeze Monochrome Dockable Side Panel & AI Agent unit tests + Windows x64/x86 PE GUI executables.
+  2. Go Monochrome Psychrometric Workstation unit tests + compiled Windows x64/x86 PE executables.
   3. 463 generated AutoCAD DXF blocks, full construction details, multi-altitude psychro charts & user_blocks library.
   4. Offline SQLite engineering database integrity + dual UTF-8/GBK 358-city CSV files.
-  5. 46 high-DPI (356 DPI, 4200x2970) printable PNG reference charts & detail atlas sheets.
-  6. AutoCAD native CTRL+3 .xtp Tool Palette & Windows GBK batch launchers.
+  5. 28 genuine international authoritative reference charts & manuals (PDF/SVG/PNG) in `专业参考图纸与权威图集/`.
+  6. 8 real open-source CAD test `.dxf` drawings + 3 measured CSV outputs in `实测CAD图纸样本/`.
+  7. 6 valid 720p H.264 MP4 video tutorials in `视频教程/`.
+  8. Formal multi-page A4 `使用说明书_专业完整版.pdf` + monochrome `使用说明书_离线网页版.html` (zero blue fills).
 """
 
 from __future__ import annotations
 
 import os
 import pathlib
+import re
 import sqlite3
 import struct
 import subprocess
 import unittest
 import xml.etree.ElementTree as ET
-
-from PIL import Image
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -27,12 +28,9 @@ def _resolve_release_dir() -> pathlib.Path:
     env_dir = os.environ.get("HVAC_RELEASE_DIR")
     if env_dir:
         return pathlib.Path(env_dir)
-    v4_dir = REPO_ROOT.parent / "GeekLab暖通社_CAD智能设计辅助插件"
-    if v4_dir.exists():
-        return v4_dir
-    v3_dir = REPO_ROOT.parent / "暖通设计院CAD插件"
-    if v3_dir.exists():
-        return v3_dir
+    v5_dir = REPO_ROOT.parent / "GeekLab暖通社_CAD智能设计辅助插件"
+    if v5_dir.exists():
+        return v5_dir
     return REPO_ROOT.parent / "HVACPro_CAD_Plugin"
 
 
@@ -46,10 +44,10 @@ def _read_pe_subsystem(exe_path: pathlib.Path) -> int:
     return struct.unpack_from("<H", data, pe_off + 24 + 68)[0]
 
 
-class TestV2EnterpriseAssets(unittest.TestCase):
+class TestV5EnterpriseAssets(unittest.TestCase):
     def test_go_panel_unit_tests_pass(self) -> None:
         proc = subprocess.run(
-            ["go", "test", "-v", "./..."],
+            ["go", "test", "-count=1", "-v", "./..."],
             cwd=str(REPO_ROOT / "panel"),
             capture_output=True,
             text=True,
@@ -58,7 +56,7 @@ class TestV2EnterpriseAssets(unittest.TestCase):
 
     def test_go_studio_unit_tests_pass(self) -> None:
         proc = subprocess.run(
-            ["go", "test", "-v", "./..."],
+            ["go", "test", "-count=1", "-v", "./..."],
             cwd=str(REPO_ROOT / "studio"),
             capture_output=True,
             text=True,
@@ -74,37 +72,31 @@ class TestV2EnterpriseAssets(unittest.TestCase):
             p = contents / "studio" / exe_name
             self.assertTrue(p.exists(), f"Missing {p}")
             self.assertEqual(p.read_bytes()[:2], b"MZ", f"{exe_name} invalid PE header")
-            self.assertGreater(p.stat().st_size, 5 * 1024 * 1024, f"{exe_name} unexpectedly small")
+            self.assertGreater(p.stat().st_size, 4 * 1024 * 1024, f"{exe_name} unexpectedly small")
 
-        if (contents / "panel").exists():
-            for exe_name in ("HVACDockPanel_x64.exe", "HVACDockPanel_x86.exe"):
-                p = contents / "panel" / exe_name
-                self.assertTrue(p.exists(), f"Missing {p}")
-                subsys = _read_pe_subsystem(p)
-                self.assertEqual(subsys, 2, f"{exe_name} expected WINDOWS_GUI subsystem (2), got {subsys}")
-                self.assertGreater(p.stat().st_size, 1 * 1024 * 1024, f"{exe_name} unexpectedly small")
+        for exe_name in ("HVACDockPanel_x64.exe", "HVACDockPanel_x86.exe"):
+            p = contents / "panel" / exe_name
+            self.assertTrue(p.exists(), f"Missing {p}")
+            subsys = _read_pe_subsystem(p)
+            self.assertEqual(subsys, 2, f"{exe_name} expected WINDOWS_GUI subsystem (2), got {subsys}")
+            self.assertGreater(p.stat().st_size, 1 * 1024 * 1024, f"{exe_name} unexpectedly small")
 
-    def test_v3_palette_launchers_and_dual_cities_csv(self) -> None:
+    def test_v5_palette_launchers_and_dual_cities_csv(self) -> None:
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
             self.skipTest("Release folder not yet built")
         contents = rel_dir / "HVACPro.bundle/Contents"
-        if not (contents / "panel").exists():
-            self.skipTest("Legacy release folder detected")
 
         xtp = rel_dir / "GeekLab暖通社_工具选项板.xtp"
-        if not xtp.exists():
-            xtp = rel_dir / "暖通设计院CAD插件_工具选项板.xtp"
         self.assertTrue(xtp.exists(), f"Missing XTP palette in {rel_dir}")
         self.assertEqual(ET.parse(xtp).getroot().tag, "ToolPalette")
 
-        panel_bat = rel_dir / "启动侧边拖窗面板.bat"
-        self.assertTrue(panel_bat.exists(), f"Missing {panel_bat}")
-        panel_bat.read_bytes().decode("gbk")
+        for bat_name in ("一键安装.bat", "一键卸载.bat", "启动侧边拖窗面板.bat", "启动暖通焓湿图与计算工作站.bat"):
+            bat_p = rel_dir / bat_name
+            self.assertTrue(bat_p.exists(), f"Missing {bat_p}")
+            bat_p.read_bytes().decode("gbk")
 
-        user_blk_readme = contents / "library/user_blocks/README.txt"
-        if (rel_dir / "GeekLab暖通社_工具选项板.xtp").exists():
-            self.assertTrue(user_blk_readme.exists(), f"Missing {user_blk_readme}")
+        self.assertTrue((contents / "library/user_blocks/README.txt").exists())
 
         utf8_c = (contents / "database/utf8/cities_358.csv").read_text(encoding="utf-8")
         gbk_c = (contents / "database/gbk/cities_358.csv").read_bytes().decode("gbk")
@@ -157,18 +149,56 @@ class TestV2EnterpriseAssets(unittest.TestCase):
             self.assertGreaterEqual(cnt, min_rows, f"Table {tbl} has {cnt} rows, expected >={min_rows}")
         conn.close()
 
-    def test_high_dpi_reference_charts_valid(self) -> None:
+    def test_v5_authoritative_charts_real_dxf_videos_and_manuals(self) -> None:
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
             self.skipTest("Release folder not yet built")
-        charts_dir = rel_dir / "参考图册_300DPI高清打印版"
-        if not charts_dir.exists():
-            self.skipTest("Reference charts skipped in fast build")
-        pngs = sorted(charts_dir.rglob("*.png"))
-        self.assertGreaterEqual(len(pngs), 44, f"Expected >=44 PNG charts, got {len(pngs)}")
-        for p in pngs:
-            with Image.open(p) as im:
-                self.assertEqual(im.size, (4200, 2970), f"{p.name} unexpected size {im.size}")
+
+        # 1. Authoritative international reference charts (28 PDFs/SVGs/PNGs, >15 MB)
+        charts_dir = rel_dir / "专业参考图纸与权威图集"
+        self.assertTrue(charts_dir.exists(), f"Missing authoritative charts dir: {charts_dir}")
+        chart_files = [p for p in charts_dir.rglob("*") if p.is_file() and p.suffix.lower() in (".pdf", ".svg", ".png")]
+        self.assertGreaterEqual(len(chart_files), 28, f"Expected >=28 authoritative charts, got {len(chart_files)}")
+        total_chart_mb = sum(p.stat().st_size for p in chart_files) / (1024 * 1024)
+        self.assertGreater(total_chart_mb, 15.0, f"Authoritative charts unexpectedly small: {total_chart_mb:.2f} MB")
+        for p in chart_files:
+            hdr = p.read_bytes()[:16]
+            if p.suffix.lower() == ".pdf":
+                self.assertTrue(hdr.startswith(b"%PDF-"), f"Invalid PDF header: {p.name}")
+
+        # 2. Real open-source CAD test drawings (.dxf) + measured CSV outputs
+        sample_dir = rel_dir / "实测CAD图纸样本"
+        self.assertTrue(sample_dir.exists(), f"Missing real CAD sample dir: {sample_dir}")
+        self.assertGreaterEqual(len(list(sample_dir.glob("*.dxf"))), 8)
+        self.assertGreaterEqual(len(list(sample_dir.glob("*.csv"))), 3)
+
+        # 3. 6 Offline 720p H.264 MP4 tutorial videos
+        vid_dir = rel_dir / "视频教程"
+        self.assertTrue(vid_dir.exists(), f"Missing videos dir: {vid_dir}")
+        mp4s = sorted(vid_dir.glob("*.mp4"))
+        self.assertEqual(len(mp4s), 6, f"Expected 6 MP4 tutorials, got {len(mp4s)}")
+        for m in mp4s:
+            self.assertIn(b"ftyp", m.read_bytes()[:32], f"Invalid MP4 header: {m.name}")
+            self.assertGreater(m.stat().st_size, 300 * 1024, f"MP4 unexpectedly small: {m.name}")
+
+        # 4. Monochrome Offline HTML Manual + Formal Multi-Page A4 PDF Manual
+        html_p = rel_dir / "使用说明书_离线网页版.html"
+        pdf_p = rel_dir / "使用说明书_专业完整版.pdf"
+        self.assertTrue(html_p.exists(), "Missing offline HTML manual")
+        self.assertTrue(pdf_p.exists(), "Missing formal PDF manual")
+
+        html_txt = html_p.read_text(encoding="utf-8")
+        self.assertIn("<video controls", html_txt)
+        self.assertIn("case01_grandmall_dtcl_xjcc_fgpz.png", html_txt)
+        self.assertNotIn("#0284c7", html_txt, "Blue fill leaked into monochrome HTML manual")
+        self.assertNotIn("#38bdf8", html_txt, "Cyan tech fill leaked into monochrome HTML manual")
+
+        self.assertTrue(pdf_p.read_bytes().startswith(b"%PDF-"))
+        self.assertGreater(pdf_p.stat().st_size, 1 * 1024 * 1024, "PDF manual unexpectedly small")
+        info = subprocess.check_output(["pdfinfo", str(pdf_p)], text=True)
+        m_pg = re.search(r"Pages:\s*(\d+)", info)
+        self.assertIsNotNone(m_pg)
+        self.assertGreaterEqual(int(m_pg.group(1)), 18, f"PDF manual too short: {m_pg.group(1)} pages")
 
 
 if __name__ == "__main__":

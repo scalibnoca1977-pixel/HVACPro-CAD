@@ -229,6 +229,78 @@ func ParseNaturalIntent(prompt string) *AIPlan {
 			Summary: "计算排烟量、补风量、最小清晰高度与单口Vmax",
 			Source:  "local",
 		}
+	case containsAny(low, "线长", "总长度", "管线长度", "zcd"):
+		return &AIPlan{
+			Command: "XJCC",
+			Title:   "分图层管线长度自动汇总统计与导出CSV",
+			Risk:    "只读统计 · 可插表/CSV",
+			Summary: "统计选中直线/多段线/弧长按图层输出汇总表",
+			Source:  "local",
+		}
+	case containsAny(low, "留洞", "孔洞", "穿墙洞"):
+		return &AIPlan{
+			Command: "FGLD",
+			Title:   "风管/水管穿墙穿板预留孔洞生成与提资表",
+			Risk:    "绘图生成 · 可导出CSV",
+			Summary: "自动按保温层余量圆整留洞尺寸并出提资表",
+			Source:  "local",
+		}
+	case containsAny(low, "管综", "碰撞", "冲突"):
+		return &AIPlan{
+			Command: "FGPZ",
+			Title:   "机电管综平面交叉碰撞扫描与核查表",
+			Risk:    "只读扫描 · 标圈出表",
+			Summary: "检测风管与水管/桥架交叉点并自动标圈",
+			Source:  "local",
+		}
+	case containsAny(low, "最不利环路", "风管计算书", "风管阻力"):
+		return &AIPlan{
+			Command: "FGYL",
+			Title:   "风管系统最不利环路详细阻力计算书",
+			Risk:    "工程计算 · 可插表/CSV",
+			Summary: "计算各段沿程/局阻并给出含15%富裕风机全压",
+			Source:  "local",
+		}
+	case containsAny(low, "扬程", "水泵扬程", "水管计算书"):
+		return &AIPlan{
+			Command: "SGYL",
+			Title:   "空调水系统最不利环路与水泵扬程计算书",
+			Risk:    "工程计算 · 可插表/CSV",
+			Summary: "汇总管段压降、主机末端压降与1.1安全系数扬程",
+			Source:  "local",
+		}
+	case containsAny(low, "方框删除", "框删", "裁剪删除"):
+		return &AIPlan{
+			Command: "FKSX",
+			Title:   "方框内外图元批量裁剪删除",
+			Risk:    "批量清理 · 预览确认+UNDO",
+			Summary: "保留或删除矩形框内/框外全部图元",
+			Source:  "local",
+		}
+	case containsAny(low, "倒字", "归正", "文字反转"):
+		return &AIPlan{
+			Command: "WZJX",
+			Title:   "倒字与斜字一键归正为国标可读角度",
+			Risk:    "批量修改 · 支持UNDO",
+			Summary: "自动消除镜像倒字并保护MTEXT矢量",
+			Source:  "local",
+		}
+	case containsAny(low, "防烟分区"):
+		return &AIPlan{
+			Command: "PYFQ",
+			Title:   "GB 51251-2017 防烟分区面积与最长边核查",
+			Risk:    "只读核查 · 超限标圈",
+			Summary: "按空间净高自动校验防烟分区面积与长边限值",
+			Source:  "local",
+		}
+	case containsAny(low, "提资", "建筑结构电气"):
+		return &AIPlan{
+			Command: "GCTZ",
+			Title:   "暖通向建筑/结构/电气三专业提资汇总表",
+			Risk:    "生成表格 · 可导出CSV",
+			Summary: "一键输出机房面积/设备荷载/消防用电提资单",
+			Source:  "local",
+		}
 	}
 	return nil
 }

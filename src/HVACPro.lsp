@@ -211,8 +211,11 @@
   )
 )
 
-(defun hvac:try-load-menu (/ mnu old-fd old-cmd)
-  (if (null (menugroup "HVACPRO"))
+(defun hvac:try-load-menu (/ mnu old-fd old-cmd cmd-act)
+  ;; Never invoke synchronous (command "_.MENULOAD") while CAD is busy in startup/another command
+  (setq cmd-act (getvar "CMDACTIVE"))
+  (if (and (null (menugroup "HVACPRO"))
+           (or (null cmd-act) (= cmd-act 0)))
     (if (setq mnu (hvac:resolve-menu-path))
       (progn
         (setq old-cmd (getvar "CMDECHO"))
@@ -239,7 +242,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "4.0.0")
+  (setq *hvac-version* "5.0.0")
   (setq modules
     (list
       "00_compat.lsp"
@@ -264,6 +267,8 @@
       "19_cad_efficiency.lsp"
       "20_rooms_excel_blocks.lsp"
       "21_audit_plot_calc_ai.lsp"
+      "22_engineering_cad_pro.lsp"
+      "23_hvac_design_pro.lsp"
     )
   )
   (setq ok-cnt 0 fail-cnt 0)
@@ -283,7 +288,7 @@
   (if (and (= fail-cnt 0) hvac:init-defaults)
     (hvac:init-defaults)
   )
-  ;; Auto-load native CAD menu & left docked fallback toolbar on first load
+  ;; Auto-load native CAD menu safely only when command processor is idle
   (if (and (= fail-cnt 0) (null *hvac-menu-checked*))
     (progn
       (setq *hvac-menu-checked* T)

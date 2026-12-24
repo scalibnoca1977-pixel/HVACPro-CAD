@@ -42,6 +42,8 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         cls.env.load_file(str(CORE_DIR / "19_cad_efficiency.lsp"))
         cls.env.load_file(str(CORE_DIR / "20_rooms_excel_blocks.lsp"))
         cls.env.load_file(str(CORE_DIR / "21_audit_plot_calc_ai.lsp"))
+        cls.env.load_file(str(CORE_DIR / "22_engineering_cad_pro.lsp"))
+        cls.env.load_file(str(CORE_DIR / "23_hvac_design_pro.lsp"))
 
     def test_compat_string_xdata_and_shoelace_area(self) -> None:
         self.assertEqual(self.env.run('(hvac:str-trim "  SF-1  ")'), "SF-1")
@@ -402,6 +404,63 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
                 res = self.env.run(f'(hvac:ai-parse-intent "{prompt}")')
                 self.assertIsNotNone(res, f"AI router failed to match: {prompt}")
                 self.assertEqual(res[0], expected_cmd)
+
+    def test_v5_engineering_pro_and_hvac_design_algorithms(self) -> None:
+        # 1. Title case, readable angle normalization (anti-upside-down text), and polyline simplification
+        self.assertEqual(self.env.run('(hvac:str-title-case "supply air duct")'), "Supply Air Duct")
+        self.assertAlmostEqual(self.env.run("(hvac:normalize-readable-ang 3.14159265)"), 0.0, places=3)
+        self.assertAlmostEqual(self.env.run("(hvac:normalize-readable-ang 0.5)"), 0.5, places=3)
+        simp = self.env.run("(hvac:simplify-poly-pts '((0 0) (500 2) (1000 0) (1000 1000)) 10.0)")
+        self.assertEqual(len(simp), 3)
+
+        # 2. Wall/slab opening sizing (50mm modular rounding + insulation + clearance)
+        op = self.env.run("(hvac:opening-size 800 400 30 T)")
+        # 800 + 2*30 + 150 = 1010 -> 1050; 400 + 60 + 150 = 610 -> 650
+        self.assertEqual(op, [1050, 650])
+
+        # 3. GB 50243 duct & pipe hanger spacing
+        dh = self.env.run("(hvac:duct-hanger-spacing 1200)")
+        self.assertAlmostEqual(dh[0], 2.5, places=2)
+        self.assertEqual(dh[1], "L40x4")
+        self.assertAlmostEqual(self.env.run("(hvac:pipe-hanger-spacing 100)"), 4.5, places=2)
+
+        # 4. Critical-path duct hydraulic loop calculation (FGYL)
+        dloop = self.env.run("""(hvac:calc-duct-loop '(("S1" 10000 1000 500 20.0 1.5) ("S2" 5000 800 400 15.0 2.0)))""")
+        self.assertAlmostEqual(dloop[0], 35.0, places=2)  # total length 35 m
+        self.assertGreater(dloop[3], 20.0)                # total Pa > 20
+        self.assertAlmostEqual(dloop[4], dloop[3] * 1.15, places=2)
+
+        # 5. Critical-path chilled-water loop & pump head calculation (SGYL)
+        ploop = self.env.run("""(hvac:calc-pipe-loop '(("M1" 80.0 150 50.0 5.0) ("M2" 20.0 80 30.0 6.0)) 120.0)""")
+        self.assertAlmostEqual(ploop[0], 80.0, places=2)
+        self.assertGreater(ploop[3], 125.0)               # total kPa > equip 120 kPa
+        self.assertGreater(ploop[4], 14.0)                # pump head > 14 mH2O
+
+        # 6. Smart diffuser selection (FKXH), GSHP borehole sizing (GRHS), GB 51251 smoke zone limits (PYFQ)
+        diff600 = self.env.run("(hvac:select-diffuser 600.0 3.0)")
+        self.assertEqual(diff600[0], 200)  # 600 / (3600 * 0.04) = 4.17 m/s <= 4.2
+        self.assertLessEqual(diff600[1], 4.2)
+        diff700 = self.env.run("(hvac:select-diffuser 700.0 3.0)")
+        self.assertEqual(diff700[0], 250)  # 700 / (3600 * 0.0625) = 3.11 m/s <= 4.2
+        gshp = self.env.run("(hvac:calc-gshp-boreholes 1000.0 800.0 50.0 100.0)")
+        # peak = 1220 kW, len = 24400 m, holes = 244, area = 244*20.25 = 4941 m2
+        self.assertEqual(gshp[2], 244)
+        self.assertEqual(self.env.run("(hvac:smoke-zone-limit 2.8)"), [500.0, 24.0])
+        self.assertEqual(self.env.run("(hvac:smoke-zone-limit 4.5)"), [1000.0, 36.0])
+        self.assertEqual(self.env.run("(hvac:smoke-zone-limit 7.5)"), [2000.0, 60.0])
+
+        # 7. New v5.0 AI natural-language routes in LISP
+        for p, want in [
+            ("统计一下选中风管的总长度", "XJCC"),
+            ("算一下穿墙留洞尺寸", "FGLD"),
+            ("扫描风管和水管管综碰撞", "FGPZ"),
+            ("计算水泵扬程", "SGYL"),
+            ("检查防烟分区面积", "PYFQ"),
+            ("生成暖通三专业提资表", "GCTZ"),
+        ]:
+            res = self.env.run(f'(hvac:ai-parse-intent "{p}")')
+            self.assertIsNotNone(res, f"Missing LISP AI route for {p}")
+            self.assertEqual(res[0], want)
 
 
 if __name__ == "__main__":

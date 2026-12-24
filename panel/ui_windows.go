@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unsafe"
@@ -14,7 +16,7 @@ import (
 
 const (
 	panelWindowClass = "GeekLabHVACPanelClass"
-	panelWindowTitle = "GeekLab 暖通社 v4.0"
+	panelWindowTitle = "GeekLab 暖通社 v5.0"
 
 	idSearchEdit = 1001
 	idTimerSync  = 2001
@@ -31,26 +33,27 @@ const (
 	wsExTopMost    = 0x00000008
 
 	// Win32 Messages
-	wmDestroy        = 0x0002
-	wmSize           = 0x0005
-	wmPaint          = 0x000F
-	wmClose          = 0x0010
-	wmEraseBkgnd     = 0x0014
-	wmSetCursor      = 0x0020
-	wmGetMinMaxInfo  = 0x0024
-	wmSetFont        = 0x0030
-	wmNCHitTest      = 0x0084
-	wmNCLButtonDown  = 0x00A1
-	wmCommand        = 0x0111
-	wmTimer          = 0x0113
-	wmCtlColorEdit   = 0x0133
-	wmMouseMove      = 0x0200
-	wmLButtonDown    = 0x0201
-	wmLButtonUp      = 0x0202
-	wmMouseWheel     = 0x020A
-	wmExitSizeMove   = 0x0232
-	wmMouseLeave     = 0x02A3
-	wmDPIChanged     = 0x02E0
+	wmDestroy       = 0x0002
+	wmSize          = 0x0005
+	wmPaint         = 0x000F
+	wmClose         = 0x0010
+	wmEraseBkgnd    = 0x0014
+	wmSetCursor     = 0x0020
+	wmGetMinMaxInfo = 0x0024
+	wmSetFont       = 0x0030
+	wmNCHitTest     = 0x0084
+	wmNCLButtonDown = 0x00A1
+	wmCommand       = 0x0111
+	wmTimer         = 0x0113
+	wmCtlColorEdit  = 0x0133
+	wmMouseMove     = 0x0200
+	wmLButtonDown   = 0x0201
+	wmLButtonUp     = 0x0202
+	wmMouseWheel    = 0x020A
+	wmEnterSizeMove = 0x0231
+	wmExitSizeMove  = 0x0232
+	wmMouseLeave    = 0x02A3
+	wmDPIChanged    = 0x02E0
 
 	emSetCueBanner = 0x1501
 	enChange       = 0x0300
@@ -234,53 +237,54 @@ func rgb(r, g, b uint8) uint32 {
 
 func getThemeColors(theme string) colorPalette {
 	if theme == ThemeLight {
+		// Crisp Monochrome Engineering Blueprint Light (White paper + Ink black, zero blue)
 		return colorPalette{
-			bg:        rgb(242, 245, 249),
-			titleBg:   rgb(26, 54, 93),
+			bg:        rgb(255, 255, 255),
+			titleBg:   rgb(20, 20, 20),
 			titleFg:   rgb(255, 255, 255),
-			stripBg:   rgb(229, 235, 243),
-			catBg:     rgb(219, 228, 239),
-			catHover:  rgb(203, 217, 235),
+			stripBg:   rgb(245, 245, 245),
+			catBg:     rgb(242, 242, 242),
+			catHover:  rgb(230, 230, 230),
 			btnBg:     rgb(255, 255, 255),
-			btnHover:  rgb(218, 235, 252),
-			btnActive: rgb(15, 95, 168),
+			btnHover:  rgb(236, 236, 236),
+			btnActive: rgb(20, 20, 20),
 			editBg:    rgb(255, 255, 255),
-			editFg:    rgb(20, 28, 38),
-			border:    rgb(196, 206, 219),
-			text:      rgb(22, 31, 43),
-			muted:     rgb(95, 110, 128),
-			accent:    rgb(15, 95, 168),
-			badgeFg:   rgb(15, 95, 168),
-			footerBg:  rgb(232, 237, 244),
-			okDot:     rgb(22, 156, 74),
-			warnDot:   rgb(214, 134, 18),
-			scrollTrk: rgb(225, 231, 238),
-			scrollThm: rgb(164, 178, 194),
+			editFg:    rgb(17, 17, 17),
+			border:    rgb(204, 204, 204),
+			text:      rgb(17, 17, 17),
+			muted:     rgb(102, 102, 102),
+			accent:    rgb(20, 20, 20),
+			badgeFg:   rgb(51, 51, 51),
+			footerBg:  rgb(246, 246, 246),
+			okDot:     rgb(20, 20, 20),
+			warnDot:   rgb(153, 153, 153),
+			scrollTrk: rgb(242, 242, 242),
+			scrollThm: rgb(168, 168, 168),
 		}
 	}
-	// Clean industrial AutoCAD Dark theme
+	// Pure Monochrome Graphite Dark (Charcoal + White, zero blue)
 	return colorPalette{
-		bg:        rgb(30, 34, 40),
-		titleBg:   rgb(20, 23, 28),
-		titleFg:   rgb(235, 240, 246),
-		stripBg:   rgb(36, 41, 49),
-		catBg:     rgb(43, 49, 58),
-		catHover:  rgb(54, 62, 74),
-		btnBg:     rgb(38, 43, 51),
-		btnHover:  rgb(31, 78, 121),
-		btnActive: rgb(43, 140, 230),
-		editBg:    rgb(24, 28, 33),
-		editFg:    rgb(234, 240, 246),
-		border:    rgb(60, 68, 80),
-		text:      rgb(226, 232, 240),
-		muted:     rgb(148, 163, 184),
-		accent:    rgb(56, 156, 245),
-		badgeFg:   rgb(124, 192, 255),
-		footerBg:  rgb(24, 28, 34),
-		okDot:     rgb(46, 204, 113),
-		warnDot:   rgb(241, 176, 44),
-		scrollTrk: rgb(26, 30, 36),
-		scrollThm: rgb(88, 100, 118),
+		bg:        rgb(24, 24, 24),
+		titleBg:   rgb(12, 12, 12),
+		titleFg:   rgb(245, 245, 245),
+		stripBg:   rgb(30, 30, 30),
+		catBg:     rgb(38, 38, 38),
+		catHover:  rgb(52, 52, 52),
+		btnBg:     rgb(30, 30, 30),
+		btnHover:  rgb(50, 50, 50),
+		btnActive: rgb(235, 235, 235),
+		editBg:    rgb(18, 18, 18),
+		editFg:    rgb(242, 242, 242),
+		border:    rgb(68, 68, 68),
+		text:      rgb(236, 236, 236),
+		muted:     rgb(154, 154, 154),
+		accent:    rgb(240, 240, 240),
+		badgeFg:   rgb(198, 198, 198),
+		footerBg:  rgb(18, 18, 18),
+		okDot:     rgb(240, 240, 240),
+		warnDot:   rgb(112, 112, 112),
+		scrollTrk: rgb(20, 20, 20),
+		scrollThm: rgb(96, 96, 96),
 	}
 }
 
@@ -326,6 +330,15 @@ type panelApp struct {
 	seenCAD     bool
 	hiddenByMin bool
 
+	// Anti-freeze & re-entrancy guards
+	inSync      bool
+	inSizeMove  bool
+	hasLastTop  bool
+	lastWantTop bool
+	cmdBusy     atomic.Bool
+	statusMu    sync.Mutex
+	pendingMsg  string
+
 	state  PanelState
 	groups []CategoryGroup
 	query  string
@@ -344,10 +357,10 @@ type panelApp struct {
 	dragStartY  int32
 	dragStartSc int32
 
-	hits        []hitRegion
-	hoverIdx    int
-	tracking    bool
-	statusText  string
+	hits       []hitRegion
+	hoverIdx   int
+	tracking   bool
+	statusText string
 
 	fontTitle uintptr
 	fontCat   uintptr
@@ -438,6 +451,12 @@ func (a *panelApp) applyPosition(force bool) {
 }
 
 func (a *panelApp) syncWithCAD() {
+	if a.inSync || a.inSizeMove {
+		return
+	}
+	a.inSync = true
+	defer func() { a.inSync = false }()
+
 	cads := FindCADWindows(a.hwnd)
 	fg, _, _ := procGetForegroundWindow.Call()
 
@@ -490,6 +509,7 @@ func (a *panelApp) syncWithCAD() {
 	}
 
 	// Dynamic Z-order: stay above CAD while working in CAD, yield to other apps unless pinned.
+	// CRITICAL: Only call SetWindowPos when wantTop actually changes to avoid DWM/message storms!
 	wantTop := a.state.Pinned
 	if !wantTop && fg != 0 {
 		if fg == a.hwnd || fg == a.editHwnd || fg == a.cad.Hwnd {
@@ -498,11 +518,15 @@ func (a *panelApp) syncWithCAD() {
 			wantTop = true
 		}
 	}
-	zTarget := hwndNoTopMost
-	if wantTop {
-		zTarget = hwndTopMost
+	if !a.hasLastTop || wantTop != a.lastWantTop {
+		a.hasLastTop = true
+		a.lastWantTop = wantTop
+		zTarget := hwndNoTopMost
+		if wantTop {
+			zTarget = hwndTopMost
+		}
+		procSetWindowPos.Call(a.hwnd, zTarget, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 	}
-	procSetWindowPos.Call(a.hwnd, zTarget, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 
 	if changed {
 		a.invalidate()
@@ -517,6 +541,15 @@ func (a *panelApp) invalidate() {
 
 func (a *panelApp) saveState() {
 	_ = SavePanelState("", a.state)
+}
+
+func (a *panelApp) postStatusAsync(msg string) {
+	a.statusMu.Lock()
+	a.pendingMsg = msg
+	a.statusMu.Unlock()
+	if a.hwnd != 0 {
+		procPostMessageW.Call(a.hwnd, wmAppCmdDone, 0, 0)
+	}
 }
 
 func (a *panelApp) triggerCommand(code string) {
@@ -540,17 +573,30 @@ func (a *panelApp) triggerCommand(code string) {
 		}
 	}
 
-	method, err := DispatchCADCommand(a.cad, code, a.state.SendMode)
-	if err != nil {
-		a.statusText = err.Error()
-	} else {
+	// Never block the Win32 UI thread on SendMessageTimeoutW or SendInput sleeps!
+	if !a.cmdBusy.CompareAndSwap(false, true) {
+		a.statusText = "正在向 CAD 投递上一条命令，请稍候..."
+		a.invalidate()
+		return
+	}
+	cadSnap := a.cad
+	modeSnap := a.state.SendMode
+	a.statusText = fmt.Sprintf("正在向 CAD 发送命令 %s ...", code)
+	a.invalidate()
+
+	go func() {
+		defer a.cmdBusy.Store(false)
+		method, err := DispatchCADCommand(cadSnap, code, modeSnap)
+		if err != nil {
+			a.postStatusAsync(err.Error())
+			return
+		}
 		modeTag := "直通"
 		if method == "KEYS" {
 			modeTag = "键入"
 		}
-		a.statusText = fmt.Sprintf("已发送命令 %s (%s) -> %s", code, modeTag, a.cad.Kind)
-	}
-	a.invalidate()
+		a.postStatusAsync(fmt.Sprintf("已发送命令 %s (%s) -> %s", code, modeTag, cadSnap.Kind))
+	}()
 }
 
 func (a *panelApp) findSiblingAsset(rels ...string) string {
@@ -919,20 +965,15 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	stripH := a.s(28)
 	searchH := a.s(34)
 
-	// 1. Custom Titlebar
+	// 1. Custom Titlebar (Crisp Monochrome Engineering Header)
 	fillSolidRect(memDC, Rect{0, 0, cw, titleH}, pal.titleBg)
-	// Accent indicator bar on far left
-	fillSolidRect(memDC, Rect{0, 0, a.s(3), titleH}, pal.accent)
-	drawTextRect(memDC, "GeekLab 暖通社 v4.0", Rect{a.s(10), 0, cw - a.s(54), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+	drawTextRect(memDC, "GeekLab 暖通社 v5.0", Rect{a.s(10), 0, cw - a.s(54), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 
 	// Titlebar collapse & close buttons
 	for idx, h := range a.hits {
 		if h.kind == hitCollapse || h.kind == hitClose {
 			if idx == a.hoverIdx {
-				col := pal.catHover
-				if h.kind == hitClose {
-					col = rgb(196, 43, 28)
-				}
+				col := rgb(58, 58, 58)
 				fillSolidRect(memDC, h.rect, col)
 			}
 			lbl := "«"
@@ -947,6 +988,10 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 
 	// 2. Control Strip (dock left/right/float, pin, theme, send mode)
 	fillSolidRect(memDC, Rect{0, titleH, cw, titleH + stripH}, pal.stripBg)
+	activeFg := rgb(255, 255, 255)
+	if a.state.Theme == ThemeDark {
+		activeFg = rgb(17, 17, 17)
+	}
 	for idx, h := range a.hits {
 		var lbl string
 		active := false
@@ -965,9 +1010,9 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			active = a.state.Pinned
 		case hitTheme:
 			if a.state.Theme == ThemeDark {
-				lbl = "浅色"
+				lbl = "白底"
 			} else {
-				lbl = "深色"
+				lbl = "墨黑"
 			}
 		case hitSendMode:
 			if a.state.SendMode == SendKeystrokes {
@@ -984,20 +1029,20 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		bd := pal.border
 		if active {
 			bg = pal.btnActive
-			fg = rgb(255, 255, 255)
+			fg = activeFg
 			bd = pal.btnActive
 		} else if idx == a.hoverIdx {
 			bg = pal.btnHover
 			bd = pal.accent
 		}
-		drawRoundBox(memDC, h.rect, bg, bd, a.s(4))
+		drawRoundBox(memDC, h.rect, bg, bd, a.s(2))
 		drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
 	}
 
 	// 3. Search / AI Natural Language Bar frame + clear button
 	sbTop := titleH + stripH
 	searchBox := Rect{a.s(8), sbTop + a.s(5), cw - a.s(8), sbTop + a.s(27)}
-	drawRoundBox(memDC, searchBox, pal.editBg, pal.border, a.s(4))
+	drawRoundBox(memDC, searchBox, pal.editBg, pal.border, a.s(2))
 	for idx, h := range a.hits {
 		if h.kind == hitClearSearch {
 			if idx == a.hoverIdx {
@@ -1030,7 +1075,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	}
 
 	// Map code->title fast lookup for body rendering
-	cmdTitles := make(map[string]string, 200)
+	cmdTitles := make(map[string]string, 240)
 	for _, g := range a.groups {
 		for _, c := range g.Commands {
 			cmdTitles[c.Code] = c.Title
@@ -1063,7 +1108,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				if hovered {
 					bg = pal.btnHover
 				}
-				drawRoundBox(memDC, r, bg, pal.accent, a.s(4))
+				drawRoundBox(memDC, r, bg, pal.accent, a.s(2))
 				drawTextRect(memDC, fmt.Sprintf("AI 识别: %s (%s)", a.aiPlan.Title, a.aiPlan.Command),
 					Rect{r.Left + a.s(7), r.Top + a.s(4), r.Right - a.s(7), r.Top + a.s(22)},
 					a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
@@ -1074,8 +1119,8 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 					Rect{r.Left + a.s(7), r.Top + a.s(41), r.Right - a.s(64), r.Bottom - a.s(4)},
 					a.fontSmall, pal.text, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 				btnR := Rect{r.Right - a.s(58), r.Top + a.s(28), r.Right - a.s(6), r.Bottom - a.s(8)}
-				drawRoundBox(memDC, btnR, pal.btnActive, pal.btnActive, a.s(3))
-				drawTextRect(memDC, "确认执行", btnR, a.fontSmall, rgb(255, 255, 255), dtCenter|dtVCenter|dtSingleLine)
+				drawRoundBox(memDC, btnR, pal.btnActive, pal.btnActive, a.s(2))
+				drawTextRect(memDC, "确认执行", btnR, a.fontSmall, activeFg, dtCenter|dtVCenter|dtSingleLine)
 			}
 
 		case hitToggleFav:
@@ -1083,12 +1128,12 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			if hovered {
 				bg = pal.catHover
 			}
-			drawRoundBox(memDC, r, bg, pal.border, a.s(3))
+			drawRoundBox(memDC, r, bg, pal.border, a.s(2))
 			caret := "▾"
 			if !a.state.ShowFavorites {
 				caret = "▸"
 			}
-			drawTextRect(memDC, caret+" 高频优先推荐 (12)", Rect{r.Left + a.s(6), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine)
+			drawTextRect(memDC, caret+" 高频优先推荐 (12)", Rect{r.Left + a.s(6), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCat, pal.text, dtLeft|dtVCenter|dtSingleLine)
 
 		case hitCategory:
 			g := a.groups[h.index]
@@ -1096,7 +1141,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			if hovered {
 				bg = pal.catHover
 			}
-			drawRoundBox(memDC, r, bg, pal.border, a.s(3))
+			drawRoundBox(memDC, r, bg, pal.border, a.s(2))
 			caret := "▸"
 			if g.Expanded {
 				caret = "▾"
@@ -1116,10 +1161,13 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				bd = pal.accent
 				if a.state.Theme == ThemeDark {
 					fg = rgb(255, 255, 255)
-					codeFg = rgb(180, 224, 255)
+					codeFg = rgb(235, 235, 235)
+				} else {
+					fg = rgb(0, 0, 0)
+					codeFg = rgb(17, 17, 17)
 				}
 			}
-			drawRoundBox(memDC, r, bg, bd, a.s(3))
+			drawRoundBox(memDC, r, bg, bd, a.s(2))
 			// Distinguish compact 2-col favorite buttons vs full-width list items
 			if r.Width() < a.s(140) {
 				title := FavoriteCommands[h.index].Title
@@ -1141,7 +1189,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		if a.dragScroll {
 			thCol = pal.accent
 		}
-		drawRoundBox(memDC, a.thumbRect, thCol, thCol, a.s(3))
+		drawRoundBox(memDC, a.thumbRect, thCol, thCol, a.s(2))
 	}
 
 	// 6. Footer (Quick buttons + Live CAD status)
@@ -1167,7 +1215,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			bg = pal.btnHover
 			bd = pal.accent
 		}
-		drawRoundBox(memDC, h.rect, bg, bd, a.s(3))
+		drawRoundBox(memDC, h.rect, bg, bd, a.s(2))
 		drawTextRect(memDC, lbl, h.rect, a.fontSmall, pal.text, dtCenter|dtVCenter|dtSingleLine)
 	}
 
@@ -1192,7 +1240,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		msg = a.hits[a.hoverIdx].tip
 	} else if msg == "" {
 		if a.cad.Hwnd != 0 {
-			msg = fmt.Sprintf("已连接 %s | 十大模块 182项就绪", a.cad.Kind)
+			msg = fmt.Sprintf("已连接 %s | 十大模块 222项就绪", a.cad.Kind)
 		} else {
 			msg = "等待 CAD 启动 (AutoCAD/中望/浩辰)"
 		}
@@ -1501,7 +1549,12 @@ func wndProc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
 			return 0
 		}
 
+	case wmEnterSizeMove:
+		a.inSizeMove = true
+		return 0
+
 	case wmExitSizeMove:
+		a.inSizeMove = false
 		if cur, ok := getWindowRect(hwnd); ok {
 			if !a.state.Collapsed {
 				a.state.Width = cur.Width()
@@ -1537,9 +1590,20 @@ func wndProc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {
 		}
 		return 0
 
+	case wmAppCmdDone:
+		a.statusMu.Lock()
+		msg := a.pendingMsg
+		a.statusMu.Unlock()
+		if msg != "" {
+			a.statusText = msg
+			a.invalidate()
+		}
+		return 0
+
 	case wmAppShowPanel:
 		a.state.Collapsed = false
 		a.hiddenByMin = false
+		a.hasLastTop = false
 		procShowWindow.Call(hwnd, swShow)
 		a.syncWithCAD()
 		a.applyPosition(true)
@@ -1650,10 +1714,10 @@ func runPanelUI(cadAuto bool) {
 	procShowWindow.Call(hwnd, swShowNoActivate)
 	app.invalidate()
 
-	// 250ms CAD-tracking timer
-	procSetTimer.Call(hwnd, idTimerSync, 250, 0)
+	// 500ms calm CAD-tracking timer (static EnumWindows callback, zero allocations/storms)
+	procSetTimer.Call(hwnd, idTimerSync, 500, 0)
 
-	// Standard Win32 message loop
+	// Standard Win32 message loop (locked to main OS thread via runtime.LockOSThread)
 	var m winMsg
 	for {
 		ret, _, _ := procGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)

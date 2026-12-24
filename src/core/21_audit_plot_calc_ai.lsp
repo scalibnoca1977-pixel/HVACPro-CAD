@@ -847,6 +847,33 @@
     ((or (hvac:str-ipos "换算" p) (hvac:str-ipos "冷吨" p) (hvac:str-ipos "CFM" p))
      (list "DWHS" "暖通工程全能单位换算器" "工程计算" "压力/流量/冷量功率/温度即时换算"))
 
+    ((or (hvac:str-ipos "线长" p) (hvac:str-ipos "总长度" p) (hvac:str-ipos "管线长度" p))
+     (list "XJCC" "分图层管线长度统计与导出 Excel" "只读统计/CSV" "统计框选线条与多段线长度并按图层汇总"))
+
+    ((or (hvac:str-ipos "留洞" p) (hvac:str-ipos "孔洞" p))
+     (list "FGLD" "风管/水管穿墙穿板预留孔洞与提资表" "绘图生成/CSV" "自动计算含保温余量留洞尺寸并生成提资表"))
+
+    ((or (hvac:str-ipos "碰撞" p) (hvac:str-ipos "管综" p))
+     (list "FGPZ" "机电管综平面交叉碰撞扫描" "只读检查/标圈" "检测风管与水管/桥架交叉点并生成碰撞核查表"))
+
+    ((or (hvac:str-ipos "最不利环路" p) (hvac:str-ipos "风管计算书" p))
+     (list "FGYL" "风管最不利环路详细阻力计算书" "工程计算/CSV" "输出沿程/局阻详细明细与推荐风机全压"))
+
+    ((or (hvac:str-ipos "扬程" p) (hvac:str-ipos "水管计算书" p))
+     (list "SGYL" "水系统最不利环路与水泵扬程计算书" "工程计算/CSV" "计算管道压降、设备压降与1.1安全系数水泵扬程"))
+
+    ((or (hvac:str-ipos "方框删除" p) (hvac:str-ipos "框删" p))
+     (list "FKSX" "方框内外图元批量裁剪删除" "批量清理(预览确认)" "按矩形框保留或删除全部图元，支持 UNDO"))
+
+    ((or (hvac:str-ipos "倒字" p) (hvac:str-ipos "归正" p))
+     (list "WZJX" "倒字与旋转文字一键归正" "批量修改(支持UNDO)" "消除镜像倒字并规范化文字角度"))
+
+    ((or (hvac:str-ipos "防烟分区" p))
+     (list "PYFQ" "GB 51251-2017 防烟分区面积与最长边核查" "只读核查/标圈" "按空间净高自动核查闭合防烟分区面积与长边限值"))
+
+    ((or (hvac:str-ipos "提资" p))
+     (list "GCTZ" "暖通向建筑/结构/电气三专业提资表" "生成表格/CSV" "一键输出机房面积/设备荷载/配电提资汇总单"))
+
     ((or (hvac:str-ipos "风管" p) (hvac:str-ipos "风速" p))
      (list "FLJS" "风管水力计算与 GB 50243 自动选型" "工程计算" "按风量与控制风速自动选截面、算阻力与钢板厚度"))
 

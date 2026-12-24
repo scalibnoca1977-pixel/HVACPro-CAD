@@ -5,7 +5,7 @@
 
 // 1. 主功能导航面板 (HV / HVAC)
 hvac_main : dialog {
-  label = "GeekLab 暖通社 CAD智能设计辅助插件 v4.0 (十大模块 182项命令)";
+  label = "GeekLab 暖通社 CAD智能设计辅助插件 v5.0 (十大模块 222项命令)";
   : row {
     : boxed_column {
       label = "十大功能模块";

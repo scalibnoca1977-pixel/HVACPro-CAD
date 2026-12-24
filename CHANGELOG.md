@@ -1,71 +1,40 @@
 # 更新日志 (CHANGELOG)
 
-## [4.0.0] - 2026-12-24 (GeekLab 暖通社 — CAD智能设计辅助插件十大模块全景版)
-### 平台定位升级与十大模块重构
-- 正式沿用 **「GeekLab 暖通社」** 平台品牌，面向全暖通行业（设计院、工程公司、深化设计、施工单位、独立设计师），围绕「接收建筑底图 → 方案设计 → 施工图绘制 → 设计变更 → 图纸校核 → 批量出图 → AI 智能辅助」完整工作流，按 **十大模块** 重组全部 **182 项独立 CAD 命令（含 `HVAC` 别名共 183 项）**，并全面交付「第一版优先开发的 20 个高频核心功能」。
-- 内部 `.bundle` 目录继续保持纯 ASCII `HVACPro.bundle`，确保 AutoCAD 2004–2027+、中望 CAD、浩辰 CAD、BricsCAD 全版本零中文路径风险且平滑升级无双加载冲突。
+## [v5.0.0] - 2026-12-24 — 稳定性根治、纯黑白工程重构、+40专业命令、国际权威图集、真实图纸实测与视频/PDF交付
 
-### 新增 4 个纯 AutoLISP 核心模块（新增 40 项高频工程命令，累计 22 个核心模块）
-- **模块 01 — 建筑底图深度处理与新旧底图智能对比 (`18_underlay_diff.lsp`, 6 项)**：
-  - `DTQL`（建筑底图一键清理与 Purge 瘦身，保护 `H-*` 暖通图层）、`DTWZS`（批量清理无用建筑文字/标注/家具）、`ZWSB`（自动识别建筑轴网与轴号）、**`DTDB`（新旧建筑底图智能对比与变更区域高亮 — 绿标新增、红标删除、灰显未变，支持基准点对齐与变更汇总表）**、`DTTH`（一键替换建筑底图并保留暖通设计内容）、`XRFX`（外部参照路径批量检测与自动修复）。
-- **模块 02 & 03 — CAD 通用高效绘图与智能文字标注 (`19_cad_efficiency.lsp`, 14 项)**：
-  - `DXDQ`（批量对齐左/右/上/下/中）、`DXDJ`（水平/垂直等距排列）、`DXSX`（批量修改颜色/图层/线型/旋转/缩放）、`PLBH`（多段线自动闭合与断线连接）、`BJTQ`（一键提取闭合区域轮廓边界）、`LJBB`（按路径等距布置图块）、`QYBB`（按矩形区域均匀阵列布块）、`QSEL`（快速选择相同图层/颜色/块名/文字内容对象）、`DXGL`（实体级一键隔离与恢复）。
-  - `WZBR`（重叠文字自动避让防打架）、`BHCP`（按从左到右、从上到下阅读顺序重新编号，修改前预览确认）、`BHJC`（编号重复红圈标注与断号遗漏检查）、`WZFY`（内置暖通专业词典离线中译英/英译中/双语批量翻译）、`WZCT`（设计说明常见错别字与废止国标规范一键检查/修复）。
-- **模块 04 & 05 & 06 — 共享图库管理、房间智能识别与 CAD↔Excel 双向联动 (`20_rooms_excel_blocks.lsp`, 9 项)**：
-  - `BKSC`（常用图块收藏夹管理与一键插入）、`BKSX`（属性图块 `ATTRIB` 批量修改）、`BKGL`（GeekLab 分层图库管理 — 支持 `personal`/`enterprise`/`community`/`vendors` 四级开源共享图库目录）。
-  - **`FJSB`（房间边界与名称自动识别、面积/体积与 GB 50736 冷热负荷/新风/换气次数估算表生成 + Excel CSV 导出，支持按关键词筛选如“办公室”）**。
-  - `BGDC`（CAD 表格智能聚类导出 Excel CSV）、`BGDR`（Excel CSV 一键导入生成标准 CAD 表格）、`WZDC`（CAD 文字带 `HANDLE` 句柄导出 Excel）、**`EXGX`（Excel 修改数据差异预览、二次确认并批量回写 CAD，支持句柄或设备编号匹配及一键 UNDO）**、`EXDB`（CAD 与 Excel 双向差异只读核对）。
-- **模块 07 & 08 & 09 & 10 — 节能/换算、智能审图定位、批量识框出图与 AI Agent (`21_audit_plot_calc_ai.lsp`, 11 项)**：
-  - `JNJS`（暖通节能改造、年节电量、减碳量与静态投资回收期计算）、`DWHS`（暖通全能工程单位换算器：压力/流量/冷量功率/温度）。
-  - `STJC`（综合智能审图：重号、重叠字、旧项目名残留、近闭合开放线、错别字与 Defpoints 检查）、`STDW`（DCL 审图问题清单双击 `ZOOM` 精准定位至问题实体）、`SBHD`（平面图与设备表/系统图设备数量一致性双向核对）。
-  - `TKSB`（自动识别图框、A0–A3 图幅、图号与图名）、`TQXG`（批量修改全部图框图签信息，支持一键统一更新设计日期为今天）、`TZML`（自动识别图框生成标准图纸目录与 Excel）、`PLDY`（自动识别混合尺寸图框按「图号_图名.pdf」批量打印 PDF）、`TZCF`（按图框批量拆分独立 DWG 文件）。
-  - **`HVAI`（GeekLab AI Agent 自然语言智能设计助手 — CAD 内置 DCL 对话框，离线确定性解析自然语言指令，所有批量修改强制预览、二次确认并支持一键 UNDO）**。
+### 稳定性与防卡死核心修复
+- **根治常驻侧边拖窗 `未响应` 卡死**：
+  - `panel/main_windows.go`：主线程入口强制调用 `runtime.LockOSThread()` 绑定 Win32 消息循环 OS 线程，新增 panic 异常捕获与 `%APPDATA%\GeekLabHVAC\panel.log` 诊断日志。
+  - `panel/cad_bridge_windows.go`：用包级单一静态回调 `enumWinCB` 替代每 250ms 重复分配的 `syscall.NewCallback`（彻底消除 Go 2000 槽位耗尽崩溃）；修复 `AcquireSingleInstanceMutex` 直接读取 `CreateMutexW` 第三返回值判定重复实例；降低 `SendMessageTimeout` 超时至 800ms 并附带 `SMTO_ABORTIFHUNG`。
+  - `panel/ui_windows.go`：按钮点击命令派发全面异步化（独立 Goroutine + `atomic.Bool` 防重入 + `WM_APP+101` 状态回传），UI 界面 0ms 阻塞；新增 `WM_ENTERSIZEMOVE`/`WM_EXITSIZEMOVE` 守卫与状态变更节流 `SetWindowPos`（500ms 轮询）。
+  - `src/HVACPro.lsp`：新增 `CMDACTIVE > 0` 守卫，防止 CAD 启动未就绪时执行 `MENULOAD` 阻塞命令行。
 
-### 侧边常驻拖窗、DCL、菜单、工作站与工程验证升级
-- **侧边常驻拖窗 (`panel/`, Go Win32 GUI x64/x86)**：升级为 **GeekLab 暖通社 v4.0** 十大模块分组（182 项命令），内置 `panel/ai_agent.go` 自然语言意图路由器（支持离线精准路由 + 可选 OpenAI 兼容大模型配置 `%APPDATA%\GeekLabHVAC\ai_config.json`），在顶部检索/AI 输入框直接输入中文指令即可弹出蓝色**可点击预览确认执行卡片**。
-- **原生界面同步升级**：`hvacpro.dcl` 新增审图定位对话框 `hvac_audit_nav` 与 AI 助手对话框 `hvac_ai_agent`（共 20 个对话框）；`HVACPro.mnu` 顶部升级为【GeekLab暖通社(&G)】十大模块菜单；`GeekLab暖通社_工具选项板.xtp` 同步更新至 61 项高频可视化按钮。
-- **自动化验证**：Go 测试 9/9 通过（含 12 组 AI 自然语言意图路由与 182 项目录唯一性断言）；Python 测试 31/31 通过（新增底图无向签名对比、凹 L 形房间射线法、GB 50736 房间分类、RFC-4180 CSV 解析、编号重漏检测、中英翻译、错字废止规范检测、节能回收期、单位换算与 6 组用户原话 AI 路由测试）。
+### 视觉设计体系全面升级（纯黑白极简设计院风格）
+- 全面移除所有蓝色填充与科技风渐变，将 **Win32 常驻侧边拖窗**、**Go 本地焓湿图/压焓图工作站（`HXSTUDIO`）**、**离线 HTML 说明书**、**26 页 A4 出版级 PDF 说明书**、**真实 CAD 实测对比图**与 **6 集离线视频教程** 统一升级为朴素、耐看、高对比度的纯黑白国标工程视觉体系。
 
-## [3.0.0] - 2026-12-23 (暖通设计院CAD插件 — 开机常驻侧边拖窗 + 全功能实战优化版)
-### 品牌与交互架构升级
-- 正式更名为 **「暖通设计院CAD插件」**（统一菜单、对话框、独立工作站、安装脚本与文档；内部 `.bundle` 保留纯 ASCII 目录以确保旧版 ANSI CAD 零路径兼容风险）。
-- **新增原生常驻侧边拖窗面板 (`panel/`, Go + Win32 GUI 零依赖 x64/x86)**：
-  - 打开 CAD 自动启动并停靠于绘图窗口左/右边缘，支持拖拽移动、自动边缘吸附、30px 极简折叠条、置顶切换、深浅工程主题、12 项置顶高频快捷键、14 大类 142 项折叠手风琴分组与关键词/拼音实时检索。
-  - 双命令通信通道：AutoCAD 原生 `WM_COPYDATA` 静默直通 + 防中文输入法干扰的 `SendInput` Unicode 回退通道，全面覆盖 AutoCAD 2004–2027+、AutoCAD LT、中望 CAD、浩辰 CAD 与 BricsCAD。
-  - 状态持久化至 `%APPDATA%\HVACDesignInstitute\panel_state.json`，CAD 最小化自动隐藏、关闭自动退出；新增 `HVPANEL`（唤出拖窗）、`HVAUTO`（开机自启开关）、`HVDIAG`（一键环境自检）。
-- **三重常驻 UI 同步完善**：`HVACPro.mnu` 顶部升级为【暖通设计院】并内置左侧常驻竖向工具栏；新增 AutoCAD 原生 `CTRL+3` 工具选项板 `暖通设计院CAD插件_工具选项板.xtp`。
+### 功能扩展（+40 项高频工程命令 → 总计 24 核心模块 / 222 项独立命令）
+- 新增 `src/core/22_engineering_cad_pro.lsp`（22 项通用高效制图与编辑命令）：`XJCC`、`WZZJ`、`WZHZ`、`WZXG`、`WZDX`、`WZJX`、`BKCJ`、`BKGM`、`BKJD`、`BKTY`、`FKSX`、`XDDK`、`ZBXB`、`BZLJ`、`TCBF`、`TCYS`、`DXPX`、`PLJD`、`PLFX`、`JHTJ`、`WJJG`、`KJBL`。
+- 新增 `src/core/23_hvac_design_pro.lsp`（18 项暖通专业深化绘图、碰撞扫描、最不利环路核算与提资命令）：`FGLD`、`FGPX`、`FGBD`、`SGBD`、`SGPJ`、`FGPZ`、`FGYL`、`SGYL`、`FKXH`、`SFJS`、`RSJS`、`JZZB`、`GRHS`、`XFLJ`、`PYFQ`、`FDBH`、`KTSY`、`GCTZ`。
+- 同步更新 `02_settings.lsp`、`panel/catalog.go`、`panel/ai_agent.go`、`21_audit_plot_calc_ai.lsp`（+9 条 AI 路由）、`HVACPro.mnu`（`***POP12`）与 `HVACDesignInstitute.xtp`（71 工具）。
 
-### 新增 CAD 高频生产力命令 (共 142 项独立命令)
-- `FDLJ`：风管 L 型弯头对接 / T 型三通自动分支连接。
-- `SGLJ`：水管支干管正交 / 45° 斜三通自动连接与焊点绘制。
-- `GXBZ`：梁底标高与管线吊顶净高自动验算及管综净高标注。
-- `HVPANEL` / `HVAUTO` / `HVDIAG`：侧边拖窗控制与运行环境/358城气象/图库诊断。
+### 国际官方原版权威参考图集（替换粗劣程序自绘图）
+- 收录 **28 份官方出版级 PDF / SVG 原件**（约 26 MB）于 `专业参考图纸与权威图集/`：
+  - 01 权威焓湿图与莫里哀图（15 份：ASHRAE No.1 SI、Carrier 官方公制图、UPM 0–3000m 多海拔黑白图集、Mollier h-x 矢量图、HDPsyChart 等）
+  - 02 制冷剂压焓图与循环参考（7 份：R134a / R717 / DuPont R407C lgP-h、Danfoss & GUNT 制冷手册、NIST 水蒸汽压焓图）
+  - 03 风管水力与暖通系统参考（6 份：McGill AirFlow/ASHRAE 风管设计指南、SI 比摩阻速查表、Danfoss 水阀原理图等）
 
-### 核心功能实战级优化与缺陷修复
-- **底层几何与安全 (`00_compat.lsp`)**：全线引入 `OSMODE` 保护、Unicode/GBK 通用视觉字宽计算、真实鞋带面积加权重心 `hvac:poly-centroid`、开放多段线面积拦截、多段折线最近管段投影 `hvac:closest-seg-on-ent`、彻底移除残留 `vl-princ-to-string`。
-- **风管绘图与编辑 (`03_duct.lsp`)**：`FD` 增加左/中/右贴墙对齐与 `Undo` 连续绘管；`FDED` 修改规格/系统自动重绘双线管壁（按 GID 联动）；`FDBW` 补全圆弧弯头保温及选管/全图删除；`FDS` 支持矩形/圆形、保留/删除源线与自动标注。
-- **阀门/末端/水管 (`04_terminal.lsp`, `05_pipe.lsp`)**：`FK` 支持角度/对齐墙线；`FVAL` / `SVAL` / `FKLG` 支持多段折线精准管段对齐与连续插阀；`DNPG` 数学重写回字形地暖盘管，保证 100% 正交零自交；`SGZD` 全面支持 `LINE` 与 `LWPOLYLINE` 交叉遮断。
-- **水力/标注/气象/专项/图块 (`06`, `08`, `11`, `12`, `13`, `14`, `15`, `16`, `17`)**：修复 `FLJS` 命令行钢板厚 bug 与 `SLJS` 手改流量被覆盖问题；`BGBZ` 支持同时升降管线标注内嵌 `H+3.20`；`BZDQ` 不再破坏 `MTEXT` 旋转矢量；`CGJC` 支持检测重复 `LWPOLYLINE`；`DTCL` 深度置灰实体强改色与建筑图块内部；`HXCITY` 升级检索全部 358 城双编码库；`KZFG`/`KZSG` 支持直接拾取已有管线布架；`ZSNR` 支持自定义 8 倍频程输入与 4 种设备预设；`FGBZ2` 自动配对平行双线风管提取真实中心线；`HVBLK` 改用 `_.-INSERT` + 关捕捉避免新版本弹块面板漂移；`BLTZ`/`TCGL` 全面底层 `entmod` 化消除捕捉漂移与关当前层弹窗。
+### 真实 CAD 图纸端到端实测、视频教程与专业 PDF 说明书
+- 精选 **8 份 GitHub 真实开源建筑与暖通 `.dxf` 图纸**，运行本插件真实 AutoLISP 引擎完成 6 大端到端实测并附赠全部 `.dxf` 原件与 3 份实测 CSV 输出。
+- 新增 **6 集 720P H.264 离线黑白工程风 MP4 视频教程**（完整内嵌至离线 HTML 说明书）。
+- 新增 **26 页 A4 出版级 `使用说明书_专业完整版.pdf`** 与重构后的纯黑白 `使用说明书_离线网页版.html`。
 
-## [2.0.0] - 2026-12-23 (企业级全面升级版)
-### 新增 — 世界级焓湿图双引擎 (对标 HDPsyChart / CYTSoft / Daikin)
-- **CAD 矢量焓湿图引擎 (`13_psychro_cad.lsp`, 12 项新命令)**：
-  - 新增 `HXTU`（直接在 CAD 中绘制中国国标 135° 斜角 $i$-$d$ 与 ASHRAE 正交 $t$-$d$ 全矢量焓湿图，支持 0~5000m 海拔修正及 GB 50736 舒适区 / ASHRAE TC 9.9 数据中心区叠加）。
-  - 新增 `HXPT`（6 种输入组合求解 14 项 Hyland-Wexler 真实气体湿空气物性）、`HXMIX`（绝热混合+冬季结雾判定）、`HXYC`（夏季一次回风 W-C-L-O-N + CSV）、`HXEC`（二次回风零再热）、`HXFP`（DOAS+FCU）、`HXDONG`（冬季加热与蒸汽/湿膜加湿）、`HXZL`（转轮除湿低露点工艺）、`HXHR`（全热/显热回收与防结霜）、`HXADP`（机器露点 ADP/旁通系数 ABF 与真实微弯表冷轨迹）、`HXCITY`（全国 40 城气象速查落点）、`HXSTUDIO`（一键启动原生桌面工作站）。
-- **HVACPro Studio 原生桌面工作站 (`studio/`, Go 交叉编译 Windows x64 & x86 零依赖可执行程序)**：
-  - 60fps HTML5 Canvas 交互式双坐标系焓湿图 + 实时光标 15 物性读数 + 点击自定义钉点 + 12 种空气处理过程 + 全国 **358 城市**气象一键套用 + **10 种制冷剂**交互 $\lg P$-$h$ 压焓图 + 多支路水力平衡与热工计算 + **一键导出 AutoCAD 矢量 DXF / 高清 PNG / Excel CSV**。
+---
 
-### 新增 — 洁净室、机电抗震、声学、建筑热工与专项计算 (22 项新命令)
-- **`14_cleanroom_seismic.lsp` (10 项)**：`JJJS`, `JJFFU`, `JJYC`（GB 50073 洁净室与手术室）、`KZFG`, `KZSG`, `KZJS`（GB 50981 机电抗震支吊架自动判定、布点、水平地震力与 BOM/CSV）、`ZSJS`, `ZSNR`（空调噪声衰减/叠加、消声器选型与 ISO NR 曲线）、`RGK`, `RGLD`（GB 50176 围护结构 K 值结露验算与管道防结露保温厚度）。
-- **`15_hydronic_heating.lsp` (12 项)**：`SLPH`（多支路水力平衡 <=15% 与平衡阀 Kv + CSV）、`FSQ`（分集水器核算与详图）、`LQT`（冷却塔补水量）、`LMCZ`（多联机 R410A/R32 冷媒安全浓度强条校核）、`BHRQ`（板换 LMTD）、`GWRP`（热膨胀补偿器）、`GLF`（锅炉房核算）、`LKFH`（冷库负荷）、`ZXD`（减振器隔振率）、`FLPH`（风管平衡）、`DWJS`（GB 50736 冷凝水管选径）、`FGBZ2`（风管中心线提取）。
+## [v4.0.0] - 2026-12-24 — GeekLab 暖通社 十大核心模块产品化架构
+- 确立 GeekLab 暖通社平台架构与十大核心模块，整合 22 个核心模块、182 项命令、常驻侧边拖窗、AI 自然语言助手、CAD-Excel 句柄双向同步、房间识别与新旧建筑底图对比。
 
-### 新增 — 463 份 DXF 图库、15 套施工大样与设计院效率套件 (28 项新命令)
-- **`16_details_blocks.lsp` (16 项)**：`HVBLK`（可视化分类搜索/插入全部 463 份 DXF 图块/详图/多海拔焓湿图）+ `DYFCU`~`DYAHU` 15 套一键大样详图生成。
-- **`17_cad_pro_tools.lsp` (12 项)**：`PLHB`, `WZSH`, `WZZG`, `WZTZ`, `MJLE`, `KBTJ`, `KTH`, `TXJX`, `SYBX`, `BLTZ`, `TCGL`, `HVHELP`。
+## [v3.0.0] - 2026-12-23 — 常驻侧边拖窗与专业工作站
+- 新增 Windows 原生 Go+Win32 侧边拖窗面板与 `CTRL+3` 工具选项板。
 
-### 新增 — 离线工程数据库与 300+ DPI 工程级参考图册
-- 离线 SQLite 数据库 `hvacpro_engineering.db`（4.84 MB）+ 7 份 Excel CSV + JSON：358 城气象、17,184 条逐时工况、25,760 条多海拔焓湿查算表、2,893 条制冷剂物性、2,198 条设备选型库、1,012 条热工材料、347 条局阻系数、222 条国标强条。
-- 46 张 300+ DPI A3 工程级打印图册（16 张 0~4500m 焓湿图、10 张制冷剂压焓图、10 张设计院规范/水力/声学/地暖挂图、10 册 40 套施工大样图集）+ 离线可检索 HTML 交互使用说明书。
-
-## [1.0.0] - 2026-12-23
-- 初始版本：13 个纯 AutoLISP 模块、75 项暖通 CAD 命令、11 个 DCL 对话框、全版本双编码自动适配引擎与一键安装/拖入式安装器。
+## [v2.0.0] - 2026-12-23 — 独立焓湿图工作站、358 城数据库与 463 份 DXF 图库
+- 新增 Hyland-Wexler 独立计算工作站、SQLite 离线数据库与全套标准 DXF 图库。

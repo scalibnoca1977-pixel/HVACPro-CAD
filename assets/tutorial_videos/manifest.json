@@ -1,0 +1,44 @@
+[
+  {
+    "episode": "01",
+    "file": "01_一键安装与黑白常驻侧边拖窗上手指南.mp4",
+    "size_kb": 1057.9,
+    "slides": 5,
+    "thumb": "vid_thumb_01.png"
+  },
+  {
+    "episode": "02",
+    "file": "02_建筑底图清理灰显与新旧底图对比(DTQL_DTCL_DTDB).mp4",
+    "size_kb": 907.1,
+    "slides": 5,
+    "thumb": "vid_thumb_02.png"
+  },
+  {
+    "episode": "03",
+    "file": "03_房间识别面积统计与Excel双向同步(FJSB_EXGX).mp4",
+    "size_kb": 966.1,
+    "slides": 5,
+    "thumb": "vid_thumb_03.png"
+  },
+  {
+    "episode": "04",
+    "file": "04_设备重编号_综合审图定位与批量出图(BHCP_STJC_PLDY).mp4",
+    "size_kb": 1000.7,
+    "slides": 5,
+    "thumb": "vid_thumb_04.png"
+  },
+  {
+    "episode": "05",
+    "file": "05_风管水管绘图_最不利环路计算与留洞提资(FD_FGYL_FGLD).mp4",
+    "size_kb": 975.8,
+    "slides": 5,
+    "thumb": "vid_thumb_05.png"
+  },
+  {
+    "episode": "06",
+    "file": "06_AI自然语言助手与专业焓湿图工作站实战(HVAI_HXSTUDIO).mp4",
+    "size_kb": 1143.5,
+    "slides": 5,
+    "thumb": "vid_thumb_06.png"
+  }
+]

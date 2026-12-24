@@ -5,6 +5,7 @@ package main
 import (
 	"fmt"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 	"unicode/utf16"
@@ -17,40 +18,41 @@ var (
 	modKernel32 = syscall.NewLazyDLL("kernel32.dll")
 	modShell32  = syscall.NewLazyDLL("shell32.dll")
 
-	procEnumWindows                = modUser32.NewProc("EnumWindows")
-	procGetWindowTextW             = modUser32.NewProc("GetWindowTextW")
-	procGetClassNameW              = modUser32.NewProc("GetClassNameW")
-	procIsWindow                   = modUser32.NewProc("IsWindow")
-	procIsWindowVisible            = modUser32.NewProc("IsWindowVisible")
-	procIsIconic                   = modUser32.NewProc("IsIconic")
-	procIsWindowUnicode            = modUser32.NewProc("IsWindowUnicode")
-	procGetWindow                  = modUser32.NewProc("GetWindow")
-	procGetWindowRect              = modUser32.NewProc("GetWindowRect")
-	procGetForegroundWindow        = modUser32.NewProc("GetForegroundWindow")
-	procSetForegroundWindow        = modUser32.NewProc("SetForegroundWindow")
-	procShowWindow                 = modUser32.NewProc("ShowWindow")
-	procBringWindowToTop           = modUser32.NewProc("BringWindowToTop")
-	procGetWindowThreadProcessId   = modUser32.NewProc("GetWindowThreadProcessId")
-	procSendMessageTimeoutW        = modUser32.NewProc("SendMessageTimeoutW")
-	procSendMessageTimeoutA        = modUser32.NewProc("SendMessageTimeoutA")
-	procPostMessageW               = modUser32.NewProc("PostMessageW")
-	procSendInput                  = modUser32.NewProc("SendInput")
-	procFindWindowW                = modUser32.NewProc("FindWindowW")
-	procMonitorFromWindow          = modUser32.NewProc("MonitorFromWindow")
-	procGetMonitorInfoW            = modUser32.NewProc("GetMonitorInfoW")
-	procSystemParametersInfoW      = modUser32.NewProc("SystemParametersInfoW")
-	procSetProcessDpiAwarenessCtx  = modUser32.NewProc("SetProcessDpiAwarenessContext")
-	procSetProcessDPIAware         = modUser32.NewProc("SetProcessDPIAware")
-	procGetDpiForWindow            = modUser32.NewProc("GetDpiForWindow")
+	procEnumWindows               = modUser32.NewProc("EnumWindows")
+	procGetWindowTextW            = modUser32.NewProc("GetWindowTextW")
+	procGetClassNameW             = modUser32.NewProc("GetClassNameW")
+	procIsWindow                  = modUser32.NewProc("IsWindow")
+	procIsWindowVisible           = modUser32.NewProc("IsWindowVisible")
+	procIsIconic                  = modUser32.NewProc("IsIconic")
+	procIsWindowUnicode           = modUser32.NewProc("IsWindowUnicode")
+	procGetWindow                 = modUser32.NewProc("GetWindow")
+	procGetWindowRect             = modUser32.NewProc("GetWindowRect")
+	procGetForegroundWindow       = modUser32.NewProc("GetForegroundWindow")
+	procSetForegroundWindow       = modUser32.NewProc("SetForegroundWindow")
+	procShowWindow                = modUser32.NewProc("ShowWindow")
+	procBringWindowToTop          = modUser32.NewProc("BringWindowToTop")
+	procGetWindowThreadProcessId  = modUser32.NewProc("GetWindowThreadProcessId")
+	procSendMessageTimeoutW       = modUser32.NewProc("SendMessageTimeoutW")
+	procSendMessageTimeoutA       = modUser32.NewProc("SendMessageTimeoutA")
+	procPostMessageW              = modUser32.NewProc("PostMessageW")
+	procSendInput                 = modUser32.NewProc("SendInput")
+	procFindWindowW               = modUser32.NewProc("FindWindowW")
+	procMonitorFromWindow         = modUser32.NewProc("MonitorFromWindow")
+	procGetMonitorInfoW           = modUser32.NewProc("GetMonitorInfoW")
+	procSystemParametersInfoW     = modUser32.NewProc("SystemParametersInfoW")
+	procSetProcessDpiAwarenessCtx = modUser32.NewProc("SetProcessDpiAwarenessContext")
+	procSetProcessDPIAware        = modUser32.NewProc("SetProcessDPIAware")
+	procGetDpiForWindow           = modUser32.NewProc("GetDpiForWindow")
 
-	procCreateMutexW   = modKernel32.NewProc("CreateMutexW")
-	procGetLastError   = modKernel32.NewProc("GetLastError")
-	procShellExecuteW  = modShell32.NewProc("ShellExecuteW")
+	procCreateMutexW  = modKernel32.NewProc("CreateMutexW")
+	procShellExecuteW = modShell32.NewProc("ShellExecuteW")
 )
 
 const (
 	wmCopyData         = 0x004A
 	wmAppShowPanel     = 0x8000 + 10
+	wmAppCmdDone       = 0x8000 + 11
+	smtoBlock          = 0x0001
 	smtoAbortIfHung    = 0x0002
 	gwOwner            = 4
 	swRestore          = 9
@@ -88,6 +90,64 @@ type CADWindow struct {
 	Title string
 	Kind  string // "AutoCAD", "ZWCAD", "GstarCAD", "BricsCAD"
 	Rect  Rect
+}
+
+// Static EnumWindows callback state — registered ONCE at startup so Go's finite
+// syscall.NewCallback table (2000 slots) can NEVER be exhausted by periodic polling!
+var (
+	enumMu       sync.Mutex
+	enumSelfHwnd uintptr
+	enumResults  []CADWindow
+	enumWinCB    uintptr
+)
+
+func init() {
+	enumWinCB = syscall.NewCallback(enumCADWindowProc)
+}
+
+func enumCADWindowProc(hwnd uintptr, _ uintptr) uintptr {
+	if hwnd == enumSelfHwnd {
+		return 1
+	}
+	if !isWindowVisible(hwnd) {
+		return 1
+	}
+	owner, _, _ := procGetWindow.Call(hwnd, gwOwner)
+	if owner != 0 {
+		return 1
+	}
+	cls := getClassName(hwnd)
+	cl := strings.ToLower(cls)
+	// Fast reject Windows shell / browser / explorer windows before reading titles
+	if cl == "" || cl == "shell_traywnd" || cl == "progman" || cl == "workerw" ||
+		cl == "cabinetwclass" || strings.Contains(cl, "chrome_widgetwin") ||
+		strings.Contains(cl, "mozillawindowclass") || strings.Contains(cl, "applicationframewindow") ||
+		cl == strings.ToLower(panelWindowClass) {
+		return 1
+	}
+	title := getWindowText(hwnd)
+	if title == "" {
+		return 1
+	}
+	kind := classifyCADWindow(title, cls)
+	if kind == "" {
+		return 1
+	}
+	rc, ok := getWindowRect(hwnd)
+	if !ok {
+		return 1
+	}
+	if !isWindowIconic(hwnd) && (rc.Width() < 400 || rc.Height() < 300) {
+		return 1
+	}
+	enumResults = append(enumResults, CADWindow{
+		Hwnd:  hwnd,
+		PID:   getWindowPID(hwnd),
+		Title: title,
+		Kind:  kind,
+		Rect:  rc,
+	})
+	return 1
 }
 
 func getWindowText(hwnd uintptr) string {
@@ -171,48 +231,19 @@ func classifyCADWindow(title, cls string) string {
 	return ""
 }
 
-// FindCADWindows enumerates all visible top-level CAD host windows.
+// FindCADWindows enumerates all visible top-level CAD host windows using the single static callback.
 func FindCADWindows(selfHwnd uintptr) []CADWindow {
-	var found []CADWindow
-	cb := syscall.NewCallback(func(hwnd uintptr, lparam uintptr) uintptr {
-		if hwnd == selfHwnd {
-			return 1
-		}
-		if !isWindowVisible(hwnd) {
-			return 1
-		}
-		owner, _, _ := procGetWindow.Call(hwnd, gwOwner)
-		if owner != 0 {
-			return 1
-		}
-		title := getWindowText(hwnd)
-		if title == "" {
-			return 1
-		}
-		cls := getClassName(hwnd)
-		kind := classifyCADWindow(title, cls)
-		if kind == "" {
-			return 1
-		}
-		rc, ok := getWindowRect(hwnd)
-		if !ok {
-			return 1
-		}
-		// Allow minimized windows (width may be small when iconic), otherwise require >= 400x300
-		if !isWindowIconic(hwnd) && (rc.Width() < 400 || rc.Height() < 300) {
-			return 1
-		}
-		found = append(found, CADWindow{
-			Hwnd:  hwnd,
-			PID:   getWindowPID(hwnd),
-			Title: title,
-			Kind:  kind,
-			Rect:  rc,
-		})
-		return 1
-	})
-	procEnumWindows.Call(cb, 0)
-	return found
+	enumMu.Lock()
+	defer enumMu.Unlock()
+	enumSelfHwnd = selfHwnd
+	enumResults = enumResults[:0]
+	procEnumWindows.Call(enumWinCB, 0)
+	if len(enumResults) == 0 {
+		return nil
+	}
+	out := make([]CADWindow, len(enumResults))
+	copy(out, enumResults)
+	return out
 }
 
 // GetWorkAreaForWindow returns the monitor work area rectangle for the given window.
@@ -257,8 +288,8 @@ func sendCommandViaCopyData(cadHwnd uintptr, cmd string) bool {
 			wmCopyData,
 			0,
 			uintptr(unsafe.Pointer(&cds)),
-			smtoAbortIfHung,
-			1500,
+			smtoAbortIfHung|smtoBlock,
+			800,
 			uintptr(unsafe.Pointer(&result)),
 		)
 		return ok != 0 && result != 0
@@ -274,8 +305,8 @@ func sendCommandViaCopyData(cadHwnd uintptr, cmd string) bool {
 		wmCopyData,
 		0,
 		uintptr(unsafe.Pointer(&cds)),
-		smtoAbortIfHung,
-		1500,
+		smtoAbortIfHung|smtoBlock,
+		800,
 		uintptr(unsafe.Pointer(&result)),
 	)
 	return ok != 0 && result != 0
@@ -324,6 +355,7 @@ func sendCommandViaKeys(cadHwnd uintptr, cmd string) bool {
 
 // DispatchCADCommand sends a command to the target CAD window using WM_COPYDATA first
 // (for AutoCAD / LT / BricsCAD) and automatically falls back to IME-proof SendInput.
+// Safe to call from a background worker goroutine so the Win32 UI thread NEVER blocks.
 func DispatchCADCommand(cad CADWindow, cmd string, sendMode string) (string, error) {
 	if cad.Hwnd == 0 || !isWindowValid(cad.Hwnd) {
 		return "", fmt.Errorf("未检测到运行中的 CAD 窗口，请先打开 AutoCAD / 中望CAD / 浩辰CAD")
@@ -331,14 +363,7 @@ func DispatchCADCommand(cad CADWindow, cmd string, sendMode string) (string, err
 	if isWindowIconic(cad.Hwnd) {
 		procShowWindow.Call(cad.Hwnd, swRestore)
 	}
-	if sendMode != SendKeystrokes && cad.Kind == "AutoCAD" {
-		if sendCommandViaCopyData(cad.Hwnd, cmd) {
-			procSetForegroundWindow.Call(cad.Hwnd)
-			return "COPYDATA", nil
-		}
-	}
-	if sendMode != SendKeystrokes && cad.Kind != "AutoCAD" {
-		// Try COPYDATA first on ZWCAD/GstarCAD/BricsCAD; fall back cleanly if ignored
+	if sendMode != SendKeystrokes {
 		if sendCommandViaCopyData(cad.Hwnd, cmd) {
 			procSetForegroundWindow.Call(cad.Hwnd)
 			return "COPYDATA", nil
@@ -352,9 +377,8 @@ func DispatchCADCommand(cad CADWindow, cmd string, sendMode string) (string, err
 // signals it to show & uncollapse and returns false.
 func AcquireSingleInstanceMutex() (uintptr, bool) {
 	namePtr, _ := syscall.UTF16PtrFromString("Global\\GeekLabHVAC_DockPanel_v4")
-	h, _, _ := procCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(namePtr)))
-	lastErr, _, _ := procGetLastError.Call()
-	if lastErr == errAlreadyExists {
+	h, _, callErr := procCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(namePtr)))
+	if callErr == syscall.Errno(errAlreadyExists) {
 		clsPtr, _ := syscall.UTF16PtrFromString(panelWindowClass)
 		existing, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(clsPtr)), 0)
 		if existing != 0 {
