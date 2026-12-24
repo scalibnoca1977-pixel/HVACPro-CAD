@@ -173,7 +173,135 @@ func main() {
 		writeJSON(w, CalcWallThermal(req.Layers, req.Ti, req.To, req.Rhi))
 	})
 
-	// 6. Clean shutdown button for desktop users
+	// 6. Live Panel <-> Studio UI Sync & One-Click CAD DXF Insert
+	uiStateFile := func() string {
+		base := os.Getenv("APPDATA")
+		if base == "" {
+			if home, err := os.UserHomeDir(); err == nil {
+				base = home
+			}
+		}
+		if base == "" {
+			return ""
+		}
+		return base + string(os.PathSeparator) + "GeekLabHVAC" + string(os.PathSeparator) + "ui_state.json"
+	}
+	readUIState := func() map[string]interface{} {
+		st := map[string]interface{}{
+			"theme":             "dark",
+			"panel_bridge_port": 0,
+			"cad_connected":     false,
+			"cad_title":         "",
+			"deepseek_ready":    false,
+			"deepseek_model":    "deepseek-chat",
+		}
+		if p := uiStateFile(); p != "" {
+			if raw, err := os.ReadFile(p); err == nil {
+				_ = json.Unmarshal(raw, &st)
+			}
+		}
+		return st
+	}
+
+	mux.HandleFunc("/api/ui-sync", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			var req struct {
+				Theme string `json:"theme"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			th := strings.ToLower(strings.TrimSpace(req.Theme))
+			if th != "dark" && th != "light" {
+				http.Error(w, "invalid theme", http.StatusBadRequest)
+				return
+			}
+			st := readUIState()
+			st["theme"] = th
+			st["updated_at"] = time.Now().Unix()
+			if p := uiStateFile(); p != "" {
+				_ = os.MkdirAll(p[:strings.LastIndex(p, string(os.PathSeparator))], 0o755)
+				if raw, err := json.MarshalIndent(st, "", "  "); err == nil {
+					_ = os.WriteFile(p, raw, 0o644)
+				}
+			}
+			// Forward live theme update to running HVACDockPanel bridge if present
+			if portF, ok := st["panel_bridge_port"].(float64); ok && int(portF) > 0 {
+				go func(port int, theme string) {
+					c := &http.Client{Timeout: 800 * time.Millisecond}
+					body := strings.NewReader(fmt.Sprintf(`{"theme":%q}`, theme))
+					resp, err := c.Post(fmt.Sprintf("http://127.0.0.1:%d/api/theme", port), "application/json", body)
+					if err == nil {
+						resp.Body.Close()
+					}
+				}(int(portF), th)
+			}
+			writeJSON(w, st)
+			return
+		}
+		writeJSON(w, readUIState())
+	})
+
+	mux.HandleFunc("/api/insert-to-cad", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			CoordMode   string                 `json:"coord_mode"`
+			Alt         float64                `json:"alt"`
+			ShowComfort bool                   `json:"show_comfort"`
+			ShowDC      bool                   `json:"show_dc"`
+			ProcessReq  map[string]interface{} `json:"process_req"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		var proc *ProcessResult
+		if req.ProcessReq != nil {
+			req.ProcessReq["alt"] = req.Alt
+			p := ComputeProcess(req.ProcessReq)
+			proc = &p
+		}
+		dxfBytes := ExportPsychroDXF(req.CoordMode, req.Alt, req.ShowComfort, req.ShowDC, proc)
+		// Always save a ready copy to %TEMP%/geeklab_studio_insert.dxf
+		tmpDXF := os.TempDir() + string(os.PathSeparator) + "geeklab_studio_insert.dxf"
+		_ = os.WriteFile(tmpDXF, dxfBytes, 0o644)
+
+		st := readUIState()
+		if portF, ok := st["panel_bridge_port"].(float64); ok && int(portF) > 0 {
+			c := &http.Client{Timeout: 14 * time.Second}
+			resp, err := c.Post(
+				fmt.Sprintf("http://127.0.0.1:%d/api/cad-insert-dxf", int(portF)),
+				"application/dxf",
+				strings.NewReader(string(dxfBytes)),
+			)
+			if err == nil {
+				defer resp.Body.Close()
+				var brResp map[string]interface{}
+				_ = json.NewDecoder(resp.Body).Decode(&brResp)
+				if okVal, _ := brResp["ok"].(bool); okVal {
+					writeJSON(w, map[string]interface{}{
+						"ok":      true,
+						"mode":    "live_cad",
+						"message": brResp["message"],
+						"path":    tmpDXF,
+					})
+					return
+				}
+			}
+		}
+		writeJSON(w, map[string]interface{}{
+			"ok":      true,
+			"mode":    "saved_temp",
+			"message": "已生成零错误 R12 矢量 DXF 并保存至临时目录（未检测到在线侧边拖窗桥，可在 CAD 输入 HVAIRUN 或直接 INSERT 插入）",
+			"path":    tmpDXF,
+		})
+	})
+
+	// 7. Clean shutdown button for desktop users
 	mux.HandleFunc("/api/shutdown", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]string{"status": "closing"})
 		go func() {
@@ -189,9 +317,9 @@ func main() {
 	}
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
 	fmt.Println("================================================================")
-	fmt.Println("  GeekLab 暖通社 v5.0 - 暖通焓湿图与专业工程计算桌面工作站")
+	fmt.Println("  GeekLab 暖通社 v6.0 - 联动式暖通焓湿图与工程计算工作站")
 	fmt.Printf("  本地服务地址: %s\n", url)
-	fmt.Println("  提示: 保持此窗口运行，关闭此窗口或点击页面右上角[退出工作站]即可结束。")
+	fmt.Println("  提示: 已启用与侧边拖窗实时主题同步及一键直插 CAD 图纸桥接。")
 	fmt.Println("================================================================")
 	if !*noBrowser {
 		go func() {

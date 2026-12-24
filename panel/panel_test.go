@@ -27,8 +27,8 @@ func TestCatalogCompletenessAndUniqueness(t *testing.T) {
 			total++
 		}
 	}
-	if total != 222 {
-		t.Fatalf("expected 222 unique commands, got %d", total)
+	if total != 227 {
+		t.Fatalf("expected 227 unique commands, got %d", total)
 	}
 	for _, fav := range FavoriteCommands {
 		if _, ok := seen[fav.Code]; !ok {
@@ -43,6 +43,8 @@ func TestFilterCatalog(t *testing.T) {
 		query   string
 		wantCmd string
 	}{
+		{"DSDRAW", "DSDRAW"},
+		{"deepseek", "DSDRAW"},
 		{"DTDB", "DTDB"},
 		{"底图对比", "DTDB"},
 		{"房间", "FJSB"},
@@ -119,13 +121,13 @@ func TestComputeDockedRect(t *testing.T) {
 	st := DefaultPanelState()
 	st.DockMode = DockLeft
 	r := ComputeDockedRect(cad, work, st, 1.0)
-	if r.Left != 8 || r.Width() != 256 || r.Top != 138 || r.Bottom != 986 {
+	if r.Left != 8 || r.Width() != 312 || r.Top != 138 || r.Bottom != 986 {
 		t.Fatalf("unexpected left-docked rect: %+v", r)
 	}
 
 	st.DockMode = DockRight
 	r = ComputeDockedRect(cad, work, st, 1.0)
-	if r.Right != 1910 || r.Width() != 256 {
+	if r.Right != 1910 || r.Width() != 312 {
 		t.Fatalf("unexpected right-docked rect: %+v", r)
 	}
 

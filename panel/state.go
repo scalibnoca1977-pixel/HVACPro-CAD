@@ -14,7 +14,10 @@ const (
 	ThemeDark  = "dark"
 	ThemeLight = "light"
 
-	SendAuto      = "auto"
+	TabAI    = "ai"
+	TabTools = "tools"
+
+	SendAuto       = "auto"
 	SendKeystrokes = "keys"
 )
 
@@ -29,7 +32,8 @@ func (r Rect) Height() int32 { return r.Bottom - r.Top }
 // PanelState persists user drag/dock/theme/collapse preferences between CAD sessions.
 type PanelState struct {
 	DockMode      string `json:"dock_mode"`      // "left", "right", "float"
-	Theme         string `json:"theme"`          // "dark", "light"
+	Theme         string `json:"theme"`          // "dark" (Claude Charcoal), "light" (Warm Ivory)
+	ActiveTab     string `json:"active_tab"`     // "ai" (DeepSeek Terminal), "tools" (227 Commands)
 	SendMode      string `json:"send_mode"`      // "auto", "keys"
 	Pinned        bool   `json:"pinned"`         // Always on top even when switching away from CAD
 	Collapsed     bool   `json:"collapsed"`      // Collapsed to thin side strip
@@ -43,15 +47,16 @@ type PanelState struct {
 func DefaultPanelState() PanelState {
 	return PanelState{
 		DockMode:      DockLeft,
-		Theme:         ThemeLight,
+		Theme:         ThemeDark,
+		ActiveTab:     TabAI,
 		SendMode:      SendAuto,
 		Pinned:        false,
 		Collapsed:     false,
 		ShowFavorites: true,
 		FloatX:        40,
 		FloatY:        140,
-		Width:         256,
-		Height:        720,
+		Width:         312,
+		Height:        740,
 	}
 }
 
@@ -165,11 +170,14 @@ func LoadPanelState(path string) PanelState {
 	if parsed.Theme != ThemeDark && parsed.Theme != ThemeLight {
 		parsed.Theme = ThemeDark
 	}
+	if parsed.ActiveTab != TabAI && parsed.ActiveTab != TabTools {
+		parsed.ActiveTab = TabAI
+	}
 	if parsed.SendMode != SendAuto && parsed.SendMode != SendKeystrokes {
 		parsed.SendMode = SendAuto
 	}
-	if parsed.Width < 200 || parsed.Width > 600 {
-		parsed.Width = 256
+	if parsed.Width < 220 || parsed.Width > 640 {
+		parsed.Width = 312
 	}
 	if parsed.Height < 360 || parsed.Height > 1800 {
 		parsed.Height = 720

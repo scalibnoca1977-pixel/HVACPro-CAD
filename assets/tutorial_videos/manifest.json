@@ -1,44 +1,44 @@
 [
   {
     "episode": "01",
-    "file": "01_一键安装与黑白常驻侧边拖窗上手指南.mp4",
-    "size_kb": 1057.9,
-    "slides": 5,
+    "file": "01_真实CAD环境安装与Claude风格侧边拖窗实操.mp4",
+    "title": "01 · 真实 CAD 环境与 Claude 风格侧边拖窗实操",
+    "duration_s": 14.2,
     "thumb": "vid_thumb_01.png"
   },
   {
     "episode": "02",
-    "file": "02_建筑底图清理灰显与新旧底图对比(DTQL_DTCL_DTDB).mp4",
-    "size_kb": 907.1,
-    "slides": 5,
+    "file": "02_真实CAD插入冷水机组_冷却塔_水泵与厂家图块实操(HVBLK).mp4",
+    "title": "02 · 真实 CAD 插入冷机/冷却塔/水泵与厂家图块 (HVBLK)",
+    "duration_s": 18.2,
     "thumb": "vid_thumb_02.png"
   },
   {
     "episode": "03",
-    "file": "03_房间识别面积统计与Excel双向同步(FJSB_EXGX).mp4",
-    "size_kb": 966.1,
-    "slides": 5,
+    "file": "03_建筑底图清理灰显与新旧底图对比实操(DTQL_DTCL_DTDB).mp4",
+    "title": "03 · 建筑底图清理灰显与新旧底图对比 (DTQL/DTCL/DTDB)",
+    "duration_s": 15.2,
     "thumb": "vid_thumb_03.png"
   },
   {
     "episode": "04",
-    "file": "04_设备重编号_综合审图定位与批量出图(BHCP_STJC_PLDY).mp4",
-    "size_kb": 1000.7,
-    "slides": 5,
+    "file": "04_房间识别_编号重排_综合审图与批量PDF实操(FJSB_BHCP_PLDY).mp4",
+    "title": "04 · 房间面积、重编号、审图定位与批量 PDF (FJSB/BHCP/PLDY)",
+    "duration_s": 13.8,
     "thumb": "vid_thumb_04.png"
   },
   {
     "episode": "05",
-    "file": "05_风管水管绘图_最不利环路计算与留洞提资(FD_FGYL_FGLD).mp4",
-    "size_kb": 975.8,
-    "slides": 5,
+    "file": "05_DeepSeek双向API接管CAD读图与自动画图实战(DSDRAW).mp4",
+    "title": "05 · DeepSeek API 双向接管 CAD 读图与自动画图 (DSDRAW)",
+    "duration_s": 13.6,
     "thumb": "vid_thumb_05.png"
   },
   {
     "episode": "06",
-    "file": "06_AI自然语言助手与专业焓湿图工作站实战(HVAI_HXSTUDIO).mp4",
-    "size_kb": 1143.5,
-    "slides": 5,
+    "file": "06_联动炭灰暖纸焓湿图与压焓图工作站直插CAD实战(HXSTUDIO).mp4",
+    "title": "06 · 联动炭灰/暖纸焓湿图工作站与一键直插 CAD (HXSTUDIO)",
+    "duration_s": 17.2,
     "thumb": "vid_thumb_06.png"
   }
 ]

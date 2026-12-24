@@ -22,7 +22,7 @@ type CategoryGroup struct {
 
 // FavoriteCommands are the 12 highest-frequency GeekLab daily shortcuts pinned at the top.
 var FavoriteCommands = []CommandItem{
-	{Code: "HVAI", Title: "AI助手", Desc: "自然语言驱动CAD操作，支持预览确认与一键UNDO"},
+	{Code: "DSDRAW", Title: "AI画图", Desc: "DeepSeek API 双向接管CAD读图与直接画图(单步UNDO)"},
 	{Code: "DTDB", Title: "底图对比", Desc: "新旧建筑底图智能对比，绿标新增/红标删除/灰显无变"},
 	{Code: "DTCL", Title: "底图灰显", Desc: "建筑底图图层/实体/非暖通块内一键深度置灰锁定"},
 	{Code: "FJSB", Title: "房间识别", Desc: "框选平面图识别房间边界/名称/面积体积负荷表+Excel"},
@@ -33,7 +33,7 @@ var FavoriteCommands = []CommandItem{
 	{Code: "EXGX", Title: "Excel回写", Desc: "Excel数据差异预览并一键批量更新回写至CAD"},
 	{Code: "STJC", Title: "智能审图", Desc: "一键检查重号/叠字/旧项目名/未闭合区/错字并定位"},
 	{Code: "PLDY", Title: "批量PDF", Desc: "自动识别混合尺寸图框并按图号图名批量打印PDF"},
-	{Code: "FD", Title: "绘风管", Desc: "绘制双线矩形/圆形风管 (支持居中/左齐/右齐与自动弯头)"},
+	{Code: "HXSTUDIO", Title: "联动图表", Desc: "打开与侧边面板视觉联动的焓湿图/压焓图工作站"},
 }
 
 // DefaultCatalog returns the GeekLab 暖通社 10-Module, 182-Command catalog.
@@ -162,7 +162,7 @@ func DefaultCatalog() []CategoryGroup {
 		{
 			ID: "blocks", Name: "04 智能图块与共享图库", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "HVBLK", Title: "463份国标DXF图库浏览", Desc: "分类筛选/忽略大小写检索并一键插入463份图块/详图/焓湿图", Keywords: "tuku block library"},
+				{Code: "HVBLK", Title: "629份R2000零错图库", Desc: "分类筛选/忽略大小写检索并一键插入629份冷机/冷却塔/水泵/大金原厂/详图/焓湿图", Keywords: "tuku block library chiller pump tower daikin"},
 				{Code: "BKGL", Title: "个人/企业/社区共享图库", Desc: "接入并管理个人、企业、厂家与GeekLab社区共享DXF图库", Keywords: "gongxiang qiye changjia"},
 				{Code: "BKSC", Title: "常用图块收藏夹", Desc: "收藏高频图块或外部DXF实现一键快速调取插入", Keywords: "shoucang favorite"},
 				{Code: "BKSX", Title: "图块属性(ATTRIB)批改", Desc: "批量修改多个属性图块的型号/功率/厂家/日期等属性标签", Keywords: "shuxing attrib edit"},
@@ -296,19 +296,24 @@ func DefaultCatalog() []CategoryGroup {
 			},
 		},
 		{
-			ID: "ai_sys", Name: "10 AI助手与系统管理", Expanded: false,
+			ID: "ai_sys", Name: "10 DeepSeek AI与系统管理", Expanded: true,
 			Commands: []CommandItem{
+				{Code: "DSDRAW", Title: "DeepSeek接管命令行画图", Desc: "在CAD命令行直接输入自然语言，触发DeepSeek自动读图+直接绘图(单步UNDO)", Keywords: "deepseek ai draw huatu jiegou 接管画图"},
+				{Code: "DSREAD", Title: "实时扫描图纸反馈DeepSeek", Desc: "提取当前图纸图层/文字/图块/闭合房间JSON上下文给DeepSeek分析", Keywords: "deepseek read scan dutu 读图"},
+				{Code: "DSCFG", Title: "DeepSeek API 密钥与模型配置", Desc: "配置DeepSeek API密钥(/key)并切换deepseek-chat或deepseek-reasoner模型", Keywords: "deepseek config key api 密钥"},
+				{Code: "HVAISCAN", Title: "输出当前图纸JSON上下文", Desc: "静默扫描模型空间并生成geeklab_cad_ctx.json供AI双向读取", Keywords: "scan json ctx ai"},
+				{Code: "HVAIRUN", Title: "单步UNDO执行AI绘图脚本", Desc: "安全执行DeepSeek生成的AutoLISP绘图指令并回传图元句柄JSON", Keywords: "run exec undo ai"},
 				{Code: "HVAI", Title: "GeekLab AI 自然语言助手", Desc: "输入中文自然语言指令，预览确认后调用专业命令执行(支持UNDO)", Keywords: "ai agent zhineng zhushou"},
-				{Code: "HVPANEL", Title: "呼出/置前常驻侧边拖窗", Desc: "重新打开或置前GeekLab常驻侧边拖窗面板", Keywords: "tuochuang panel"},
+				{Code: "HVPANEL", Title: "呼出/置前常驻侧边拖窗", Desc: "重新打开或置前GeekLab Claude风格暗色侧边拖窗面板", Keywords: "tuochuang panel"},
 				{Code: "HVAUTO", Title: "开关打开CAD自启侧边拖窗", Desc: "设置启动CAD时是否自动弹出常驻侧边拖窗", Keywords: "ziqi auto"},
 				{Code: "HV", Title: "CAD内嵌十大模块总览", Desc: "打开原生DCL分类命令总览面板", Keywords: "zonglan main"},
 				{Code: "HVSET", Title: "全局比例与默认参数设置", Desc: "设置1:50~1:500出图比例、字高、默认风管水管参数", Keywords: "shezhi bili settings"},
 				{Code: "HVLAY", Title: "初始化27个国标暖通图层", Desc: "按GB/T 50114-2010一键初始化全套暖通专业图层", Keywords: "tuceng init layers"},
 				{Code: "HVMENU", Title: "加载顶部菜单与左侧工具栏", Desc: "打开顶部【GeekLab暖通社】经典菜单与左侧竖向工具栏", Keywords: "caidan menu"},
 				{Code: "HVENC", Title: "UTF-8/GBK双编码切换", Desc: "诊断当前CAD编码环境并支持手动切换UTF-8或GBK", Keywords: "bianma encoding"},
-				{Code: "HVRELOAD", Title: "热重载全部22个插件模块", Desc: "免重启CAD即时热重载所有核心LISP模块", Keywords: "chongzai reload"},
-				{Code: "HVDIAG", Title: "运行环境与路径一键自检", Desc: "核查22模块、侧边拖窗、工作站、358城库与463图块路径", Keywords: "zijian diag check"},
-				{Code: "HVHELP", Title: "打开离线使用说明书", Desc: "打开离线中文交互式使用说明书与182项命令检索页", Keywords: "bangzhu shuoming help"},
+				{Code: "HVRELOAD", Title: "热重载全部25个插件模块", Desc: "免重启CAD即时热重载所有核心LISP模块", Keywords: "chongzai reload"},
+				{Code: "HVDIAG", Title: "运行环境与路径一键自检", Desc: "核查25模块、侧边拖窗、DeepSeek接口、工作站、358城库与629图块路径", Keywords: "zijian diag check"},
+				{Code: "HVHELP", Title: "打开离线使用说明书", Desc: "打开论文级PDF/离线网页说明书、实机CAD视频教程与227项命令检索", Keywords: "bangzhu shuoming help"},
 			},
 		},
 	}

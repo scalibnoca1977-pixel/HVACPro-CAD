@@ -1,5 +1,5 @@
 ;;; ============================================================================
-;;; GeekLab HVAC Community CAD Plugin v5.0.0 - Universal Drag-and-Drop Installer
+;;; GeekLab HVAC Community CAD Plugin v6.0.0 - Universal Drag-and-Drop Installer
 ;;; Pure 7-bit ASCII: drag into ANY AutoCAD / ZWCAD / GstarCAD / BricsCAD window.
 ;;; Compatible with AutoCAD 2004 - 2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD.
 ;;; ============================================================================

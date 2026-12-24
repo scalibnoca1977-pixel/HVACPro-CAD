@@ -71,8 +71,12 @@ func TestDXFExportValidity(t *testing.T) {
 	proc := ComputeProcess(map[string]interface{}{"process_type": "summer_1ret"})
 	for _, coord := range []string{"gb_id", "ashrae"} {
 		raw := string(ExportPsychroDXF(coord, 500, true, true, &proc))
-		if !strings.Contains(raw, "ENTITIES") || !strings.Contains(raw, "LWPOLYLINE") || !strings.HasSuffix(raw, "EOF\n") {
-			t.Fatalf("DXF export for %s missing required sections", coord)
+		if !strings.Contains(raw, "AC1009") || !strings.Contains(raw, "LTYPE") || !strings.Contains(raw, "DASHED") ||
+			!strings.Contains(raw, "ENTITIES") || !strings.Contains(raw, "\nLINE\n") || !strings.HasSuffix(raw, "EOF\n") {
+			t.Fatalf("DXF export for %s missing required strict R12 sections", coord)
+		}
+		if strings.Contains(raw, "LWPOLYLINE") {
+			t.Fatalf("DXF export for %s must not contain invalid AC1009 LWPOLYLINE", coord)
 		}
 	}
 }

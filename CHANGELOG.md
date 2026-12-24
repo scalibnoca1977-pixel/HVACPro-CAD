@@ -1,5 +1,30 @@
 # 更新日志 (CHANGELOG)
 
+## [v6.0.0] - 2026-12-24 — 零错 R2000 629 图库、DeepSeek 双向画图插件、Claude 暗炭灰联动界面、实机 CAD 视频与论文级 PDF
+
+### 1. 彻底根治 DXF 插入报错 & 扩充 629 份零错 AutoCAD R2000 图库
+- **根因修复**：
+  - `scripts/generate_dxf_library.py`：全面重写底层 `DxfDoc` 引擎基于 `ezdxf.new("R2000", setup=True)`，显式注册 `CONTINUOUS`/`DASHED`/`DASHDOT`/`CENTER`/`HIDDEN` 线型与 `$INSUNITS=4` 公制毫米单位，消除 `未定义的线型 DASHED` 报错。
+  - `studio/dxf_export.go`：升级为含完整 `LTYPE` 与 `LAYER` 表的严格 R12（`AC1009`）纯 `LINE`/`CIRCLE`/`TEXT` 导出器，消除 R12 非法 `LWPOLYLINE` 实体。
+  - `src/core/16_details_blocks.lsp`：修复 `hvac:insert-dxf-file` 优先识别绝对路径、预加载虚线线型、重名块防护及异常时清空 `CMDACTIVE` 避免泄漏 `1.000000`。
+- **图库大幅扩充（463 → 629 份，全量 `ezdxf.audit() == 0`）**：
+  - 精细化重构离心/螺杆/风冷冷机（含蒸发器/冷凝器封头与抽管检修虚线区）、方/圆/闭式冷却塔、端吸/双吸/管道泵、板换、燃气锅炉、定压机组、分集水器与多段组合式 AHU 几何图块。
+  - 从开源社区与厂家库收集审计转化 **98 份国际开源实测图块**（含 36 份大金 Daikin 原厂平面/立面图块、13 份 DIN EN ISO 10628 工艺符号、49 份水风管件图块），并增补冷冻机房水泵房与数据中心制冷 P&ID 测试图纸（共 12 份实测真图）。
+
+### 2. DeepSeek API 双向闭环 CAD 读图与自动画图插件（+5 命令 → 25 模块 / 227 独立命令）
+- 新增 `src/core/24_deepseek_cad_agent.lsp`（纯标准 AutoLISP，零 `vl-*`）：实现 `HVAISCAN`（静默扫描当前图纸图层/图元/文字/图块/闭合房间输出 JSON）、`HVAIRUN`（单步 `UNDO` 事务执行 `entmake` 绘图/插块并回传实体句柄 JSON）、`DSDRAW`（接管 CAD 命令行输入直接驱动 DeepSeek 画图）、`DSREAD`、`DSCFG`。
+- 新增 `panel/deepseek.go`：原生对接 DeepSeek API（`deepseek-chat` V3 / `deepseek-reasoner` R1），注册 5 项结构化 Function Calling 工具（`inspect_cad_drawing` / `draw_cad_elements` / `insert_hvac_block` / `run_hvac_command` / `hvac_engineering_calc`），支持 `/key`、`/model`、`/baseurl`、`/scan`、`/clear`、`/status`、`/help` 斜杠命令及本机 `%APPDATA%\GeekLabHVAC\deepseek_config.json` 配置。
+
+### 3. Claude Code 风格暗炭灰 / 学术暖纸联动界面重构
+- 彻底淘汰生硬的实心“熊猫黑块”配色，重构 `panel/ui_windows.go` 为默认 **Claude Code 暗炭灰**（`#171716`/`#1D1D1B`/`#34342F` 细线 + `#D97757` 陶土微标）与 **学术暖纸**（`#FAF9F5`）双主题，内置 `DeepSeek AI 终端` 与 `暖通工具箱 (227)` 双标签页。
+- 新增 `panel/ui_sync.go` 与 `studio/main.go` 联动同步桥（`ui_state.json` + 本地 HTTP `/api/ui-sync` & `/api/insert-to-cad`），实现侧边拖窗与焓湿图/压焓图工作站实时主题联动及 **“一键直插当前 CAD 图纸”**。
+
+### 4. 真实桌面 CAD 实机录屏视频教程与学术论文级 PDF 白皮书
+- 新增 `scripts/record_real_cad_videos.py`：在 `Xvfb + openbox + 真实 LibreCAD 2.2 + 侧边拖窗 + 实时 Studio` 环境下通过 `ffmpeg x11grab` 实机录制 6 集 720p H.264 视频教程，彻底替换旧版幻灯片视频。
+- 重构 `scripts/build_manuals.py`：输出 24 页 A4 **工程学报论文风格 PDF**（`Noto Serif CJK SC` 衬线排版、纯白学术三线表、编号公式、10 组实机截帧与 GB/T 7714 参考文献）及支持双主题切换的离线 HTML 说明书。
+
+---
+
 ## [v5.0.0] - 2026-12-24 — 稳定性根治、纯黑白工程重构、+40专业命令、国际权威图集、真实图纸实测与视频/PDF交付
 
 ### 稳定性与防卡死核心修复

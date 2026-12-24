@@ -91,7 +91,7 @@
     )
     ((= mode "Insert")
      (if (null favs)
-       (princ "\n[BKSC] 收藏夹为空。请先用 BKSC -> AddDxf 收藏常用图块，或输入 HVBLK 浏览 463 份国标图库。")
+       (princ "\n[BKSC] 收藏夹为空。请先用 BKSC -> AddDxf 收藏常用图块，或输入 HVBLK 浏览 629 份R2000零错图库。")
        (progn
          (setq i 1)
          (princ "\n--- GeekLab 常用图块收藏夹 ---")
@@ -208,12 +208,12 @@
   (setq root (if *hvac-root* *hvac-root* ""))
   (princ "\n====================================================================")
   (princ "\n[BKGL] GeekLab 暖通社 共享图库管理中心")
-  (princ (strcat "\n  1. 官方国标标准库 (463份): " root "library/"))
+  (princ (strcat "\n  1. 官方零错R2000标准库 (629份): " root "library/"))
   (princ (strcat "\n  2. 个人/企业/社区自定义 DXF 库目录: " root "library/user_blocks/"))
   (princ "\n  提示: 将个人、企业、厂家或社区共享 DXF 放入上述目录，即可随选随插！")
   (princ "\n====================================================================")
   (initget "BuiltIn Custom Favorite")
-  (setq mode (getkword "\n打开图库 [国标463图库浏览器(BuiltIn)/插入自定义个人或厂家DXF(Custom)/常用收藏(Favorite)] <BuiltIn>: "))
+  (setq mode (getkword "\n打开图库 [629零错图库浏览器(BuiltIn)/插入自定义个人或厂家DXF(Custom)/常用收藏(Favorite)] <BuiltIn>: "))
   (if (null mode) (setq mode "BuiltIn"))
   (cond
     ((= mode "BuiltIn")

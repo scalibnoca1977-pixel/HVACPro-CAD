@@ -3,7 +3,7 @@
   <Palette Revision="18.0" option="0">
     <Properties>
       <ItemName>GeekLab 暖通社</ItemName>
-      <Description>GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 — 十大模块与第一版20项高频工具选项板（按 CTRL+3 导入停靠）</Description>
+      <Description>GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 — 十大模块与第一版20项高频工具选项板（按 CTRL+3 导入停靠）</Description>
     </Properties>
     <Tools>
       <Tool Revision="18.0" option="0">
@@ -33,7 +33,7 @@
       <Tool Revision="18.0" option="0">
         <Properties>
           <ItemName>运行环境与路径一键自检 (HVDIAG)</ItemName>
-          <Description>核查22模块、侧边拖窗、工作站、358城库与463图块路径</Description>
+          <Description>核查25模块、侧边拖窗、DeepSeek接口、工作站、358城库与629图块路径</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHVDIAG;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
@@ -288,8 +288,8 @@
       </Tool>
       <Tool Revision="18.0" option="0">
         <Properties>
-          <ItemName>463份国标DXF图库浏览 (HVBLK)</ItemName>
-          <Description>分类筛选/忽略大小写检索并一键插入463份图块/详图/焓湿图</Description>
+          <ItemName>629份R2000零错图库浏览 (HVBLK)</ItemName>
+          <Description>分类筛选/忽略大小写检索并一键插入629份冷机/冷却塔/水泵/大金原厂/详图/焓湿图</Description>
         </Properties>
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CHVBLK;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
@@ -494,14 +494,14 @@
         <Source><StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/></Source>
         <Data><Command><Macro>^C^CTZCF;</Macro></Command><Flyout><UseFlyout>0</UseFlyout></Flyout></Data>
       </Tool>
-      <Tool Revision="5.0.0" option="0">
+      <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000001}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>分图层线长统计 (XJCC)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: XJCC</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: XJCC</Description>
       </Properties>
       <Data>
         <Command>
@@ -509,14 +509,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000002}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>方框裁剪删除 (FKSX)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: FKSX</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: FKSX</Description>
       </Properties>
       <Data>
         <Command>
@@ -524,14 +524,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000003}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>倒字一键归正 (WZJX)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: WZJX</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: WZJX</Description>
       </Properties>
       <Data>
         <Command>
@@ -539,14 +539,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000004}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>风/水管穿墙留洞 (FGLD)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: FGLD</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: FGLD</Description>
       </Properties>
       <Data>
         <Command>
@@ -554,14 +554,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000005}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>风管最不利环路书 (FGYL)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: FGYL</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: FGYL</Description>
       </Properties>
       <Data>
         <Command>
@@ -569,14 +569,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000006}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>水管最不利扬程书 (SGYL)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: SGYL</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: SGYL</Description>
       </Properties>
       <Data>
         <Command>
@@ -584,14 +584,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000007}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>管综平面碰撞扫描 (FGPZ)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: FGPZ</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: FGPZ</Description>
       </Properties>
       <Data>
         <Command>
@@ -599,14 +599,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000008}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>防烟分区面积核查 (PYFQ)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: PYFQ</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: PYFQ</Description>
       </Properties>
       <Data>
         <Command>
@@ -614,14 +614,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000009}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>自动生成零多余图例 (KTSY)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: KTSY</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: KTSY</Description>
       </Properties>
       <Data>
         <Command>
@@ -629,14 +629,14 @@
         </Command>
       </Data>
     </Tool>
-    <Tool Revision="5.0.0" option="0">
+    <Tool Revision="6.0.0" option="0">
       <ItemID idValue="{9F4C2A10-5000-4E8B-8000-000000000010}"/>
       <Source>
         <StockToolRef id="{2AE7120B-CEE4-47A5-9B50-EF9F3AB2C2AC}"/>
       </Source>
       <Properties>
         <ItemName>暖通三专业提资表 (GCTZ)</ItemName>
-        <Description>GeekLab 暖通社 v5.0 工程高频工具 - 命令: GCTZ</Description>
+        <Description>GeekLab 暖通社 v6.0 工程高频工具 - 命令: GCTZ</Description>
       </Properties>
       <Data>
         <Command>

@@ -44,7 +44,7 @@ def _read_pe_subsystem(exe_path: pathlib.Path) -> int:
     return struct.unpack_from("<H", data, pe_off + 24 + 68)[0]
 
 
-class TestV5EnterpriseAssets(unittest.TestCase):
+class TestV6EnterpriseAssets(unittest.TestCase):
     def test_go_panel_unit_tests_pass(self) -> None:
         proc = subprocess.run(
             ["go", "test", "-count=1", "-v", "./..."],
@@ -79,9 +79,9 @@ class TestV5EnterpriseAssets(unittest.TestCase):
             self.assertTrue(p.exists(), f"Missing {p}")
             subsys = _read_pe_subsystem(p)
             self.assertEqual(subsys, 2, f"{exe_name} expected WINDOWS_GUI subsystem (2), got {subsys}")
-            self.assertGreater(p.stat().st_size, 1 * 1024 * 1024, f"{exe_name} unexpectedly small")
+            self.assertGreater(p.stat().st_size, 4 * 1024 * 1024, f"{exe_name} unexpectedly small")
 
-    def test_v5_palette_launchers_and_dual_cities_csv(self) -> None:
+    def test_v6_palette_launchers_and_dual_cities_csv(self) -> None:
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
             self.skipTest("Release folder not yet built")
@@ -104,25 +104,37 @@ class TestV5EnterpriseAssets(unittest.TestCase):
         self.assertEqual(len(utf8_c.splitlines()), len(gbk_c.splitlines()))
 
     def test_dxf_library_integrity_and_dual_index(self) -> None:
+        import ezdxf
+
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
             self.skipTest("Release folder not yet built")
         lib_dir = rel_dir / "HVACPro.bundle/Contents/library"
-        dxf_files = list(lib_dir.rglob("*.dxf"))
-        self.assertGreaterEqual(len(dxf_files), 450, f"Expected >=450 DXF files, got {len(dxf_files)}")
-        to_check = (
-            list((lib_dir / "psychro_charts").glob("*.dxf"))
+        dxf_files = sorted(lib_dir.rglob("*.dxf"))
+        self.assertGreaterEqual(len(dxf_files), 620, f"Expected >=620 R2000 DXF files, got {len(dxf_files)}")
+        # Audit ALL plant blocks, ALL web_sourced blocks, ALL psychro_charts, ALL details, plus sample of others!
+        to_audit = (
+            list((lib_dir / "blocks/plant").glob("*.dxf"))
+            + list((lib_dir / "blocks/web_sourced").glob("*.dxf"))
+            + list((lib_dir / "psychro_charts").glob("*.dxf"))
             + list((lib_dir / "details").glob("*.dxf"))
-            + sorted((lib_dir / "blocks").rglob("*.dxf"))[:50]
+            + sorted((lib_dir / "blocks").rglob("*.dxf"))[:60]
         )
-        for dxf in to_check:
-            txt = dxf.read_text(encoding="ascii")
-            self.assertIn("HEADER", txt, f"{dxf.name} missing HEADER")
-            self.assertIn("ENTITIES", txt, f"{dxf.name} missing ENTITIES")
-            self.assertTrue(txt.endswith("EOF\n"), f"{dxf.name} missing EOF terminator")
+        seen = set()
+        for dxf in to_audit:
+            if dxf in seen:
+                continue
+            seen.add(dxf)
+            doc = ezdxf.readfile(str(dxf))
+            aud = doc.audit()
+            self.assertEqual(len(aud.errors), 0, f"{dxf.name} failed ezdxf audit: {aud.errors[:3]}")
+            for lyr in doc.layers:
+                lt = lyr.dxf.linetype
+                self.assertIn(lt, doc.linetypes, f"{dxf.name}: layer {lyr.dxf.name} uses undefined linetype {lt}")
+
         utf8_idx = (lib_dir / "utf8/block_index.csv").read_text(encoding="utf-8")
         gbk_idx = (lib_dir / "gbk/block_index.csv").read_bytes().decode("gbk")
-        self.assertGreaterEqual(len(utf8_idx.splitlines()), 450)
+        self.assertGreaterEqual(len(utf8_idx.splitlines()), 620)
         self.assertEqual(len(utf8_idx.splitlines()), len(gbk_idx.splitlines()))
 
     def test_sqlite_engineering_database_integrity(self) -> None:
@@ -149,7 +161,7 @@ class TestV5EnterpriseAssets(unittest.TestCase):
             self.assertGreaterEqual(cnt, min_rows, f"Table {tbl} has {cnt} rows, expected >={min_rows}")
         conn.close()
 
-    def test_v5_authoritative_charts_real_dxf_videos_and_manuals(self) -> None:
+    def test_v6_authoritative_charts_real_dxf_videos_and_academic_manuals(self) -> None:
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
             self.skipTest("Release folder not yet built")
@@ -166,13 +178,13 @@ class TestV5EnterpriseAssets(unittest.TestCase):
             if p.suffix.lower() == ".pdf":
                 self.assertTrue(hdr.startswith(b"%PDF-"), f"Invalid PDF header: {p.name}")
 
-        # 2. Real open-source CAD test drawings (.dxf) + measured CSV outputs
+        # 2. 12 Real open-source CAD test drawings (.dxf) + measured CSV outputs
         sample_dir = rel_dir / "实测CAD图纸样本"
         self.assertTrue(sample_dir.exists(), f"Missing real CAD sample dir: {sample_dir}")
-        self.assertGreaterEqual(len(list(sample_dir.glob("*.dxf"))), 8)
+        self.assertGreaterEqual(len(list(sample_dir.glob("*.dxf"))), 12)
         self.assertGreaterEqual(len(list(sample_dir.glob("*.csv"))), 3)
 
-        # 3. 6 Offline 720p H.264 MP4 tutorial videos
+        # 3. 6 Real-Desktop-CAD 720p H.264 MP4 tutorial videos
         vid_dir = rel_dir / "视频教程"
         self.assertTrue(vid_dir.exists(), f"Missing videos dir: {vid_dir}")
         mp4s = sorted(vid_dir.glob("*.mp4"))
@@ -181,7 +193,7 @@ class TestV5EnterpriseAssets(unittest.TestCase):
             self.assertIn(b"ftyp", m.read_bytes()[:32], f"Invalid MP4 header: {m.name}")
             self.assertGreater(m.stat().st_size, 300 * 1024, f"MP4 unexpectedly small: {m.name}")
 
-        # 4. Monochrome Offline HTML Manual + Formal Multi-Page A4 PDF Manual
+        # 4. Dual-Theme Offline HTML Manual + Academic-Paper A4 PDF Manual
         html_p = rel_dir / "使用说明书_离线网页版.html"
         pdf_p = rel_dir / "使用说明书_专业完整版.pdf"
         self.assertTrue(html_p.exists(), "Missing offline HTML manual")
@@ -189,16 +201,17 @@ class TestV5EnterpriseAssets(unittest.TestCase):
 
         html_txt = html_p.read_text(encoding="utf-8")
         self.assertIn("<video controls", html_txt)
-        self.assertIn("case01_grandmall_dtcl_xjcc_fgpz.png", html_txt)
-        self.assertNotIn("#0284c7", html_txt, "Blue fill leaked into monochrome HTML manual")
-        self.assertNotIn("#38bdf8", html_txt, "Cyan tech fill leaked into monochrome HTML manual")
+        self.assertIn("DSDRAW", html_txt)
+        self.assertIn("629", html_txt)
+        self.assertIn("real_cad_05.png", html_txt)
+        self.assertNotIn("#0284c7", html_txt, "Blue tech fill leaked into HTML manual")
 
         self.assertTrue(pdf_p.read_bytes().startswith(b"%PDF-"))
-        self.assertGreater(pdf_p.stat().st_size, 1 * 1024 * 1024, "PDF manual unexpectedly small")
+        self.assertGreater(pdf_p.stat().st_size, 2 * 1024 * 1024, "Academic PDF manual unexpectedly small")
         info = subprocess.check_output(["pdfinfo", str(pdf_p)], text=True)
         m_pg = re.search(r"Pages:\s*(\d+)", info)
         self.assertIsNotNone(m_pg)
-        self.assertGreaterEqual(int(m_pg.group(1)), 18, f"PDF manual too short: {m_pg.group(1)} pages")
+        self.assertGreaterEqual(int(m_pg.group(1)), 20, f"Academic PDF manual too short: {m_pg.group(1)} pages")
 
 
 if __name__ == "__main__":

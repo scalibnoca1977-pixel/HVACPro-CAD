@@ -242,7 +242,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "5.0.0")
+  (setq *hvac-version* "6.0.0")
   (setq modules
     (list
       "00_compat.lsp"
@@ -269,6 +269,7 @@
       "21_audit_plot_calc_ai.lsp"
       "22_engineering_cad_pro.lsp"
       "23_hvac_design_pro.lsp"
+      "24_deepseek_cad_agent.lsp"
     )
   )
   (setq ok-cnt 0 fail-cnt 0)

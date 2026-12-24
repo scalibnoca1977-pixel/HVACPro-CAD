@@ -1,9 +1,9 @@
 @echo off
-title GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 - 全版本一键安装程序
+title GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 - 全版本一键安装程序
 echo ====================================================================
-echo   GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 - 全版本一键安装程序
+echo   GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 - 全版本一键安装程序
 echo   支持: AutoCAD 2004-2027+ / AutoCAD LT 2024+ / 中望CAD / 浩辰CAD
-echo   包含: 十大核心模块222项命令 + 常驻侧边拖窗 + AI自然语言助手 + 独立计算工作站
+echo   包含: 十大核心模块227项命令 + Claude风格暗炭灰拖窗 + DeepSeek双向画图 + 629零错图库 + 联动工作站
 echo ====================================================================
 echo.
 
@@ -44,7 +44,7 @@ echo.
 echo [3/3] 安装完成！使用说明如下:
 echo   1. AutoCAD 2012-2027+ / AutoCAD LT 2024+:
 echo      重启 CAD 后自动加载【常驻侧边拖窗面板】、左侧工具栏与顶部【GeekLab暖通社】菜单！
-echo      在侧边拖窗搜索框可直接输入中文自然语言指令（如：统计所有办公室面积 / 批量输出PDF）。
+echo      在左侧 Claude 暗炭灰终端输入 /key sk-你的DeepSeek密钥，或直接输入 DSDRAW 接管画图！
 echo   2. AutoCAD 2004-2011 / 中望CAD / 浩辰CAD:
 echo      打开 CAD 后将本目录里的【拖入CAD安装.lsp】拖入绘图区即可完成配置！
 echo   3. 可选原生工具选项板 (CTRL+3):
@@ -52,7 +52,7 @@ echo      在 AutoCAD 按 CTRL+3 右键【自定义选项板 -> 输入】导入�
 echo   4. 独立专业焓湿图与计算工作站:
 echo      在 CAD 输入 HXSTUDIO，或直接双击【启动暖通焓湿图与计算工作站.bat】！
 echo.
-echo 十大核心入口: HVAI(AI助手) DTDB(底图对比) FJSB(房间面积) EXGX(Excel联动)
+echo 十大核心入口: DSDRAW(DeepSeek画图) HVBLK(629零错图库) DTDB(底图对比) FJSB(房间面积) EXGX(Excel联动)
 echo               STJC(智能审图) PLDY(批量PDF) BHCP(编号重排) HVDIAG(环境自检)
 echo ====================================================================
 pause

@@ -31,13 +31,11 @@ func ExportPsychroDXF(coordMode string, altM float64, showComfort, showDC bool, 
 		if len(pts) < 2 {
 			return
 		}
-		flag := 0
-		if closed {
-			flag = 1
+		for i := 0; i < len(pts)-1; i++ {
+			wLine(layer, color, pts[i][0], pts[i][1], pts[i+1][0], pts[i+1][1])
 		}
-		fmt.Fprintf(&b, "0\nLWPOLYLINE\n8\n%s\n62\n%d\n90\n%d\n70\n%d\n", layer, color, len(pts), flag)
-		for _, p := range pts {
-			fmt.Fprintf(&b, "10\n%.3f\n20\n%.3f\n", p[0], p[1])
+		if closed && len(pts) > 2 {
+			wLine(layer, color, pts[len(pts)-1][0], pts[len(pts)-1][1], pts[0][0], pts[0][1])
 		}
 	}
 	wCircle := func(layer string, color int, cx, cy, r float64) {
@@ -47,14 +45,20 @@ func ExportPsychroDXF(coordMode string, altM float64, showComfort, showDC bool, 
 		fmt.Fprintf(&b, "0\nTEXT\n8\n%s\n62\n%d\n10\n%.3f\n20\n%.3f\n30\n0.0\n40\n%.3f\n1\n%s\n", layer, color, x, y, h, txt)
 	}
 
-	// Minimal valid R12/R2000 compatible DXF header + ENTITIES section
-	b.WriteString("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n")
-	b.WriteString("0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n8\n")
+	// Strict AutoCAD R12 (AC1009) DXF with explicit LTYPE + LAYER tables (100% AutoCAD/ZWCAD/GstarCAD/LibreCAD audit clean)
+	b.WriteString("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n")
+	b.WriteString("0\nSECTION\n2\nTABLES\n")
+	b.WriteString("0\nTABLE\n2\nLTYPE\n70\n3\n")
+	b.WriteString("0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n")
+	b.WriteString("0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed __ __ __\n72\n65\n73\n2\n40\n0.75\n49\n0.5\n49\n-0.25\n")
+	b.WriteString("0\nLTYPE\n2\nDASHDOT\n70\n0\n3\nDash dot __ . __ .\n72\n65\n73\n4\n40\n1.0\n49\n0.5\n49\n-0.25\n49\n0.0\n49\n-0.25\n")
+	b.WriteString("0\nENDTAB\n")
+	b.WriteString("0\nTABLE\n2\nLAYER\n70\n9\n")
 	layers := []struct {
 		name  string
 		color int
 	}{
-		{"H-PSY-GRID", 8}, {"H-PSY-RH", 4}, {"H-PSY-H", 2},
+		{"0", 7}, {"H-PSY-GRID", 8}, {"H-PSY-RH", 4}, {"H-PSY-H", 2},
 		{"H-PSY-V", 6}, {"H-PSY-ZONE", 3}, {"H-PSY-PROC", 1},
 		{"H-TABLE", 7}, {"H-ANNO", 7},
 	}

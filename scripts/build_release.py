@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 Release Packager (scripts/build_release.py)
+GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 Release Packager (scripts/build_release.py)
 Builds the complete, ready-to-use CAD plugin distribution folder (`GeekLab暖通社_CAD智能设计辅助插件/`)
 containing:
-  1. Dual-encoded UTF-8 & GBK (CP936) 24-module AutoLISP/DCL/MNU engine (10 Modules, 222 unique commands + HVAC alias)
-  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer + CTRL+3 `.xtp` Tool Palette (71 tools)
-  3. Cross-compiled native Windows x64 & x86 Anti-Freeze Monochrome Dockable CAD Side Panel + AI Agent (`HVACDockPanel`)
-  4. Cross-compiled native Windows x64 & x86 Monochrome Psychrometric & HVAC Workstation (`HVACPro_Studio`)
+  1. Dual-encoded UTF-8 & GBK (CP936) 25-module AutoLISP/DCL/MNU engine (10 Modules, 227 unique commands + HVAC/HVAIECHO)
+  2. Standard Autodesk `.bundle` package + pure-ASCII drag-and-drop installer + CTRL+3 `.xtp` Tool Palette
+  3. Cross-compiled native Windows x64 & x86 Claude-Style Dark/Paper Dockable Panel + DeepSeek Bidirectional CAD Agent (`HVACDockPanel`)
+  4. Cross-compiled native Windows x64 & x86 Linked Psychrometric & HVAC Workstation (`HVACPro_Studio`) with One-Click Insert to CAD
   5. Offline SQLite + CSV + JSON Engineering Database (358 cities dual UTF-8/GBK, 25k+ psychro, 2k+ equipment)
-  6. 463 Valid AutoCAD DXF Blocks/Details/Psychro Charts + Personal/Enterprise/Community/Vendor `user_blocks/` library
+  6. 629 Audited AutoCAD R2000 DXF Blocks/Details/Psychro Charts (0 ezdxf errors, incl. 98 Daikin/DIN10628/OS blocks)
   7. 28 Genuine International Authoritative Reference Charts & Manuals (ASHRAE / Carrier / UPM / Mollier / Danfoss / McGill)
-  8. 8 Real Open-Source HVAC/Architectural Test CAD (`.dxf`) Drawings + 3 Real Measured CSV Outputs
-  9. 6 Offline 720p Monochrome Engineering MP4 Video Tutorials (`视频教程/`)
- 10. Monochrome Offline Interactive HTML Manual (embedded `<video>` + 222-cmd filter) + 26-Page A4 PDF Manual (`使用说明书_专业完整版.pdf`)
+  8. 12 Real Open-Source HVAC/Architectural Test CAD (`.dxf`) Drawings + 3 Real Measured CSV Outputs
+  9. 6 Real-Desktop-CAD (LibreCAD + Panel + Studio) Screen-Capture MP4 Video Tutorials (`视频教程/`)
+ 10. Dual-Theme Offline HTML Manual (embedded `<video>` + 227-cmd filter) + Academic-Paper Style A4 PDF Manual (`使用说明书_专业完整版.pdf`)
 """
 
 from __future__ import annotations
@@ -262,16 +262,16 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
     )
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 构建完成: {out_dir}")
-    print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 222 项独立命令)")
-    print("  - 防卡死黑白侧边拖窗: HVACDockPanel_x64.exe / x86.exe (GUI)")
-    print("  - 黑白工程计算工作站: HVACPro_Studio_x64.exe / x86.exe")
-    print("  - 权威参考图集 / 实测CAD样本 / 6集视频教程 / HTML+PDF完整说明书均已就绪")
+    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 构建完成: {out_dir}")
+    print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 227 项独立命令 + HVAC/HVAIECHO)")
+    print("  - Claude 风格暗炭灰/暖纸拖窗 + DeepSeek 双向代理: HVACDockPanel_x64.exe / x86.exe (GUI)")
+    print("  - 联动式焓湿图与压焓图工作站 (一键直插 CAD): HVACPro_Studio_x64.exe / x86.exe")
+    print("  - 629 零错 R2000 图库 / 28 权威图集 / 12 实测真图 / 6 集实机 CAD 视频 / 论文级 PDF 均已就绪")
     print(f"  - 交付目录总大小 (未压缩): {tot_mb:.2f} MB")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v5.0.0 release folder")
+    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 release folder")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
     parser.add_argument("--skip-charts", action="store_true", help="Skip authoritative reference charts for fast CI")
     args = parser.parse_args()

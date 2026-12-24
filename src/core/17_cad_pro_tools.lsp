@@ -461,8 +461,8 @@
       (princ (strcat "\n[HVHELP] 已在默认浏览器打开 GeekLab 暖通社 v" *hvac-version* " 使用说明书: " found))
     )
     (progn
-      (princ (strcat "\n[HVHELP] GeekLab 暖通社 v" *hvac-version* " 共内置 142 项暖通专业功能:"))
-      (princ "\n  HVPANEL 呼出侧边常驻拖窗 | HV 打开内嵌面板 | HXTU 绘制矢量焓湿图 | HXSTUDIO 启动焓湿图工作站 | HVBLK 浏览463图库")
+      (princ (strcat "\n[HVHELP] GeekLab 暖通社 v" *hvac-version* " 共内置 227 项暖通专业功能:"))
+      (princ "\n  HVPANEL 呼出侧边拖窗 | DSDRAW DeepSeek直接画图 | HXSTUDIO 联动工作站 | HVBLK 浏览629零错图库")
     )
   )
   (princ)

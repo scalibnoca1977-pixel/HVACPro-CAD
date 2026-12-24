@@ -44,16 +44,53 @@
   (reverse res)
 )
 
-(defun hvac:insert-dxf-file (rel-path ins-pt sc rot-deg / full-p old-fd old-cmd old-attd old-attr)
-  ;; 将随包附带的 R2000 标准 DXF 文件静默精准插入当前图纸 (使用 _.-INSERT 兼容 AutoCAD 2020-2027+)
-  (setq full-p (findfile (strcat *hvac-root* "library/" rel-path)))
+(defun hvac:path-basename-noext (p / norm last-sep nm dot-pos i len c)
+  (setq norm (hvac:str-replace "\\" "/" p)
+        len (strlen norm)
+        last-sep 0
+        i 1)
+  (while (<= i len)
+    (if (= (substr norm i 1) "/") (setq last-sep i))
+    (setq i (1+ i))
+  )
+  (setq nm (substr norm (1+ last-sep))
+        len (strlen nm)
+        dot-pos 0
+        i 1)
+  (while (<= i len)
+    (if (= (substr nm i 1) ".") (setq dot-pos i))
+    (setq i (1+ i))
+  )
+  (if (> dot-pos 1) (substr nm 1 (1- dot-pos)) nm)
+)
+
+(defun hvac:insert-dxf-file (rel-path ins-pt sc rot-deg / full-p win-p blk-nm target prev-ent old-fd old-cmd old-attd old-attr ok)
+  ;; 支持相对路径 (library/...) 及绝对路径 (个人/厂家自定义 DXF/DWG)，自动预加载线型并避免重复定义块提示卡死
+  (setq full-p
+    (cond
+      ((and rel-path (findfile rel-path)) (findfile rel-path))
+      ((and rel-path *hvac-root* (findfile (strcat *hvac-root* "library/" rel-path)))
+       (findfile (strcat *hvac-root* "library/" rel-path)))
+      (T nil)
+    )
+  )
   (if (null full-p)
     (progn
-      (princ (strcat "\n[暖通设计院CAD插件] 未找到 DXF 文件: " *hvac-root* "library/" rel-path))
+      (princ (strcat "\n[GeekLab 暖通社] 未找到 DXF/DWG 图块文件: " (if rel-path rel-path "")))
       nil
     )
     (progn
-      (setq old-cmd  (getvar "CMDECHO")
+      ;; 预加载常用线型，防止目标图块依赖 DASHED/DASHDOT/CENTER 线型
+      (hvac:ensure-linetype "DASHED")
+      (hvac:ensure-linetype "DASHDOT")
+      (hvac:ensure-linetype "CENTER")
+      (setq win-p   (hvac:str-replace "/" "\\" full-p)
+            blk-nm  (hvac:path-basename-noext full-p)
+            target  (if (and blk-nm (> (strlen blk-nm) 0) (tblsearch "BLOCK" blk-nm))
+                      blk-nm
+                      win-p)
+            prev-ent (entlast)
+            old-cmd  (getvar "CMDECHO")
             old-fd   (getvar "FILEDIA")
             old-attd (getvar "ATTDIA")
             old-attr (getvar "ATTREQ"))
@@ -63,21 +100,29 @@
       (if old-attr (setvar "ATTREQ" 0))
       (hvac:osnap-off)
       (if (and command-s (= (type command-s) 'SUBR))
-        (command-s "_.-INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
-        (command   "_.-INSERT" full-p ins-pt (float sc) (float sc) (float rot-deg))
+        (command-s "_.-INSERT" target ins-pt (float sc) (float sc) (float rot-deg))
+        (command   "_.-INSERT" target ins-pt (float sc) (float sc) (float rot-deg))
+      )
+      ;; 若极少数损坏外部图块导致命令行残留未结束状态，立即安全退回空闲态，杜绝 1.000000 泄漏
+      (while (> (getvar "CMDACTIVE") 0)
+        (command)
       )
       (hvac:osnap-restore)
       (if old-attr (setvar "ATTREQ" old-attr))
       (if old-attd (setvar "ATTDIA" old-attd))
       (if old-fd   (setvar "FILEDIA" old-fd))
       (if old-cmd  (setvar "CMDECHO" old-cmd))
-      T
+      (setq ok (and (entlast) (/= (entlast) prev-ent)))
+      (if (not ok)
+        (princ (strcat "\n[GeekLab 暖通社] 图块插入未生效，请检查文件完整性: " win-p))
+      )
+      ok
     )
   )
 )
 
 ;; ----------------------------------------------------------------------------
-;; 命令 110: HVBLK - 暖通 463 份国标 DXF 图块、详图与多海拔焓湿图可视化浏览器
+;; 命令 110: HVBLK - 暖通 629 份零错 R2000 DXF 图块、详图与多海拔焓湿图可视化浏览器
 ;; ----------------------------------------------------------------------------
 
 (defun hvac:hvblk-update (/ cat-idx cur-cat kw filtered item)

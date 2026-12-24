@@ -5,7 +5,7 @@
 
 // 1. 主功能导航面板 (HV / HVAC)
 hvac_main : dialog {
-  label = "GeekLab 暖通社 CAD智能设计辅助插件 v5.0 (十大模块 222项命令)";
+  label = "GeekLab 暖通社 CAD智能设计辅助插件 v6.0 (十大模块 227项命令)";
   : row {
     : boxed_column {
       label = "十大功能模块";
@@ -497,9 +497,9 @@ hvac_calc_balance : dialog {
   }
 }
 
-// 18. 463 国标 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
+// 18. 629 零错 R2000 DXF 图块、详图与多海拔焓湿图浏览器 (HVBLK)
 hvac_block_browser : dialog {
-  label = "GeekLab 暖通社 - 共享图库与 463 国标 DXF 图块 / 详图 / 焓湿图 (HVBLK)";
+  label = "GeekLab 暖通社 - 共享图库与 629 份零错 R2000 DXF 图块 / 详图 / 焓湿图 (HVBLK)";
   : row {
     : popup_list { key = "blk_cat"; label = "图库分类:"; edit_width = 20; }
     : edit_box   { key = "blk_search"; label = "关键词筛选:"; edit_width = 16; }

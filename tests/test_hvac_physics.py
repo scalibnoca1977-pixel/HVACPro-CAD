@@ -38,12 +38,14 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
         cls.env.load_file(str(CORE_DIR / "13_psychro_cad.lsp"))
         cls.env.load_file(str(CORE_DIR / "14_cleanroom_seismic.lsp"))
         cls.env.load_file(str(CORE_DIR / "15_hydronic_heating.lsp"))
+        cls.env.load_file(str(CORE_DIR / "16_details_blocks.lsp"))
         cls.env.load_file(str(CORE_DIR / "18_underlay_diff.lsp"))
         cls.env.load_file(str(CORE_DIR / "19_cad_efficiency.lsp"))
         cls.env.load_file(str(CORE_DIR / "20_rooms_excel_blocks.lsp"))
         cls.env.load_file(str(CORE_DIR / "21_audit_plot_calc_ai.lsp"))
         cls.env.load_file(str(CORE_DIR / "22_engineering_cad_pro.lsp"))
         cls.env.load_file(str(CORE_DIR / "23_hvac_design_pro.lsp"))
+        cls.env.load_file(str(CORE_DIR / "24_deepseek_cad_agent.lsp"))
 
     def test_compat_string_xdata_and_shoelace_area(self) -> None:
         self.assertEqual(self.env.run('(hvac:str-trim "  SF-1  ")'), "SF-1")
@@ -461,6 +463,20 @@ class TestHVACPhysicsAndAlgorithms(unittest.TestCase):
             res = self.env.run(f'(hvac:ai-parse-intent "{p}")')
             self.assertIsNotNone(res, f"Missing LISP AI route for {p}")
             self.assertEqual(res[0], want)
+
+    def test_v6_deepseek_agent_and_dxf_path_helpers(self) -> None:
+        # 1. DXF path basename extractor (handles Windows & UNIX slashes cleanly)
+        self.assertEqual(
+            self.env.run(r'(hvac:path-basename-noext "C:/HVAC/library/blocks/plant/BLK_CH_CENT_275_1400kW.dxf")'),
+            "BLK_CH_CENT_275_1400kW",
+        )
+        self.assertEqual(
+            self.env.run(r'(hvac:path-basename-noext "C:\\Users\\CAD\\CustomBlock.DXF")'),
+            "CustomBlock",
+        )
+        # 2. Pure AutoLISP JSON escaper (quotes, backslashes, tabs)
+        esc = self.env.run(r'(hvac:json-esc "Room \"A1\" \\ 120m2")')
+        self.assertEqual(esc, r'Room \"A1\" \\ 120m2')
 
 
 if __name__ == "__main__":

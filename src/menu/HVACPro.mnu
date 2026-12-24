@@ -115,7 +115,7 @@ ID_CMD_BZLJ    [BZLJ - 多点自动生成水平/垂直连续分尺寸与总尺�
 ID_CMD_SGPJ    [SGPJ - 标注冷凝水/采暖管坡度箭头并自动反算终点标高]^C^CSGPJ;
 ID_CMD_FDBH    [<-FDBH - 防火阀/排烟防火阀按阅读顺序编号并出清册CS]^C^CFDBH;
 ID_MOD_04      [->04 智能图块与共享图库 (26项)]
-ID_CMD_HVBLK   [HVBLK - 463份国标DXF图块/详图/焓湿图浏览器]^C^CHVBLK;
+ID_CMD_HVBLK   [HVBLK - 629份R2000零错DXF图块/冷机水泵/大金原厂/焓湿图]^C^CHVBLK;
 ID_CMD_BKGL    [BKGL - 个人/企业/社区/厂家共享图库管理中心]^C^CBKGL;
 ID_CMD_BKSC    [BKSC - 常用图块收藏夹管理与一键插入]^C^CBKSC;
 ID_CMD_BKSX    [BKSX - 图块属性(ATTRIB)跨图批量编辑]^C^CBKSX;
@@ -226,7 +226,12 @@ ID_CMD_TZML    [TZML - 自动识别图框生成标准图纸目录+Excel]^C^CTZML
 ID_CMD_PLDY    [PLDY - 混合图幅自动识别并按图号图名批量PDF]^C^CPLDY;
 ID_CMD_TZCF    [TZCF - 按识别图框批量拆分独立单张 DWG 图纸]^C^CTZCF;
 ID_CMD_TKCR    [<-TKCR - 插入国标 A0/A1/A2/A3 标准图框]^C^CTKCR;
-ID_MOD_10      [->10 AI助手与系统管理 (11项)]
+ID_MOD_10      [->10 DeepSeek AI与系统管理 (16项)]
+ID_CMD_DSDRAW  [DSDRAW - DeepSeek 接管命令行读图与直接画图]^C^CDSDRAW;
+ID_CMD_DSREAD  [DSREAD - 实时扫描当前 CAD 图纸反馈 DeepSeek]^C^CDSREAD;
+ID_CMD_DSCFG   [DSCFG - 配置 DeepSeek API 密钥与推理模型]^C^CDSCFG;
+ID_CMD_HVAISCAN[HVAISCAN - 输出当前图纸 JSON 上下文供 AI]^C^CHVAISCAN;
+ID_CMD_HVAIRUN [HVAIRUN - 单步 UNDO 执行 AI 绘图脚本]^C^CHVAIRUN;
 ID_CMD_HVAI    [HVAI - GeekLab AI Agent 自然语言智]^C^CHVAI;
 ID_CMD_HVPANEL [HVPANEL - 呼出/置前开机常驻侧边拖窗面板]^C^CHVPANEL;
 ID_CMD_HV      [HV - 打开 GeekLab 暖通社总控工具箱 (D]^C^CHV;
@@ -235,7 +240,7 @@ ID_CMD_HVSET   [HVSET - 系统全局出图比例与默认工程参数设置]^C^C
 ID_CMD_HVLAY   [HVLAY - 一键初始化 27 个国标暖通图层]^C^CHVLAY;
 ID_CMD_HVMENU  [HVMENU - 加载顶部【GeekLab暖通社】菜单与工具栏]^C^CHVMENU;
 ID_CMD_HVENC   [HVENC - UTF-8 / GBK 双编码诊断与手动切换]^C^CHVENC;
-ID_CMD_HVRELOAD[HVRELOAD - 热重载全部 24 个核心插件模块]^C^CHVRELOAD;
+ID_CMD_HVRELOAD[HVRELOAD - 热重载全部 25 个核心插件模块]^C^CHVRELOAD;
 ID_CMD_HVDIAG  [HVDIAG - 运行环境/侧边拖窗/图库/358城一键自检]^C^CHVDIAG;
 ID_CMD_HVHELP  [<-HVHELP - 打开离线中文交互式说明书与命令检索]^C^CHVHELP;
                [--]
@@ -244,8 +249,8 @@ ID_HVHELP      [使用说明书离线版 (HVHELP)]^C^CHVHELP;
 
 ***TOOLBARS
 **TB_GEEKLAB_HVAC
-ID_TB_MAIN     [_Toolbar("GeekLab暖通社v5.0", _Left, _Show, 0, 0, 1)]
-ID_BT_HVAI     [_Button("AI助手", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CHVAI;
+ID_TB_MAIN     [_Toolbar("GeekLab暖通社v6.0", _Left, _Show, 0, 0, 1)]
+ID_BT_DSDRAW   [_Button("DeepSeek画图", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CDSDRAW;
 ID_BT_PANEL    [_Button("侧边拖窗", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CHVPANEL;
 ID_BT_DTDB     [_Button("底图对比", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CDTDB;
 ID_BT_DTCL     [_Button("底图灰显", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CDTCL;
@@ -260,4 +265,4 @@ ID_BT_SGYL     [_Button("水管扬程书", "ICON_16_BLANK", "ICON_24_BLANK")]^C^
 ID_BT_FGPZ     [_Button("管综碰撞", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CFGPZ;
 ID_BT_STJC     [_Button("智能审图", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CSTJC;
 ID_BT_PLDY     [_Button("批量PDF", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CPLDY;
-ID_BT_STUDIO   [_Button("焓湿工作站", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CHXSTUDIO;
+ID_BT_STUDIO   [_Button("联动图表站", "ICON_16_BLANK", "ICON_24_BLANK")]^C^CHXSTUDIO;
