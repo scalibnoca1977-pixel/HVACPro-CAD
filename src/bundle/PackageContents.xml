@@ -4,14 +4,14 @@
   AutodeskProduct="AutoCAD"
   ProductType="Application"
   Name="GeekLab 暖通社 CAD智能设计辅助插件"
-  Description="GeekLab 暖通社 v6.0.0 — 面向全行业暖通设计师的十大模块228项专业CAD命令、DeepSeek API 双向闭环读图画图引擎、Claude 风格炭灰侧边拖窗、联动焓湿/压焓图工作站与629份零错误R2000图库（兼容 AutoCAD 2004-2027+、LT 2024+、中望、浩辰）"
-  AppVersion="6.0.0"
+  Description="GeekLab 暖通社 v6.1.0 — 采用 Apple 官方 HIG 设计规范（Light/Dark 语义色板、Liquid Glass 导航层、分段控制器、WCAG 对比度达标），集成十大模块 227 项暖通 CAD 命令、DeepSeek API 双向闭环读图画图引擎、联动焓湿/压焓图工作站与 629 份零错误 R2000 图库（兼容 AutoCAD 2004-2027+、LT 2024+、中望、浩辰）"
+  AppVersion="6.1.0"
   Author="GeekLab 暖通社 开源共创社区"
-  FriendlyVersion="6.0.0"
+  FriendlyVersion="6.1.0"
   SupportedLocales="Chs|Enu"
   OnlineDocumentation="https://github.com/scalibnoca1977-pixel/HVACPro-CAD"
   UpgradeCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E1001}"
-  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E6000}">
+  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E6100}">
 
   <CompanyDetails
     Name="GeekLab 暖通社"
@@ -20,13 +20,13 @@
 
   <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
 
-  <Components Description="GeekLab 暖通社 v6.0.0 纯标准 AutoLISP 核心、DeepSeek双向绘图与常驻侧边拖窗 (全版本兼容)">
+  <Components Description="GeekLab 暖通社 v6.1.0 纯标准 AutoLISP 核心、DeepSeek双向绘图与 Apple HIG 侧边拖窗 (全版本兼容)">
     <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
     <ComponentEntry
       AppName="GeekLab 暖通社"
-      Version="6.0.0"
+      Version="6.1.0"
       ModuleName="./Contents/HVACPro.lsp"
-      AppDescription="GeekLab 暖通社全版本双编码引导器、25个核心模块(228项命令)、DeepSeek双向CAD代理与常驻侧边拖窗"
+      AppDescription="GeekLab 暖通社全版本双编码引导器、25个核心模块(227项命令)、DeepSeek双向CAD代理与 Apple HIG 常驻侧边拖窗"
       LoadOnAutoCADStartup="True"
       LoadOnCommandInvocation="True"
       PerDocument="True">

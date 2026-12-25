@@ -304,7 +304,7 @@ func DefaultCatalog() []CategoryGroup {
 				{Code: "HVAISCAN", Title: "输出当前图纸JSON上下文", Desc: "静默扫描模型空间并生成geeklab_cad_ctx.json供AI双向读取", Keywords: "scan json ctx ai"},
 				{Code: "HVAIRUN", Title: "单步UNDO执行AI绘图脚本", Desc: "安全执行DeepSeek生成的AutoLISP绘图指令并回传图元句柄JSON", Keywords: "run exec undo ai"},
 				{Code: "HVAI", Title: "GeekLab AI 自然语言助手", Desc: "输入中文自然语言指令，预览确认后调用专业命令执行(支持UNDO)", Keywords: "ai agent zhineng zhushou"},
-				{Code: "HVPANEL", Title: "呼出/置前常驻侧边拖窗", Desc: "重新打开或置前GeekLab Claude风格暗色侧边拖窗面板", Keywords: "tuochuang panel"},
+				{Code: "HVPANEL", Title: "呼出/置前常驻侧边拖窗", Desc: "重新打开或置前GeekLab Apple HIG 风格常驻侧边拖窗面板", Keywords: "tuochuang panel apple hig"},
 				{Code: "HVAUTO", Title: "开关打开CAD自启侧边拖窗", Desc: "设置启动CAD时是否自动弹出常驻侧边拖窗", Keywords: "ziqi auto"},
 				{Code: "HV", Title: "CAD内嵌十大模块总览", Desc: "打开原生DCL分类命令总览面板", Keywords: "zonglan main"},
 				{Code: "HVSET", Title: "全局比例与默认参数设置", Desc: "设置1:50~1:500出图比例、字高、默认风管水管参数", Keywords: "shezhi bili settings"},

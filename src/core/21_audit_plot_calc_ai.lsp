@@ -432,20 +432,63 @@
 ;; 模块 09: 自动识图框、批改图签、图纸目录、批量 PDF 与拆图 (TKSB, TQXG, TZML, PLDY, TZCF)
 ;; ----------------------------------------------------------------------------
 
-(defun hvac:detect-paper-size (w h / long short ratio)
-  ;; 根据图框长短边尺寸与比例自动识别标准图幅 (A0/A1/A2/A3/A4) 与绘图比例
-  (setq long (max w h) short (min w h))
+(defun hvac:detect-paper-size (w h / long short best-err best-res
+                                     scales papers sc p pname pl ps
+                                     err sc-f target-l target-s)
+  ;; 根据图框长短边尺寸与常用出图比例精确匹配国标 ISO 216 标准图幅 (A0/A1/A2/A3/A4)
+  ;; 优先匹配 1:100 / 1:50 / 1:150 / 1:200 / 1:1 等设计院标准比例，兼容加长图幅
+  (setq long (max (float w) (float h))
+        short (min (float w) (float h)))
   (if (<= short 10.0)
     (list "自定义" 100)
     (progn
-      (setq ratio (/ long short))
-      (cond
-        ((> long 80000.0) (list "A0" (fix (hvac:round (/ long 1189.0)))))
-        ((> long 55000.0) (list "A1" (fix (hvac:round (/ long 841.0)))))
-        ((> long 36000.0) (list "A2" (fix (hvac:round (/ long 594.0)))))
-        ((> long 20000.0) (list "A3" (fix (hvac:round (/ long 420.0)))))
-        ((> long 1000.0)  (list "A1" (fix (max 1.0 (hvac:round (/ long 841.0))))))
-        (T                (list "A3" 1))
+      (setq scales '(100 50 150 200 1 20 25 250 500 1000)
+            papers '(("A0" 1189.0 841.0)
+                     ("A1" 841.0 594.0)
+                     ("A2" 594.0 420.0)
+                     ("A3" 420.0 297.0)
+                     ("A4" 297.0 210.0))
+            best-err 999.0
+            best-res nil)
+      ;; 1. 优先用标准双边尺寸精确匹配 (误差 < 6%)
+      (foreach sc scales
+        (setq sc-f (float sc))
+        (foreach p papers
+          (setq pname (car p)
+                target-l (* (cadr p) sc-f)
+                target-s (* (caddr p) sc-f)
+                err (+ (/ (abs (- long target-l)) target-l)
+                       (/ (abs (- short target-s)) target-s)))
+          (if (< err (- best-err 0.005))
+            (setq best-err err
+                  best-res (list pname sc))
+          )
+        )
+      )
+      ;; 2. 若为加长图幅(如 A1+1/4、A1+1/2，短边匹配标准图幅且长边略大)，按短边定图幅与比例
+      (if (or (null best-res) (> best-err 0.08))
+        (progn
+          (setq best-err 999.0)
+          (foreach sc scales
+            (setq sc-f (float sc))
+            (foreach p papers
+              (setq pname (car p)
+                    target-l (* (cadr p) sc-f)
+                    target-s (* (caddr p) sc-f)
+                    err (/ (abs (- short target-s)) target-s))
+              (if (and (>= long (* 0.92 target-l))
+                       (<= long (* 2.55 target-l))
+                       (< err (- best-err 0.005)))
+                (setq best-err err
+                      best-res (list pname sc))
+              )
+            )
+          )
+        )
+      )
+      (if best-res
+        best-res
+        (list "A1" (fix (max 1.0 (hvac:round (/ long 841.0)))))
       )
     )
   )

@@ -122,7 +122,7 @@ def build_go_studio(studio_out: pathlib.Path) -> None:
     (studio_out / "launch_studio.bat").write_bytes(bat_content.encode("ascii"))
 
 
-def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
+def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_videos: bool = False) -> None:
     if out_dir.exists():
         shutil.rmtree(out_dir)
 
@@ -223,11 +223,12 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
     for csv_f in sorted((REPO_ROOT / "assets/test_showcase").glob("*.csv")):
         shutil.copy2(csv_f, real_dwg_out / csv_f.name)
 
-    # 12. Copy 6 Offline 720p Monochrome MP4 Video Tutorials
-    vid_out = out_dir / "视频教程"
-    vid_out.mkdir(parents=True, exist_ok=True)
-    for mp4 in sorted((REPO_ROOT / "assets/tutorial_videos").glob("*.mp4")):
-        shutil.copy2(mp4, vid_out / mp4.name)
+    # 12. Optional Offline MP4 Video Tutorials (only included when --include-videos is passed)
+    if include_videos:
+        vid_out = out_dir / "视频教程"
+        vid_out.mkdir(parents=True, exist_ok=True)
+        for mp4 in sorted((REPO_ROOT / "assets/tutorial_videos").glob("*.mp4")):
+            shutil.copy2(mp4, vid_out / mp4.name)
 
     # 13. Copy Windows batch installers, Side Panel & Studio launchers in GBK CRLF
     for bat in sorted((REPO_ROOT / "installer").glob("*.bat")):
@@ -235,7 +236,7 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         gbk_bytes = validate_gbk_safe(text, bat.name)
         (out_dir / bat.name).write_bytes(gbk_bytes)
 
-    # 14. Documentation: Monochrome Offline HTML + 26-Page A4 PDF Manual + Markdown + Notepad GBK TXT + 222-Cmd Cheat Sheet
+    # 14. Documentation: Apple HIG Offline HTML + Academic-Paper A4 PDF Manual + Markdown + Notepad GBK TXT + 227-Cmd Cheat Sheet
     manual_md = REPO_ROOT / "docs/使用说明书.md"
     cheat_txt = REPO_ROOT / "docs/快捷键速查表.txt"
     md_text = manual_md.read_text(encoding="utf-8") if manual_md.exists() else ""
@@ -249,33 +250,34 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False) -> None:
         c_crlf = c_text.replace("\r\n", "\n").replace("\n", "\r\n")
         (out_dir / "快捷键速查表.txt").write_bytes(validate_gbk_safe(c_crlf, "快捷键速查表.txt"))
 
-    subprocess.run(
-        [
-            sys.executable,
-            str(REPO_ROOT / "scripts/build_manuals.py"),
-            "--out",
-            str(out_dir),
-            "--bundle-manual",
-            str(contents / "docs/HVACPro_Manual.html"),
-        ],
-        check=True,
-    )
+    manual_cmd = [
+        sys.executable,
+        str(REPO_ROOT / "scripts/build_manuals.py"),
+        "--out",
+        str(out_dir),
+        "--bundle-manual",
+        str(contents / "docs/HVACPro_Manual.html"),
+    ]
+    if include_videos:
+        manual_cmd.append("--include-videos")
+    subprocess.run(manual_cmd, check=True)
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 构建完成: {out_dir}")
+    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v6.1.0 (Apple HIG) 构建完成: {out_dir}")
     print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 227 项独立命令 + HVAC/HVAIECHO)")
-    print("  - Claude 风格暗炭灰/暖纸拖窗 + DeepSeek 双向代理: HVACDockPanel_x64.exe / x86.exe (GUI)")
-    print("  - 联动式焓湿图与压焓图工作站 (一键直插 CAD): HVACPro_Studio_x64.exe / x86.exe")
-    print("  - 629 零错 R2000 图库 / 28 权威图集 / 12 实测真图 / 6 集实机 CAD 视频 / 论文级 PDF 均已就绪")
+    print("  - Apple HIG 浅/深双外观拖窗 + DeepSeek 双向代理: HVACDockPanel_x64.exe / x86.exe (GUI)")
+    print("  - Apple HIG 联动式焓湿图与压焓图工作站 (一键直插 CAD): HVACPro_Studio_x64.exe / x86.exe")
+    print(f"  - 629 零错 R2000 图库 / 28 权威图集 / 12 实测真图 / 论文级 PDF 已就绪 (包含视频={include_videos})")
     print(f"  - 交付目录总大小 (未压缩): {tot_mb:.2f} MB")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v6.0.0 release folder")
+    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v6.1.0 release folder")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
     parser.add_argument("--skip-charts", action="store_true", help="Skip authoritative reference charts for fast CI")
+    parser.add_argument("--include-videos", action="store_true", help="Include offline MP4 tutorial videos")
     args = parser.parse_args()
-    build_release(args.out.resolve(), skip_charts=args.skip_charts)
+    build_release(args.out.resolve(), skip_charts=args.skip_charts, include_videos=args.include_videos)
     return 0
 
 

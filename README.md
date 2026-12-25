@@ -1,24 +1,24 @@
-# GeekLab 暖通社 — CAD 智能设计辅助插件 v6.0.0
+# GeekLab 暖通社 — CAD 智能设计辅助插件 v6.1.0
 
 面向全暖通设计行业（**甲级设计院、机电工程公司、深化设计、施工单位与独立设计师**）的**轻量化、智能化、开源共创型 CAD 辅助设计插件**。
 
-围绕暖通设计师从**接收建筑底图 → 方案设计 → 施工图绘制 → 设计变更对比 → 综合审图定位 → 批量 PDF 出图 → DeepSeek API 双向闭环读图画图**的完整工作流，v6.0.0 全面构建 **十大核心功能模块**、**25 个纯标准 AutoLISP 核心模块 / 227 项独立 CAD 命令（含 `HVAC` / `HVAIECHO` 共 229 入口）**、**Claude Code 风格暗炭灰/学术暖纸联动常驻侧边拖窗 + DeepSeek API 双向 CAD 代理**、**联动式焓湿图与压焓图工作站（一键直插当前 CAD）**、**629 份严格 `ezdxf` 零错误 AutoCAD R2000 暖通图库（含 98 份大金原厂与 DIN EN ISO 10628 国际实测图块）**、**28 份国际官方原版权威参考图集**、**12 份真实开源 CAD 图纸样本**、**6 集真实桌面 CAD 环境录屏教程**，以及 **学术论文级 24 页 A4 PDF 白皮书**与**双主题离线网页说明书**。
+围绕暖通设计师从**接收建筑底图 → 方案设计 → 施工图绘制 → 设计变更对比 → 综合审图定位 → 批量 PDF 出图 → DeepSeek API 双向闭环读图画图**的完整工作流，v6.1.0 全面引入基于 GitHub 官方开源规范（`dickwu/apple-design-skill` + `bowen31337/apple-design`）的 **Apple 官方 HIG UI 设计体系**，整合 **十大核心功能模块**、**25 个纯标准 AutoLISP 核心模块 / 227 项独立 CAD 命令（含 `HVAC` / `HVAIECHO` 共 229 入口）**、**Apple HIG 浅色/深色双主题常驻侧边拖窗 + DeepSeek API 双向 CAD 代理**、**Apple HIG Liquid Glass 联动式焓湿图与压焓图工作站（一键直插当前 CAD）**、**629 份严格 `ezdxf` 零错误 AutoCAD R2000 暖通图库（含 98 份大金原厂与 DIN EN ISO 10628 国际实测图块）**、**28 份国际官方原版权威参考图集**、**12 份真实开源 CAD 图纸样本**，以及 **学术论文级 22 页 A4 PDF 白皮书**与 **Apple HIG 离线网页说明书**（精简发行包暂不含视频教程，待全部定稿后按需统一打包）。
 
 > **GeekLab 暖通社的核心理念**
 > 让设计师把时间花在设计本身，让重复性的工作交给程序，让复杂的数据处理交给计算工具，让更多设计经验通过开源协作沉淀下来。
 
 ---
 
-## 一、v6.0.0 六大产品级重构亮点
+## 一、v6.1.0 核心升级亮点（Apple 官方 HIG UI + 全量功能回归验证）
 
-| 维度 | v6.0.0 核心重构与实测验证成果 |
+| 维度 | v6.1.0 核心升级与实测验证成果 |
 |---|---|
-| **1. 根治 DXF 插入报错 & 629 份零错 R2000 图库** | 彻底修复早期 R12 缺失 `LTYPE` 表引发的 `未定义的线型 DASHED` 与 `*无效* 1.000000` 插入失败；全量图库升级为 `ezdxf` 严格 AutoCAD R2000（`AC1015`），大幅扩充精细化**离心/螺杆/风冷冷机（含抽管检修区）、方/圆/闭式冷却塔、端吸/双吸/管道泵、板换、锅炉、定压机组、分集水器与多段 AHU**，并纳入 **98 份大金 Daikin 原厂与 DIN EN ISO 10628 国际开源图块**，全部 **629 份 DXF 100% 通过 `ezdxf.audit() == 0` 零错误校验**。 |
-| **2. DeepSeek API 双向闭环 CAD 读图画图 (`DSDRAW`)** | 原生接入 **DeepSeek API（`deepseek-chat` V3 / `deepseek-reasoner` R1）**；在侧边拖窗内置借鉴 Claude Code 范式的暗炭灰 AI 终端，并支持在 CAD 命令行输入 `DSDRAW` 直接接管输入框；通过 5 项结构化工具实现 **`HVAISCAN` 读回当前图纸 JSON → 工程冷量/流量/管径核算 → `HVAIRUN` 单步 UNDO 落图与插块 → 新建实体句柄回传 DeepSeek 验证**的完整闭环。 |
-| **3. Claude 风格暗炭灰 + 学术暖纸联动界面** | 全面淘汰生硬的实心“熊猫黑块”，将 Windows 原生常驻侧边拖窗（`HVACDockPanel`）与独立焓湿图/压焓图工作站（`HVACPro_Studio`）统一重构为 **Claude Code 暗炭灰**（`#171716`/`#1F1F1C`/`#32322D` 细线 + `#D97757` 克制陶土微标）与 **学术暖纸**（`#FAF9F5`）双主题，二者通过本地 HTTP 桥实时联动同步，工作站支持**一键直插 1,799 图元零错 R12 矢量焓湿图至当前 CAD**。 |
-| **4. 6 集真实桌面 CAD 实机录屏教程** | 彻底替换旧版静态幻灯片拼接视频，全部 6 集 720p H.264 教程均在**真实桌面 CAD（LibreCAD 2.2）+ 联动侧边拖窗 + 实时图表工作站**中实机录屏（`ffmpeg x11grab`），逐帧展示实机图纸缩放、图层操作、629 机房图块加载、DeepSeek 双向画图与焓湿图直插 CAD。 |
-| **5. 学术论文风格 24 页 A4 工程白皮书 PDF** | `使用说明书_专业完整版.pdf` 全面重构为严肃的工程学报论文排版：`Noto Serif CJK SC` 衬线正文字体、正式中英文标题/摘要/关键词、纯白学术三线表（零竖线、零实心黑底）、编号热力学公式、10 组实机 CAD 对比图与 GB/T 7714 参考文献。 |
-| **6. 28 份国际权威原版图集 + 12 份真实开源 CAD 图纸** | 保留全部 28 份 ASHRAE/Carrier/UPM/Mollier/Danfoss/DuPont/NIST/McGill 官方出版级 PDF/SVG，并增补冷冻机房水泵房与数据中心制冷 P&ID 图纸至 12 份真实 `.dxf` 测试样本。 |
+| **1. Apple 官方 HIG 设计体系全面落地** | 严格参照 GitHub 热门 Apple 设计规范库 `dickwu/apple-design-skill` 与 `bowen31337/apple-design` 重构全部交互界面：**双层架构**（仅导航与浮动工具栏使用 `Liquid Glass` 半透明毛玻璃 + 顶部高光描边，内容区卡片保持不透明 Grouped Inset 分组卡片 `#FFFFFF`/`#1C1C1E`）、原生 **Apple Segmented Control** 分段切换器、克制的 **单主色 Prominent CTA 按钮层级**、Light/Dark 双主题全量文本对比度严格通过 **WCAG 2.1 AA ≥ 4.5:1** 自动化审计，并完整支持 `prefers-reduced-motion` / `prefers-reduced-transparency` / `prefers-contrast: more` 无障碍规范。 |
+| **2. Win32 侧边拖窗与焓湿图工作站实时联动** | 新增 [`panel/theme_apple.go`](panel/theme_apple.go) 与 [`panel/apple_ui_test.go`](panel/apple_ui_test.go)（自动校验全部 36 组浅/深色前景背景对比度 ≥ 4.5:1），Windows 常驻侧边拖窗升级为 Apple HIG 圆角分组卡片 + 分段标签页（`DeepSeek AI 终端` / `暖通工具箱 (227)`），与 `HVACPro_Studio` 焓湿图/压焓图工作站实时双向同步主题，支持**一键直插 1,799 图元零错 R12 矢量焓湿图至当前 CAD**。 |
+| **3. 新一轮全栈功能验证 & 生产级缺陷修复** | 新增 [`studio/e2e_test.go`](studio/e2e_test.go) 与 [`tests/test_v7_functional_suite.py`](tests/test_v7_functional_suite.py) 全链路自动化测试，实测发现并根治 **ISO 216 国标图幅识别错位 Bug**（原 `hvac:detect-paper-size` 将 1:100 的 A1/A2/A3/A4 误判大一档，现已精确匹配 A0–A4 全比例与加长图幅 `A1+1/4`）及中英翻译模式别名兼容问题；涵盖 Go 19 项 + Python 39 项测试、6 处 227 命令交叉核对、无头 Chrome 零 JS 报错实测及真实 **LibreCAD `dxf2pdf`** 实机加载出图验证。 |
+| **4. DeepSeek API 双向闭环 CAD 读图画图 (`DSDRAW`)** | 原生接入 **DeepSeek API（`deepseek-chat` V3 / `deepseek-reasoner` R1）**；支持 `/key sk-...` 本机安全配置及 CAD 命令行 `DSDRAW` 直接接管输入；通过 5 项结构化工具实现 **`HVAISCAN` 读图 JSON → 工程冷量/流量/管径核算 → `HVAIRUN` 单步 UNDO 落图与插块 → 新建句柄回传验证**闭环。 |
+| **5. 629 份零错 AutoCAD R2000 图库 & 28 份权威原版图集** | 全量 629 份 R2000 图块（含离心/螺杆/风冷冷机、冷却塔、水泵、板换、锅炉、分集水器、多段 AHU 及 98 份大金 Daikin 原厂与 DIN EN ISO 10628 开源图块）100% 通过 `ezdxf.audit() == 0` 校验；配套 28 份 ASHRAE/Carrier/UPM/Mollier/Danfoss/DuPont/NIST 官方原版图集与 12 份真实开源 CAD 图纸样本。 |
+| **6. 学术论文级 A4 PDF 白皮书 & Apple HIG 离线网页说明书** | `使用说明书_专业完整版.pdf` 采用工程学报论文风格（`Noto Serif CJK SC` 衬线正文、纯白学术三线表、编号公式、Apple HIG Light/Dark 双主题实拍对比图）；`使用说明书_离线网页版.html` 全面焕新为 Apple Developer Docs 风格（本次精简包按要求不含视频教程，可通过 `--include-videos` 随时恢复）。 |
 
 ---
 
@@ -32,16 +32,16 @@
 | 04 | **智能图块与共享图库** | 26 | `HVBLK` 629 份零错 R2000 图库浏览、`BKGL` 四级共享图库、`BKTJ` 数量统计、`BKTH` 批量替换、`BKCJ/BKGM/BKJD/BKTY`、`FKSX` 区域布风口 |
 | 05 | **房间识别与面积统计** | 5 | `FJSB` 房间边界识别与 GB 50736 负荷表、`MJLE` 封闭面积统计、`FHJS` 冷热负荷估算、`XFLJ` 新风换气次数、`DTBH` 多图数据合并 |
 | 06 | **CAD 与 Excel 双向联动** | 10 | `WZDC` 带句柄 HANDLE 导出 CSV、`EXGX` 按句柄原位回写 CAD、`EXCY` 图表差异校核、`BGEX/EXBG` 表格互转、`SBBG/CLBG` 设备材料表 |
-| 07 | **暖通专业计算工具** | 51 | `HXSTUDIO` 联动焓湿图/压焓图工作站、`FGYL` 风管最不利环路、`SGYL` 水泵扬程、`FKXH` 风口选型、`JZZB` 制冷机房指标、`GCTZ` 提资汇总 |
+| 07 | **暖通专业计算工具** | 51 | `HXSTUDIO` Apple HIG 联动焓湿图/压焓图工作站、`FGYL` 风管最不利环路、`SGYL` 水泵扬程、`FKXH` 风口选型、`JZZB` 制冷机房指标、`GCTZ` 提资汇总 |
 | 08 | **智能图纸校核** | 8 | `STJC` 全图综合审图、`STDW` 审图定位、`SBHD` 平面与设备表核对、`FGPZ` 管综碰撞检测、`PYFQ` 防排烟分区、`CGJC` 重管重线检测 |
-| 09 | **批量打印与出图** | 6 | `PLDY` 自动识框批量打 PDF、`TZML` 图纸目录自动生成、`TQXG` 图签批量修改、`TZCF` 批量拆分 DWG、`TKSB` 自动识框、`TKCR` 国标图框 |
-| 10 | **DeepSeek AI 与系统管理** | 16 | `DSDRAW` DeepSeek 接管命令行双向画图、`DSREAD` 实时读图回传、`DSCFG` API 密钥配置、`HVAISCAN`/`HVAIRUN`、`HVPANEL` 暗炭灰拖窗、`HVDIAG` 自检 |
+| 09 | **批量打印与出图** | 6 | `PLDY` 自动识框批量打 PDF、`TZML` 图纸目录自动生成、`TQXG` 图签批量修改、`TZCF` 批量拆分 DWG、`TKSB` 精确 ISO 216 识框、`TKCR` 国标图框 |
+| 10 | **DeepSeek AI 与系统管理** | 16 | `DSDRAW` DeepSeek 接管命令行双向画图、`DSREAD` 实时读图回传、`DSCFG` API 密钥配置、`HVAISCAN`/`HVAIRUN`、`HVPANEL` Apple HIG 侧边拖窗、`HVDIAG` 自检 |
 
 ---
 
 ## 三、DeepSeek API 双向闭环 CAD 画图快速上手
 
-1. 启动 CAD 后，左侧自动停靠 **GeekLab 暖通社 v6.0 暗炭灰侧边拖窗**，默认打开 `DeepSeek AI 终端` 标签页。
+1. 启动 CAD 后，左侧自动停靠 **GeekLab 暖通社 v6.1 Apple HIG 侧边拖窗**，顶部提供原生分段控制器（`DeepSeek AI 终端` | `暖通工具箱 (227)`）与浅色/深色一键切换。
 2. 输入 `/key sk-你的DeepSeek密钥` 回车（密钥仅加密级保存在本机 `%APPDATA%\GeekLabHVAC\deepseek_config.json`，不上传第三方）。
 3. 可选输入 `/model deepseek-chat`（DeepSeek-V3 快速绘图，默认）或 `/model deepseek-reasoner`（DeepSeek-R1 深度推理）。
 4. 直接在终端输入需求，或在 AutoCAD 命令行输入 `DSDRAW` 接管输入框：

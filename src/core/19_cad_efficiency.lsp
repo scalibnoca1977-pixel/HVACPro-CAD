@@ -780,10 +780,10 @@
 )
 
 (defun hvac:translate-hvac-str (txt mode / dict out pair zh en)
-  ;; 纯函数执行暖通专业词典离线替换: mode = "ZH2EN" / "EN2ZH" / "BILINGUAL"
+  ;; 纯函数执行暖通专业词典离线替换: mode = "ZH2EN"(或"CN2EN") / "EN2ZH"(或"EN2CN") / "BILINGUAL"
   (setq dict (hvac:hvac-glossary) out txt)
   (cond
-    ((= mode "ZH2EN")
+    ((or (= mode "ZH2EN") (= mode "CN2EN"))
      (foreach pair dict
        (setq zh (car pair) en (cdr pair))
        (if (hvac:str-pos zh out)
@@ -791,7 +791,7 @@
        )
      )
     )
-    ((= mode "EN2ZH")
+    ((or (= mode "EN2ZH") (= mode "EN2CN"))
      (foreach pair dict
        (setq zh (car pair) en (cdr pair))
        (if (hvac:str-ipos en out)

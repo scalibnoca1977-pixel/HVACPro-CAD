@@ -32,7 +32,7 @@ func (r Rect) Height() int32 { return r.Bottom - r.Top }
 // PanelState persists user drag/dock/theme/collapse preferences between CAD sessions.
 type PanelState struct {
 	DockMode      string `json:"dock_mode"`      // "left", "right", "float"
-	Theme         string `json:"theme"`          // "dark" (Claude Charcoal), "light" (Warm Ivory)
+	Theme         string `json:"theme"`          // "dark" (Apple HIG Dark), "light" (Apple HIG Light)
 	ActiveTab     string `json:"active_tab"`     // "ai" (DeepSeek Terminal), "tools" (227 Commands)
 	SendMode      string `json:"send_mode"`      // "auto", "keys"
 	Pinned        bool   `json:"pinned"`         // Always on top even when switching away from CAD

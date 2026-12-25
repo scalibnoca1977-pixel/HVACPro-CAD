@@ -184,27 +184,30 @@ class TestV6EnterpriseAssets(unittest.TestCase):
         self.assertGreaterEqual(len(list(sample_dir.glob("*.dxf"))), 12)
         self.assertGreaterEqual(len(list(sample_dir.glob("*.csv"))), 3)
 
-        # 3. 6 Real-Desktop-CAD 720p H.264 MP4 tutorial videos
+        # 3. Tutorial videos: omitted by default in lean v6.1.0 release unless built with --include-videos
         vid_dir = rel_dir / "视频教程"
-        self.assertTrue(vid_dir.exists(), f"Missing videos dir: {vid_dir}")
-        mp4s = sorted(vid_dir.glob("*.mp4"))
-        self.assertEqual(len(mp4s), 6, f"Expected 6 MP4 tutorials, got {len(mp4s)}")
-        for m in mp4s:
-            self.assertIn(b"ftyp", m.read_bytes()[:32], f"Invalid MP4 header: {m.name}")
-            self.assertGreater(m.stat().st_size, 300 * 1024, f"MP4 unexpectedly small: {m.name}")
+        videos_included = vid_dir.exists()
+        if videos_included:
+            mp4s = sorted(vid_dir.glob("*.mp4"))
+            self.assertEqual(len(mp4s), 6, f"Expected 6 MP4 tutorials when included, got {len(mp4s)}")
+            for m in mp4s:
+                self.assertIn(b"ftyp", m.read_bytes()[:32], f"Invalid MP4 header: {m.name}")
+                self.assertGreater(m.stat().st_size, 300 * 1024, f"MP4 unexpectedly small: {m.name}")
 
-        # 4. Dual-Theme Offline HTML Manual + Academic-Paper A4 PDF Manual
+        # 4. Apple HIG Offline HTML Manual + Academic-Paper A4 PDF Manual
         html_p = rel_dir / "使用说明书_离线网页版.html"
         pdf_p = rel_dir / "使用说明书_专业完整版.pdf"
         self.assertTrue(html_p.exists(), "Missing offline HTML manual")
         self.assertTrue(pdf_p.exists(), "Missing formal PDF manual")
 
         html_txt = html_p.read_text(encoding="utf-8")
-        self.assertIn("<video controls", html_txt)
-        self.assertIn("DSDRAW", html_txt)
-        self.assertIn("629", html_txt)
-        self.assertIn("real_cad_05.png", html_txt)
-        self.assertNotIn("#0284c7", html_txt, "Blue tech fill leaked into HTML manual")
+        if videos_included:
+            self.assertIn("<video controls", html_txt)
+        else:
+            self.assertNotIn("<video", html_txt, "Lean release without videos must not render <video> tags")
+        for tok in ("Apple HIG", "--accent-fill", "--bg-grouped", "backdrop-filter", "DSDRAW", "629", "studio_v6_light.png", "studio_v6_dark.png"):
+            self.assertIn(tok, html_txt, f"Apple HIG offline HTML manual missing token {tok!r}")
+        self.assertNotIn("#0284c7", html_txt, "Legacy tech-blue fill leaked into HTML manual")
 
         self.assertTrue(pdf_p.read_bytes().startswith(b"%PDF-"))
         self.assertGreater(pdf_p.stat().st_size, 2 * 1024 * 1024, "Academic PDF manual unexpectedly small")

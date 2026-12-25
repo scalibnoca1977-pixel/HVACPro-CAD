@@ -37,11 +37,7 @@ func openBrowser(url string) {
 	_ = cmd.Start()
 }
 
-func main() {
-	portFlag := flag.Int("port", 0, "HTTP port (0 = auto select free localhost port)")
-	noBrowser := flag.Bool("no-browser", false, "Do not auto-launch browser")
-	flag.Parse()
-
+func newStudioMux() *http.ServeMux {
 	mux := http.NewServeMux()
 
 	// Serve embedded frontend assets
@@ -310,6 +306,15 @@ func main() {
 		}()
 	})
 
+	return mux
+}
+
+func main() {
+	portFlag := flag.Int("port", 0, "HTTP port (0 = auto select free localhost port)")
+	noBrowser := flag.Bool("no-browser", false, "Do not auto-launch browser")
+	flag.Parse()
+
+	mux := newStudioMux()
 	addr := fmt.Sprintf("127.0.0.1:%d", *portFlag)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -317,7 +322,7 @@ func main() {
 	}
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
 	fmt.Println("================================================================")
-	fmt.Println("  GeekLab 暖通社 v6.0 - 联动式暖通焓湿图与工程计算工作站")
+	fmt.Println("  GeekLab 暖通社 v6.1 (Apple HIG) - 联动式暖通焓湿图与工程计算工作站")
 	fmt.Printf("  本地服务地址: %s\n", url)
 	fmt.Println("  提示: 已启用与侧边拖窗实时主题同步及一键直插 CAD 图纸桥接。")
 	fmt.Println("================================================================")

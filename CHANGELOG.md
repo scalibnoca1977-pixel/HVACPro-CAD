@@ -1,5 +1,26 @@
 # 更新日志 (CHANGELOG)
 
+## [v6.1.0] - 2026-12-25 — Apple 官方 HIG UI 全面重构、新一轮全栈功能验证与 ISO 216 图幅识别修复（精简无视频版）
+
+### 1. 引入 GitHub Apple Design Skill 官方 HIG 设计系统（全端 UI 统一升级）
+- 参考 GitHub 热门规范仓库 `dickwu/apple-design-skill`（9.5k★）与 `bowen31337/apple-design`，全面重构三大交互端：
+  - **Windows 常驻侧边拖窗（`panel/theme_apple.go` + `panel/ui_windows.go`）**：采用精确的 Apple HIG Light（`#F2F2F7`/`#FFFFFF`/`#0071EC`）与 Dark（`#141416`/`#1C1C1E`/`#0974DF`）语义色板，实现原生 Apple Segmented Control 分段切换器、同心圆角分组卡片、单主色 Prominent 发送按钮；新增 `panel/apple_ui_test.go` 自动校验全部 36 组文本前景/背景对比度严格 ≥ `4.5:1`（WCAG 2.1 AA）。
+  - **联动式焓湿图与压焓图工作站（`studio/static/index.html` + `studio/main.go`）**：严格执行 Apple 双层架构——仅顶部导航栏与浮动筛选栏采用 `Liquid Glass`（`backdrop-filter: blur(24px) saturate(180%)` + 顶部高光描边 `--glass-highlight`），内容卡片维持不透明 `#FFFFFF`/`#1C1C1E` 分组卡片；采用 Apple Segmented Control、Tactile `:active` 按压反馈、`prefers-reduced-motion` / `prefers-reduced-transparency` / `prefers-contrast: more` 无障碍响应，并同步刷新 `assets/test_showcase/studio_v6_light.png` 与 `studio_v6_dark.png`。
+  - **离线网页说明书与论文级 PDF（`scripts/build_manuals.py`）**：离线 HTML 说明书重构为 Apple Developer Docs 风格（Liquid Glass 侧边栏、Apple 分段标签、浅/深色切换）；默认精简发行包按用户要求暂不附带 `视频教程/`（保留 `--include-videos` 开关以便最终定稿后一键打包）。
+
+### 2. 新一轮全栈功能测试体系与实测发现的生产级 Bug 修复
+- **新增 Go HTTP 端到端测试套件（`studio/e2e_test.go`）**：挂载完整 `newStudioMux()`，实测验证首页 Apple HIG Token、358 城 `cities.json`（含拉萨 3648.9m/64.51kPa）、全部 6 种湿空气输入模式在 0m/3650m 海拔双向闭环精度、全部 12 种空气处理过程、全部 10 种制冷剂压焓循环（含 CO₂ R744）、风管/水管平衡/防结露计算、R12 DXF 导出、主题同步转发与模拟侧边拖窗桥接直插 CAD。
+- **新增 Python 全模块综合实测套件（`tests/test_v7_functional_suite.py`）**：
+  - 自动化审计 Studio 与离线 HTML 说明书 Light/Dark 全部 CSS Token 对比度 ≥ `4.5:1`。
+  - 实机编译运行 Studio Linux 服务并在无头 Chrome 中加载 `/?theme=light` 与 `/?theme=dark`，验证零 JS 语法/运行报错、358 城动态填充、Apple 分段控制渲染，并实测 `ezdxf.audit() == 0` 及真实 **LibreCAD `dxf2pdf`** 渲染导出 R12 DXF。
+  - 执行 **6 处 227 项命令交叉核对**（LISP 源码 / `02_settings.lsp` / `panel/catalog.go` / `HVACPro.mnu` / `PackageContents.xml` / `docs/快捷键速查表.txt`）。
+  - 在真实开源图纸（`GrandMall M100/M101`、`apartment.dxf`）及真实 629 块索引上执行全 10 大模块核心 AutoLISP 算法，并用真实 **LibreCAD `dxf2pdf`** 验证冷水机组、大金 VRV、DIN 10628 及焓湿图 DXF 正常打开与出图。
+- **本轮实测捕获并修复的真实缺陷**：
+  - **修复 `src/core/21_audit_plot_calc_ai.lsp` 中 `hvac:detect-paper-size` 图幅识别错位 Bug**：旧版固定阈值将 1:100 的标准 A1（`84100×59400`）、A2、A3、A4 全部误判大一档（如 A1 误判为 `A0 1:71`）；重构为精确 ISO 216（A0–A4）× 设计院标准比例矩阵匹配，同时支持 `A1+1/4`、`A1+1/2` 加长图幅。
+  - **修复 `src/core/19_cad_efficiency.lsp` 中 `hvac:translate-hvac-str` 翻译模式别名兼容**：同时支持 `ZH2EN`/`CN2EN` 与 `EN2ZH`/`EN2CN`。
+
+---
+
 ## [v6.0.0] - 2026-12-24 — 零错 R2000 629 图库、DeepSeek 双向画图插件、Claude 暗炭灰联动界面、实机 CAD 视频与论文级 PDF
 
 ### 1. 彻底根治 DXF 插入报错 & 扩充 629 份零错 AutoCAD R2000 图库

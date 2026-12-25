@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import fnmatch
 import math
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -418,7 +419,11 @@ class AutoLispEnv:
                 "SETVAR": lambda k, v: self.sysvars.__setitem__(k.upper(), v) or v,
                 "PRINC": lambda *args: args[0] if args else None,
                 "REGAPP": lambda name: name,
-                "FINDFILE": lambda p: None,
+                "FINDFILE": lambda p: p if (isinstance(p, str) and os.path.isfile(p)) else None,
+                "OPEN": lambda p, mode="r": open(p, mode, encoding="utf-8") if (mode != "r" or os.path.isfile(p)) else None,
+                "READ-LINE": lambda f: (None if f is None else (lambda ln: None if ln == "" else ln.rstrip("\r\n"))(f.readline())),
+                "WRITE-LINE": lambda s, f=None: (f.write(str(s) + "\n") if f is not None else None) or str(s),
+                "CLOSE": lambda f: (f.close() if f is not None else None),
             }
         )
 

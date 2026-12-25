@@ -17,7 +17,7 @@ import (
 
 const (
 	panelWindowClass = "GeekLabHVACPanelClass"
-	panelWindowTitle = "GeekLab 暖通社 v6.0"
+	panelWindowTitle = "GeekLab 暖通社 v6.1"
 
 	idSearchEdit = 1001
 	idTimerSync  = 2001
@@ -211,31 +211,37 @@ type minMaxInfo struct {
 }
 
 type colorPalette struct {
-	bg        uint32
-	titleBg   uint32
-	titleFg   uint32
-	stripBg   uint32
-	cardBg    uint32
-	catBg     uint32
-	catHover  uint32
-	btnBg     uint32
-	btnHover  uint32
-	btnActive uint32
-	activeFg  uint32
-	editBg    uint32
-	editFg    uint32
-	border    uint32
-	hairline  uint32
-	text      uint32
-	muted     uint32
-	accent    uint32 // Restrained Claude-Code warm terracotta (#D97757 dark / #B85A3A light)
-	badgeFg   uint32
-	footerBg  uint32
-	okDot     uint32
-	warnDot   uint32
-	errFg     uint32
-	scrollTrk uint32
-	scrollThm uint32
+	bg          uint32
+	titleBg     uint32
+	titleFg     uint32
+	stripBg     uint32
+	cardBg      uint32
+	catBg       uint32
+	catHover    uint32
+	btnBg       uint32
+	btnHover    uint32
+	btnActive   uint32
+	activeFg    uint32
+	segTrack    uint32
+	segSelected uint32
+	editBg      uint32
+	editFg      uint32
+	border      uint32
+	hairline    uint32
+	text        uint32
+	muted       uint32
+	accent      uint32
+	accentFill  uint32
+	accentText  uint32
+	prominentFg uint32
+	badgeFg     uint32
+	footerBg    uint32
+	okDot       uint32
+	okText      uint32
+	warnDot     uint32
+	errFg       uint32
+	scrollTrk   uint32
+	scrollThm   uint32
 }
 
 func rgb(r, g, b uint8) uint32 {
@@ -243,63 +249,39 @@ func rgb(r, g, b uint8) uint32 {
 }
 
 func getThemeColors(theme string) colorPalette {
-	if theme == ThemeLight {
-		// Warm Academic Ivory Paper (NO childish solid-black panda fills!)
-		return colorPalette{
-			bg:        rgb(250, 249, 245), // #FAF9F5
-			titleBg:   rgb(242, 240, 233), // #F2F0E9 subtle paper header
-			titleFg:   rgb(31, 30, 27),    // #1F1E1B deep charcoal ink
-			stripBg:   rgb(246, 244, 238), // #F6F4EE
-			cardBg:    rgb(255, 255, 255), // #FFFFFF
-			catBg:     rgb(243, 241, 234), // #F3F1EA
-			catHover:  rgb(235, 232, 222), // #EBE8DE
-			btnBg:     rgb(255, 255, 255),
-			btnHover:  rgb(241, 238, 229),
-			btnActive: rgb(235, 231, 220), // Soft warm stone active fill (no panda black!)
-			activeFg:  rgb(28, 27, 24),
-			editBg:    rgb(255, 255, 255),
-			editFg:    rgb(31, 30, 27),
-			border:    rgb(218, 214, 204), // #DAD6CC refined hairline
-			hairline:  rgb(229, 225, 216),
-			text:      rgb(36, 35, 31),
-			muted:     rgb(112, 109, 100),
-			accent:    rgb(184, 90, 58), // #B85A3A architectural terracotta
-			badgeFg:   rgb(98, 95, 86),
-			footerBg:  rgb(244, 242, 235),
-			okDot:     rgb(64, 134, 82),
-			warnDot:   rgb(158, 154, 144),
-			errFg:     rgb(182, 58, 48),
-			scrollTrk: rgb(246, 244, 238),
-			scrollThm: rgb(196, 191, 180),
-		}
-	}
-	// Claude Code Obsidian-Charcoal Dark (Warm matte obsidian, crisp hairlines, zero glare)
+	p := GetAppleHIGPalette(theme)
 	return colorPalette{
-		bg:        rgb(23, 23, 22),    // #171716
-		titleBg:   rgb(29, 29, 27),    // #1D1D1B
-		titleFg:   rgb(236, 235, 228), // #ECEBE4 warm alabaster
-		stripBg:   rgb(26, 26, 24),    // #1A1A18
-		cardBg:    rgb(31, 31, 28),    // #1F1F1C
-		catBg:     rgb(33, 33, 30),    // #21211E
-		catHover:  rgb(43, 43, 39),    // #2B2B27
-		btnBg:     rgb(36, 36, 33),    // #242421
-		btnHover:  rgb(47, 47, 43),    // #2F2F2B
-		btnActive: rgb(52, 50, 45),    // #34322D warm elevated charcoal
-		activeFg:  rgb(245, 244, 238),
-		editBg:    rgb(30, 30, 27), // #1E1E1B
-		editFg:    rgb(236, 235, 228),
-		border:    rgb(52, 52, 47), // #34342F
-		hairline:  rgb(42, 42, 38), // #2A2A26
-		text:      rgb(232, 231, 224),
-		muted:     rgb(152, 150, 141), // #98968D
-		accent:    rgb(217, 119, 87),  // #D97757 Claude Code terracotta micro-accent
-		badgeFg:   rgb(176, 173, 162),
-		footerBg:  rgb(27, 27, 25),
-		okDot:     rgb(125, 184, 134), // #7DB886 calm sage
-		warnDot:   rgb(112, 110, 102),
-		errFg:     rgb(224, 112, 102),
-		scrollTrk: rgb(23, 23, 22),
-		scrollThm: rgb(72, 71, 66),
+		bg:          p.BgGrouped.Win32COLORREF(),
+		titleBg:     p.ChromeBg.Win32COLORREF(),
+		titleFg:     p.Label.Win32COLORREF(),
+		stripBg:     p.ChromeBg.Win32COLORREF(),
+		cardBg:      p.CardBg.Win32COLORREF(),
+		catBg:       p.CardBg.Win32COLORREF(),
+		catHover:    p.ControlHover.Win32COLORREF(),
+		btnBg:       p.ControlBg.Win32COLORREF(),
+		btnHover:    p.ControlHover.Win32COLORREF(),
+		btnActive:   p.TintedBg.Win32COLORREF(),
+		activeFg:    p.AccentText.Win32COLORREF(),
+		segTrack:    p.SegTrack.Win32COLORREF(),
+		segSelected: p.SegSelected.Win32COLORREF(),
+		editBg:      p.EditBg.Win32COLORREF(),
+		editFg:      p.Label.Win32COLORREF(),
+		border:      p.Separator.Win32COLORREF(),
+		hairline:    p.Hairline.Win32COLORREF(),
+		text:        p.Label.Win32COLORREF(),
+		muted:       p.Label2.Win32COLORREF(),
+		accent:      p.Accent.Win32COLORREF(),
+		accentFill:  p.AccentFill.Win32COLORREF(),
+		accentText:  p.AccentText.Win32COLORREF(),
+		prominentFg: p.ProminentFg.Win32COLORREF(),
+		badgeFg:     p.AccentText.Win32COLORREF(),
+		footerBg:    p.ChromeBg.Win32COLORREF(),
+		okDot:       p.GreenDot.Win32COLORREF(),
+		okText:      p.GreenText.Win32COLORREF(),
+		warnDot:     p.WarnDot.Win32COLORREF(),
+		errFg:       p.RedText.Win32COLORREF(),
+		scrollTrk:   p.ScrollTrack.Win32COLORREF(),
+		scrollThm:   p.ScrollThumb.Win32COLORREF(),
 	}
 }
 
@@ -841,19 +823,21 @@ func (a *panelApp) buildLayout(hdc uintptr, cw, ch int32) {
 		hitRegion{rect: Rect{0, 0, cw - btnW*2, titleH}, kind: hitTitleDrag, tip: "拖动到任意位置 (靠近 CAD 边缘自动吸附)"},
 	)
 
-	// 2. Primary Mode Tabs: [AI 绘图 · DeepSeek] | [暖通工具箱 (227)]
+	// 2. Apple HIG Segmented Control: [DeepSeek AI 终端 | 暖通工具箱 (227)]
 	tabTop := titleH
 	tabBot := titleH + tabH
-	halfW := cw / 2
+	segPad := a.s(8)
+	segW := cw - segPad*2
+	halfW := segW / 2
 	a.hits = append(a.hits,
-		hitRegion{rect: Rect{0, tabTop, halfW, tabBot}, kind: hitTabAI, tip: "Claude 风格 DeepSeek 双向读图与 CAD 画图终端"},
-		hitRegion{rect: Rect{halfW, tabTop, cw, tabBot}, kind: hitTabTools, tip: "浏览并检索 GeekLab 十大模块 227 项专业命令"},
+		hitRegion{rect: Rect{segPad + a.s(2), tabTop + a.s(4), segPad + halfW - a.s(1), tabBot - a.s(4)}, kind: hitTabAI, tip: "Apple HIG 风格 DeepSeek 双向读图与 CAD 画图终端"},
+		hitRegion{rect: Rect{segPad + halfW + a.s(1), tabTop + a.s(4), cw - segPad - a.s(2), tabBot - a.s(4)}, kind: hitTabTools, tip: "浏览并检索 GeekLab 十大模块 227 项专业命令"},
 	)
 
-	// 3. Control Strip: [左] [右] [浮] [顶] [浅/炭] [通/键]
+	// 3. Control Strip: [左] [右] [浮] [顶] [浅色/深色] [通/键]
 	stripTop := tabBot
 	stripBot := tabBot + stripH
-	pad := a.s(6)
+	pad := a.s(8)
 	pills := []struct {
 		kind hitKind
 		tip  string
@@ -862,7 +846,7 @@ func (a *panelApp) buildLayout(hdc uintptr, cw, ch int32) {
 		{hitDockRight, "停靠吸附到 CAD 右侧"},
 		{hitDockFloat, "自由浮动拖窗"},
 		{hitPin, "全局置顶 / 仅随 CAD 前置"},
-		{hitTheme, "切换 Claude 暗炭灰 / 学术暖纸浅色 (与图表工作站实时联动)"},
+		{hitTheme, "切换 Apple HIG 浅色 / 深色外观 (与图表工作站实时联动)"},
 		{hitSendMode, "切换命令投递方式: 自动直通 / 键入"},
 	}
 	availW := cw - pad*2
@@ -1185,17 +1169,18 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	stripH := a.s(26)
 	footerH := a.s(54)
 
-	// 1. Refined Claude-Code Header (subtle elevation, delicate hairline, tiny terracotta brand dot)
+	// 1. Apple HIG Translucent-Style Titlebar (crisp label, subtle v6.1 capsule, circular hover buttons)
 	fillSolidRect(memDC, Rect{0, 0, cw, titleH}, pal.titleBg)
-	drawDot(memDC, a.s(13), titleH/2, a.s(3), pal.accent)
-	drawTextRect(memDC, "GeekLab 暖通社", Rect{a.s(22), 0, cw - a.s(104), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-	drawTextRect(memDC, "v6.0", Rect{cw - a.s(104), 0, cw - a.s(60), titleH}, a.fontCode, pal.muted, dtRight|dtVCenter|dtSingleLine)
-	fillSolidRect(memDC, Rect{0, titleH - 1, cw, titleH}, pal.hairline)
+	drawDot(memDC, a.s(14), titleH/2, a.s(4), pal.accent)
+	drawTextRect(memDC, "GeekLab 暖通社", Rect{a.s(24), 0, cw - a.s(106), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+	verRc := Rect{cw - a.s(98), a.s(8), cw - a.s(62), titleH - a.s(8)}
+	drawRoundBox(memDC, verRc, pal.segTrack, pal.hairline, a.s(9))
+	drawTextRect(memDC, "v6.1", verRc, a.fontCode, pal.muted, dtCenter|dtVCenter|dtSingleLine)
 
 	for idx, h := range a.hits {
 		if h.kind == hitCollapse || h.kind == hitClose {
 			if idx == a.hoverIdx {
-				fillSolidRect(memDC, h.rect, pal.btnHover)
+				drawRoundBox(memDC, Rect{h.rect.Left + a.s(3), h.rect.Top + a.s(5), h.rect.Right - a.s(3), h.rect.Bottom - a.s(5)}, pal.btnHover, pal.hairline, a.s(12))
 			}
 			lbl := "«"
 			if h.kind == hitClose {
@@ -1207,23 +1192,23 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		}
 	}
 
-	// 2. Primary Mode Tabs ([AI 终端 · DeepSeek] | [工具箱 227]) with subtle terracotta active underline
+	// 2. Genuine Apple HIG Segmented Control (rounded track + concentric elevated pill thumb)
 	tabTop := titleH
 	tabBot := titleH + tabH
 	fillSolidRect(memDC, Rect{0, tabTop, cw, tabBot}, pal.titleBg)
-	fillSolidRect(memDC, Rect{0, tabBot - 1, cw, tabBot}, pal.hairline)
+	segOuter := Rect{a.s(8), tabTop + a.s(2), cw - a.s(8), tabBot - a.s(2)}
+	drawRoundBox(memDC, segOuter, pal.segTrack, pal.hairline, a.s(9))
 	for idx, h := range a.hits {
 		if h.kind != hitTabAI && h.kind != hitTabTools {
 			continue
 		}
 		active := (h.kind == hitTabAI && a.state.ActiveTab == TabAI) || (h.kind == hitTabTools && a.state.ActiveTab == TabTools)
-		if idx == a.hoverIdx && !active {
-			fillSolidRect(memDC, Rect{h.rect.Left, h.rect.Top, h.rect.Right, h.rect.Bottom - 1}, pal.catHover)
-		}
 		fg := pal.muted
 		if active {
 			fg = pal.titleFg
-			fillSolidRect(memDC, Rect{h.rect.Left + a.s(14), h.rect.Bottom - a.s(2), h.rect.Right - a.s(14), h.rect.Bottom}, pal.accent)
+			drawRoundBox(memDC, h.rect, pal.segSelected, pal.border, a.s(7))
+		} else if idx == a.hoverIdx {
+			fg = pal.text
 		}
 		lbl := "DeepSeek AI 终端"
 		if h.kind == hitTabTools {
@@ -1232,11 +1217,11 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		drawTextRect(memDC, lbl, h.rect, a.fontCat, fg, dtCenter|dtVCenter|dtSingleLine)
 	}
 
-	// 3. Control Strip
+	// 3. Apple HIG Compact Control Strip
 	stripTop := tabBot
 	stripBot := tabBot + stripH
 	fillSolidRect(memDC, Rect{0, stripTop, cw, stripBot}, pal.stripBg)
-	fillSolidRect(memDC, Rect{0, stripBot - 1, cw, stripBot}, pal.hairline)
+	fillSolidRect(memDC, Rect{0, stripBot - 1, cw, stripBot}, pal.border)
 	for idx, h := range a.hits {
 		var lbl string
 		active := false
@@ -1255,9 +1240,9 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			active = a.state.Pinned
 		case hitTheme:
 			if a.state.Theme == ThemeDark {
-				lbl = "暖纸"
+				lbl = "浅色"
 			} else {
-				lbl = "炭灰"
+				lbl = "深色"
 			}
 		case hitSendMode:
 			if a.state.SendMode == SendKeystrokes {
@@ -1269,25 +1254,25 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		default:
 			continue
 		}
-		bg := pal.stripBg
+		bg := pal.btnBg
 		fg := pal.muted
 		bd := pal.hairline
 		if active {
 			bg = pal.btnActive
 			fg = pal.activeFg
-			bd = pal.accent
+			bd = pal.btnActive
 		} else if idx == a.hoverIdx {
 			bg = pal.btnHover
 			fg = pal.text
 			bd = pal.border
 		}
-		drawRoundBox(memDC, h.rect, bg, bd, a.s(4))
+		drawRoundBox(memDC, h.rect, bg, bd, a.s(7))
 		drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
 	}
 
 	// 4. Tab-Specific Top Bar + Scrollable Body
 	if a.state.ActiveTab == TabAI {
-		// AI Quick Action Bar
+		// AI Quick Action Bar (Apple Tinted / Gray Pills)
 		aiBarTop := stripBot
 		aiBarBot := aiBarTop + a.s(28)
 		fillSolidRect(memDC, Rect{0, aiBarTop, cw, aiBarBot}, pal.bg)
@@ -1311,19 +1296,23 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			bg := pal.cardBg
 			bd := pal.hairline
 			fg := pal.muted
-			if h.kind == hitAIKeyHint && a.dsSession != nil && strings.TrimSpace(a.dsSession.Config.APIKey) != "" {
-				fg = pal.okDot
+			if h.kind == hitAIScan {
+				bg = pal.btnActive
+				bd = pal.btnActive
+				fg = pal.accentText
+			} else if h.kind == hitAIKeyHint && a.dsSession != nil && strings.TrimSpace(a.dsSession.Config.APIKey) != "" {
+				fg = pal.okText
 			}
 			if idx == a.hoverIdx {
 				bg = pal.btnHover
 				bd = pal.border
 				fg = pal.text
 			}
-			drawRoundBox(memDC, h.rect, bg, bd, a.s(4))
+			drawRoundBox(memDC, h.rect, bg, bd, a.s(8))
 			drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
 		}
 
-		// Render Claude-Code-style Terminal Transcript
+		// Render Apple HIG Grouped Inset Transcript Cards
 		saved, _, _ := procSaveDC.Call(memDC)
 		procIntersectClipRect.Call(memDC, uintptr(a.bodyRect.Left), uintptr(a.bodyRect.Top), uintptr(a.bodyRect.Right), uintptr(a.bodyRect.Bottom))
 
@@ -1332,11 +1321,11 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		a.aiMu.Unlock()
 
 		y := a.bodyRect.Top + a.s(8) - a.scrollY
-		padX := a.s(10)
+		padX := a.s(12)
 		txtW := a.bodyRect.Width() - padX*2 - a.s(4)
 		for _, ev := range evCopy {
 			hBody := measureWrappedHeight(memDC, ev.Body, txtW, a.fontSmall)
-			cardH := a.s(18) + hBody + a.s(8)
+			cardH := a.s(18) + hBody + a.s(10)
 			if y+cardH >= a.bodyRect.Top && y <= a.bodyRect.Bottom {
 				prefix := "· "
 				titleCol := pal.muted
@@ -1346,74 +1335,71 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				switch ev.Kind {
 				case "user":
 					prefix = "> "
-					titleCol = pal.accent
-					cardFill = pal.cardBg
-					cardBord = pal.hairline
+					titleCol = pal.accentText
+					cardFill = pal.btnActive
+					cardBord = pal.btnActive
 				case "tool_call":
 					prefix = "● "
-					titleCol = pal.accent
+					titleCol = pal.accentText
 					bodyCol = pal.muted
 				case "tool_result":
 					prefix = "  └ "
-					titleCol = pal.okDot
+					titleCol = pal.okText
 					bodyCol = pal.muted
 				case "assistant":
 					prefix = "◆ "
 					titleCol = pal.titleFg
 					cardFill = pal.cardBg
-					cardBord = pal.border
+					cardBord = pal.hairline
 				case "error":
 					prefix = "✕ "
 					titleCol = pal.errFg
 					bodyCol = pal.errFg
 				}
 				if cardFill != pal.bg {
-					drawRoundBox(memDC, Rect{a.s(7), y, a.bodyRect.Right - a.s(6), y + cardH}, cardFill, cardBord, a.s(5))
+					drawRoundBox(memDC, Rect{a.s(8), y, a.bodyRect.Right - a.s(6), y + cardH}, cardFill, cardBord, a.s(10))
 				}
-				drawTextRect(memDC, prefix+ev.Title, Rect{padX, y + a.s(3), a.bodyRect.Right - a.s(48), y + a.s(20)}, a.fontCode, titleCol, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-				drawTextRect(memDC, ev.Timestamp, Rect{a.bodyRect.Right - a.s(48), y + a.s(3), a.bodyRect.Right - a.s(10), y + a.s(20)}, a.fontSmall, pal.muted, dtRight|dtVCenter|dtSingleLine)
-				drawTextRect(memDC, ev.Body, Rect{padX + a.s(4), y + a.s(20), padX + a.s(4) + txtW, y + cardH - a.s(4)}, a.fontSmall, bodyCol, dtLeft|dtWordBreak|dtEditControl)
+				drawTextRect(memDC, prefix+ev.Title, Rect{padX, y + a.s(4), a.bodyRect.Right - a.s(48), y + a.s(20)}, a.fontCode, titleCol, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+				drawTextRect(memDC, ev.Timestamp, Rect{a.bodyRect.Right - a.s(48), y + a.s(4), a.bodyRect.Right - a.s(12), y + a.s(20)}, a.fontSmall, pal.muted, dtRight|dtVCenter|dtSingleLine)
+				drawTextRect(memDC, ev.Body, Rect{padX + a.s(2), y + a.s(21), padX + a.s(2) + txtW, y + cardH - a.s(4)}, a.fontSmall, bodyCol, dtLeft|dtWordBreak|dtEditControl)
 			}
-			y += cardH + a.s(4)
+			y += cardH + a.s(5)
 		}
 		procRestoreDC.Call(memDC, saved)
 
-		// Bottom Claude-Code Prompt Bar (> [EDIT] [发送])
+		// Bottom Apple HIG Input Capsule + ONE Prominent Apple Blue Send Button (--accent-fill)
 		promptTop := a.bodyRect.Bottom
 		promptBot := ch - footerH
 		fillSolidRect(memDC, Rect{0, promptTop, cw, promptBot}, pal.stripBg)
 		fillSolidRect(memDC, Rect{0, promptTop, cw, promptTop + 1}, pal.border)
 		promptBox := Rect{a.s(8), promptTop + a.s(5), cw - a.s(56), promptBot - a.s(5)}
-		drawRoundBox(memDC, promptBox, pal.editBg, pal.border, a.s(5))
-		drawTextRect(memDC, ">", Rect{a.s(11), promptTop + a.s(5), a.s(25), promptBot - a.s(5)}, a.fontCode, pal.accent, dtCenter|dtVCenter|dtSingleLine)
+		drawRoundBox(memDC, promptBox, pal.editBg, pal.border, a.s(10))
+		drawTextRect(memDC, ">", Rect{a.s(11), promptTop + a.s(5), a.s(25), promptBot - a.s(5)}, a.fontCode, pal.accentText, dtCenter|dtVCenter|dtSingleLine)
 		for idx, h := range a.hits {
 			if h.kind == hitSendPrompt {
-				bg := pal.btnActive
-				bd := pal.accent
+				bg := pal.accentFill
+				bd := pal.accentFill
 				if idx == a.hoverIdx {
 					bg = pal.accent
+					bd = pal.accent
 				}
-				fg := pal.activeFg
-				if idx == a.hoverIdx {
-					fg = rgb(255, 255, 255)
-				}
-				drawRoundBox(memDC, h.rect, bg, bd, a.s(5))
+				drawRoundBox(memDC, h.rect, bg, bd, a.s(10))
 				lbl := "发送"
 				if a.aiBusy.Load() {
 					lbl = "..."
 				}
-				drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
+				drawTextRect(memDC, lbl, h.rect, a.fontCat, pal.prominentFg, dtCenter|dtVCenter|dtSingleLine)
 			}
 		}
 	} else {
-		// Tools Tab: Search Bar
+		// Tools Tab: Apple Rounded Search Capsule
 		searchH := a.s(34)
 		searchBox := Rect{a.s(8), stripBot + a.s(5), cw - a.s(8), stripBot + a.s(27)}
-		drawRoundBox(memDC, searchBox, pal.editBg, pal.border, a.s(5))
+		drawRoundBox(memDC, searchBox, pal.editBg, pal.border, a.s(10))
 		for idx, h := range a.hits {
 			if h.kind == hitClearSearch {
 				if idx == a.hoverIdx {
-					fillSolidRect(memDC, Rect{h.rect.Left + 1, h.rect.Top + 1, h.rect.Right - 1, h.rect.Bottom - 1}, pal.catHover)
+					drawRoundBox(memDC, Rect{h.rect.Left + 2, h.rect.Top + 2, h.rect.Right - 2, h.rect.Bottom - 2}, pal.catHover, pal.catHover, a.s(8))
 				}
 				drawTextRect(memDC, "×", h.rect, a.fontCat, pal.muted, dtCenter|dtVCenter|dtSingleLine)
 			}
@@ -1430,7 +1416,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 			if a.aiPlan != nil {
 				hdrOff += a.s(68)
 			}
-			hdrR := Rect{a.s(8), a.bodyRect.Top + hdrOff - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + hdrOff + a.s(20) - a.scrollY}
+			hdrR := Rect{a.s(10), a.bodyRect.Top + hdrOff - a.scrollY, a.bodyRect.Right - a.s(8), a.bodyRect.Top + hdrOff + a.s(20) - a.scrollY}
 			drawTextRect(memDC, fmt.Sprintf("命令检索结果 (%d 项)", len(matches)), hdrR, a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine)
 		}
 
@@ -1462,19 +1448,19 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 					if hovered {
 						bg = pal.btnHover
 					}
-					drawRoundBox(memDC, r, bg, pal.accent, a.s(5))
+					drawRoundBox(memDC, r, bg, pal.accent, a.s(10))
 					drawTextRect(memDC, fmt.Sprintf("● %s (%s)", a.aiPlan.Title, a.aiPlan.Command),
-						Rect{r.Left + a.s(8), r.Top + a.s(4), r.Right - a.s(8), r.Top + a.s(22)},
-						a.fontCat, pal.accent, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+						Rect{r.Left + a.s(10), r.Top + a.s(4), r.Right - a.s(10), r.Top + a.s(22)},
+						a.fontCat, pal.accentText, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 					drawTextRect(memDC, a.aiPlan.Risk,
-						Rect{r.Left + a.s(8), r.Top + a.s(22), r.Right - a.s(66), r.Top + a.s(38)},
+						Rect{r.Left + a.s(10), r.Top + a.s(22), r.Right - a.s(68), r.Top + a.s(38)},
 						a.fontSmall, pal.muted, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 					drawTextRect(memDC, a.aiPlan.Summary,
-						Rect{r.Left + a.s(8), r.Top + a.s(39), r.Right - a.s(66), r.Bottom - a.s(4)},
+						Rect{r.Left + a.s(10), r.Top + a.s(39), r.Right - a.s(68), r.Bottom - a.s(4)},
 						a.fontSmall, pal.text, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-					btnR := Rect{r.Right - a.s(58), r.Top + a.s(28), r.Right - a.s(6), r.Bottom - a.s(8)}
-					drawRoundBox(memDC, btnR, pal.btnActive, pal.accent, a.s(4))
-					drawTextRect(memDC, "执行", btnR, a.fontSmall, pal.activeFg, dtCenter|dtVCenter|dtSingleLine)
+					btnR := Rect{r.Right - a.s(58), r.Top + a.s(28), r.Right - a.s(8), r.Bottom - a.s(8)}
+					drawRoundBox(memDC, btnR, pal.accentFill, pal.accentFill, a.s(8))
+					drawTextRect(memDC, "执行", btnR, a.fontSmall, pal.prominentFg, dtCenter|dtVCenter|dtSingleLine)
 				}
 
 			case hitToggleFav:
@@ -1482,12 +1468,12 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				if hovered {
 					bg = pal.catHover
 				}
-				drawRoundBox(memDC, r, bg, pal.hairline, a.s(4))
+				drawRoundBox(memDC, r, bg, pal.hairline, a.s(8))
 				caret := "▾"
 				if !a.state.ShowFavorites {
 					caret = "▸"
 				}
-				drawTextRect(memDC, caret+" 高频优先推荐 (12)", Rect{r.Left + a.s(7), r.Top, r.Right - a.s(7), r.Bottom}, a.fontCat, pal.text, dtLeft|dtVCenter|dtSingleLine)
+				drawTextRect(memDC, caret+" 高频优先推荐 (12)", Rect{r.Left + a.s(8), r.Top, r.Right - a.s(8), r.Bottom}, a.fontCat, pal.text, dtLeft|dtVCenter|dtSingleLine)
 
 			case hitCategory:
 				g := a.groups[h.index]
@@ -1495,13 +1481,13 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				if hovered {
 					bg = pal.catHover
 				}
-				drawRoundBox(memDC, r, bg, pal.hairline, a.s(4))
+				drawRoundBox(memDC, r, bg, pal.hairline, a.s(8))
 				caret := "▸"
 				if g.Expanded {
 					caret = "▾"
 				}
-				drawTextRect(memDC, fmt.Sprintf("%s %s", caret, g.Name), Rect{r.Left + a.s(7), r.Top, r.Right - a.s(28), r.Bottom}, a.fontCat, pal.text, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-				drawTextRect(memDC, fmt.Sprintf("%d", len(g.Commands)), Rect{r.Right - a.s(28), r.Top, r.Right - a.s(7), r.Bottom}, a.fontCode, pal.muted, dtRight|dtVCenter|dtSingleLine)
+				drawTextRect(memDC, fmt.Sprintf("%s %s", caret, g.Name), Rect{r.Left + a.s(8), r.Top, r.Right - a.s(28), r.Bottom}, a.fontCat, pal.text, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+				drawTextRect(memDC, fmt.Sprintf("%d", len(g.Commands)), Rect{r.Right - a.s(28), r.Top, r.Right - a.s(8), r.Bottom}, a.fontCode, pal.muted, dtRight|dtVCenter|dtSingleLine)
 
 			case hitCommand:
 				bg := pal.btnBg
@@ -1509,19 +1495,20 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 				fg := pal.text
 				codeFg := pal.badgeFg
 				if hovered {
-					bg = pal.btnHover
-					bd = pal.accent
-					codeFg = pal.accent
+					bg = pal.btnActive
+					bd = pal.btnActive
+					fg = pal.titleFg
+					codeFg = pal.accentText
 				}
-				drawRoundBox(memDC, r, bg, bd, a.s(4))
+				drawRoundBox(memDC, r, bg, bd, a.s(8))
 				if r.Width() < a.s(155) {
 					title := FavoriteCommands[h.index].Title
-					drawTextRect(memDC, title, Rect{r.Left + a.s(6), r.Top, r.Right - a.s(42), r.Bottom}, a.fontBtn, fg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-					drawTextRect(memDC, h.cmdCode, Rect{r.Right - a.s(44), r.Top, r.Right - a.s(5), r.Bottom}, a.fontCode, codeFg, dtRight|dtVCenter|dtSingleLine)
+					drawTextRect(memDC, title, Rect{r.Left + a.s(7), r.Top, r.Right - a.s(42), r.Bottom}, a.fontBtn, fg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+					drawTextRect(memDC, h.cmdCode, Rect{r.Right - a.s(44), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCode, codeFg, dtRight|dtVCenter|dtSingleLine)
 				} else {
 					title := cmdTitles[h.cmdCode]
-					drawTextRect(memDC, title, Rect{r.Left + a.s(8), r.Top, r.Right - a.s(66), r.Bottom}, a.fontBtn, fg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
-					drawTextRect(memDC, h.cmdCode, Rect{r.Right - a.s(66), r.Top, r.Right - a.s(6), r.Bottom}, a.fontCode, codeFg, dtRight|dtVCenter|dtSingleLine)
+					drawTextRect(memDC, title, Rect{r.Left + a.s(9), r.Top, r.Right - a.s(66), r.Bottom}, a.fontBtn, fg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
+					drawTextRect(memDC, h.cmdCode, Rect{r.Right - a.s(66), r.Top, r.Right - a.s(7), r.Bottom}, a.fontCode, codeFg, dtRight|dtVCenter|dtSingleLine)
 				}
 			}
 		}
@@ -1535,10 +1522,10 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		if a.dragScroll {
 			thCol = pal.accent
 		}
-		drawRoundBox(memDC, a.thumbRect, thCol, thCol, a.s(3))
+		drawRoundBox(memDC, a.thumbRect, thCol, thCol, a.s(4))
 	}
 
-	// 6. Footer (Linked Studio + 629 Library + Manual + Live CAD/DeepSeek status)
+	// 6. Footer (Apple Tinted Quick Actions + Live CAD/DeepSeek Status)
 	fTop := ch - footerH
 	fillSolidRect(memDC, Rect{0, fTop, cw, ch}, pal.footerBg)
 	fillSolidRect(memDC, Rect{0, fTop, cw, fTop + 1}, pal.border)
@@ -1557,12 +1544,17 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		bg := pal.btnBg
 		bd := pal.hairline
 		fg := pal.text
+		if h.kind == hitFooterStudio {
+			bg = pal.btnActive
+			bd = pal.btnActive
+			fg = pal.accentText
+		}
 		if idx == a.hoverIdx {
 			bg = pal.btnHover
-			bd = pal.accent
+			bd = pal.border
 			fg = pal.titleFg
 		}
-		drawRoundBox(memDC, h.rect, bg, bd, a.s(4))
+		drawRoundBox(memDC, h.rect, bg, bd, a.s(8))
 		drawTextRect(memDC, lbl, h.rect, a.fontSmall, fg, dtCenter|dtVCenter|dtSingleLine)
 	}
 

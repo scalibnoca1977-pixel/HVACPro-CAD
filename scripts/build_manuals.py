@@ -172,7 +172,7 @@ def _case_rows(case: dict) -> list[tuple[str, str, str]]:
 # 1. Academic-Paper / Engineering Journal Style PDF HTML Renderer
 # ---------------------------------------------------------------------------
 
-def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathlib.Path) -> str:
+def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathlib.Path, *, include_videos: bool = False) -> str:
     img_base = img_abs_dir.resolve().as_uri().rstrip("/") + "/"
     total_cmds = sum(len(items) for _, items in groups)
     total_charts = sum(len(items) for _, items in charts)
@@ -353,7 +353,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
     size: A4 portrait;
     margin: 22mm 19mm 21mm 19mm;
     @top-left {{
-      content: "GeekLab 暖通社工程技术白皮书  ·  v6.0.0";
+      content: "GeekLab 暖通社工程技术白皮书  ·  v6.1.0";
       font-family: "Noto Serif CJK SC", serif;
       font-size: 7.8pt;
       color: #6E6E6E;
@@ -362,7 +362,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
       margin-bottom: 4mm;
     }}
     @top-right {{
-      content: "HVAC CAD Architecture & DeepSeek Protocol";
+      content: "HVAC CAD Architecture · Apple HIG & DeepSeek";
       font-family: "Noto Serif CJK SC", Georgia, serif;
       font-style: italic;
       font-size: 7.8pt;
@@ -635,34 +635,34 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <!-- ==================== PAGE 1: ACADEMIC PAPER HEADER & ABSTRACT ==================== -->
 <div class="journal-head">
-  <span>GeekLab 暖通社工程技术白皮书  ·  技术报告号 GL-HVAC-2026-V6</span>
-  <span>2026 年 12 月  ·  开源版本 v6.0.0</span>
+  <span>GeekLab 暖通社工程技术白皮书  ·  技术报告号 GL-HVAC-2026-V6.1</span>
+  <span>2026 年 12 月  ·  开源版本 v6.1.0</span>
 </div>
 
-<div class="paper-title">GeekLab 暖通社智能暖通 CAD 辅助设计系统（v6.0）：<br>体系架构、R2000 零错图库规范与 DeepSeek 双向绘图协议</div>
-<div class="paper-title-en">System Architecture, Audited R2000 HVAC Block Standardization, and Bidirectional DeepSeek API–CAD Drawing Protocol for Heating, Ventilating, and Air-Conditioning Engineering (v6.0.0)</div>
+<div class="paper-title">GeekLab 暖通社智能暖通 CAD 辅助设计系统（v6.1）：<br>Apple HIG 界面规范、R2000 零错图库与 DeepSeek 双向绘图</div>
+<div class="paper-title-en">System Architecture, Apple Human Interface Guidelines UI System, Audited R2000 HVAC Block Library, and Bidirectional DeepSeek API–CAD Drawing Protocol (v6.1.0)</div>
 <div class="paper-authors">GeekLab 暖通社工程技术研发组</div>
 <div class="paper-affil">开源暖通设计软件共创社区 · 代码仓库：https://github.com/scalibnoca1977-pixel/HVACPro-CAD</div>
 
 <div class="abstract-box">
-  <p><span class="lbl">摘　要：</span>针对建筑设计院、机电工程公司与暖通工程师在 AutoCAD、中望 CAD 及浩辰 CAD 平台日常施工图设计中普遍存在的底图整理繁琐、设备图块插入报错、手工编号校核耗时、焓湿图计算与制图割裂及缺乏原生大模型闭环绘图能力等工程痛点，本文系统阐述了 GeekLab 暖通社智能设计辅助插件 v6.0.0 的软件架构与关键工程实现。系统由 25 个零 ActiveX 依赖的纯标准 AutoLISP 核心模块（覆盖十大专业模块共 {total_cmds} 项独立 CAD 命令）、原生 Windows 异步防卡死侧边拖窗、视觉联动式焓湿图与压焓图工作站三部分构成。针对历史版本 DXF 缺失 <code>LTYPE</code> 表引发的“未定义线型 <code>DASHED</code>”插入故障，本文重构了全部 629 份暖通图库与详图为严格通过 <code>ezdxf.audit() == 0</code> 校验的 AutoCAD R2000 规范，并扩充了多型式冷水机组、冷却塔、水泵、板换、锅炉及 98 份大金原厂与 DIN EN ISO 10628 国际实测图块；进一步提出并实现了基于 DeepSeek API（<code>deepseek-chat</code> / <code>deepseek-reasoner</code>）的 5 工具双向闭环 CAD 协议（<code>HVAISCAN</code> / <code>HVAIRUN</code> / <code>DSDRAW</code>），实现了 CAD 图纸实时上下文回传与单步 UNDO 安全落图。基于 12 份真实开源建筑与暖通 DXF 图纸的端到端测试、LibreCAD 桌面实机录屏验证与全量单元测试表明，系统各核心指标均达到设计院工程实用要求。</p>
-  <p><span class="lbl">关键词：</span>暖通空调（HVAC）；CAD 辅助设计；AutoCAD R2000 DXF 规范；DeepSeek API；双向闭环绘图；湿空气焓湿图；开源工程软件</p>
+  <p><span class="lbl">摘　要：</span>针对建筑设计院、机电工程公司与暖通工程师在 AutoCAD、中望 CAD 及浩辰 CAD 平台日常施工图设计中普遍存在的底图整理繁琐、设备图块插入报错、手工编号校核耗时、界面视觉割裂及缺乏原生大模型闭环绘图能力等工程痛点，本文系统阐述了 GeekLab 暖通社智能设计辅助插件 v6.1.0 的软件架构与关键工程实现。系统由 25 个零 ActiveX 依赖的纯标准 AutoLISP 核心模块（覆盖十大专业模块共 {total_cmds} 项独立 CAD 命令）、遵循 <strong>Apple Human Interface Guidelines（Apple Design Skill）</strong> 的原生 Windows 异步防卡死侧边拖窗、以及采用 Liquid Glass 毛玻璃导航与分组圆角卡片的联动式焓湿图与压焓图工作站三部分构成。全部 629 份暖通图库与详图均严格通过 <code>ezdxf.audit() == 0</code> 校验（含 98 份大金原厂与 DIN EN ISO 10628 国际实测图块），同时内建基于 DeepSeek API（<code>deepseek-chat</code> / <code>deepseek-reasoner</code>）的 5 工具双向闭环 CAD 协议（<code>HVAISCAN</code> / <code>HVAIRUN</code> / <code>DSDRAW</code>）。经新一轮覆盖全 10 大模块、全 629 图块、WCAG ≥ 4.5:1 对比度与实时工作站 API 的端到端自动化功能测试验证，系统各项核心指标均达到设计院工程实用要求。</p>
+  <p><span class="lbl">关键词：</span>暖通空调（HVAC）；CAD 辅助设计；Apple HIG 界面规范；AutoCAD R2000 DXF；DeepSeek API；双向闭环绘图；湿空气焓湿图</p>
 </div>
 
 <div class="meta-strip">
   <div><strong>25 模块 · {total_cmds} 命令</strong><span>纯标准 AutoLISP · 全版本适配</span></div>
   <div><strong>629 份 R2000 图库</strong><span>0 审计错误 · 含 98 份原厂/ISO块</span></div>
+  <div><strong>Apple HIG 联动界面</strong><span>浅/深双外观 · WCAG ≥ 4.5:1</span></div>
   <div><strong>DeepSeek 双向闭环</strong><span>实时读图 JSON ↔ 单步 UNDO 落图</span></div>
-  <div><strong>12 真图 · 6 实机视频</strong><span>LibreCAD 实机录屏 + {total_charts} 份权威图集</span></div>
 </div>
 
 <div class="toc-box">
   <div class="toc-title">本文内容结构（Table of Contents）</div>
   <div class="toc-grid">
-    <div><span>1　引言、工程痛点与 v6.0 底层缺陷根因修复</span><span>§1</span></div>
+    <div><span>1　引言、工程痛点与 v6.1 底层缺陷根因修复</span><span>§1</span></div>
     <div><span>5　真实开源 CAD 图纸 6 大端到端定量实测</span><span>§5</span></div>
-    <div><span>2　系统架构、全版本部署与联动界面设计</span><span>§2</span></div>
-    <div><span>6　十大核心模块实战工作流与 6 集实机 CAD 视频</span><span>§6</span></div>
+    <div><span>2　系统架构、全版本部署与 Apple HIG 界面设计</span><span>§2</span></div>
+    <div><span>6　十大核心模块实战工作流与全功能测试矩阵</span><span>§6</span></div>
     <div><span>3　R2000 图库标准化与 629 份暖通图块审计</span><span>§3</span></div>
     <div><span>7　{total_charts} 份国际权威图集目录与联动计算工作站</span><span>§7</span></div>
     <div><span>4　DeepSeek API 双向闭环 CAD 读图画图协议</span><span>§4</span></div>
@@ -671,24 +671,24 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 </div>
 
 <!-- ==================== SECTION 1: INTRODUCTION & ROOT-CAUSE FIXES ==================== -->
-<h2 class="page-break">1　引言、工程痛点与 v6.0 底层缺陷根因修复</h2>
-<p>建筑暖通空调（HVAC）施工图设计具有专业规范密集（GB 50736、GB 50243、GB 51251、GB 50981）、跨专业底图变更频繁、热湿与水力计算迭代多以及出图校审工作量大等显著特征。尽管国内外已存在多款传统商业 CAD 插件，但在多版本 AutoCAD（2004–2027+、LT 2024+）及国产中望/浩辰 CAD 混合部署场景下，仍普遍存在加密狗限制、旧版 ANSI/GBK 编码乱码、图块插入异常及缺乏现代 AI 大模型双向交互等问题。</p>
-<p>GeekLab 暖通社 v6.0.0 针对设计院一线实测反馈，围绕“消除 DXF 插入崩溃、扩充冷热源实测图库、重塑非熊猫配色专业视觉体系、构建 DeepSeek 双向闭环画图插件及录制真实桌面 CAD 实操教程”五大工程目标开展了全面底层重构。表 1 总结了 v6.0.0 解决的关键底层缺陷与技术方案。</p>
+<h2 class="page-break">1　引言、工程痛点与 v6.1 底层缺陷根因修复</h2>
+<p>建筑暖通空调（HVAC）施工图设计具有专业规范密集（GB 50736、GB 50243、GB 51251、GB 50981）、跨专业底图变更频繁、热湿与水力计算迭代多以及出图校审工作量大等显著特征。尽管国内外已存在多款传统商业 CAD 插件，但在多版本 AutoCAD（2004–2027+、LT 2024+）及国产中望/浩辰 CAD 混合部署场景下，仍普遍存在加密狗限制、旧版 ANSI/GBK 编码乱码、图块插入异常、桌面界面风格割裂及缺乏现代 AI 大模型双向交互等问题。</p>
+<p>GeekLab 暖通社 v6.1.0 在 v6.0.0 根治 DXF 插入故障、扩充 629 份零错 R2000 图库与构建 DeepSeek 双向闭环画图的基础上，严格引入 GitHub 开源 <strong>Apple Design Skill（<code>dickwu/apple-design-skill</code> + <code>bowen31337/apple-design</code>）</strong> 官方 Apple HIG 语义配色、Liquid Glass 导航材质、Apple 分段控制器与 WCAG ≥ 4.5:1 对比度校验体系，并完成覆盖全部 10 大模块与全量工作站接口的新一轮自动化功能验证（表 1）。</p>
 
-<p class="table-caption">表 1　v6.0.0 关键工程缺陷根因分析与底层修复方案</p>
+<p class="table-caption">表 1　v6.1.0 关键工程重构与实测验证矩阵</p>
 <table class="acad-table">
-  <thead><tr><th style="width:19%;">工程问题域</th><th style="width:36%;">历史缺陷与实测故障根因</th><th>v6.0.0 工程重构与验证结果</th></tr></thead>
+  <thead><tr><th style="width:19%;">工程问题域</th><th style="width:36%;">历史缺陷与实测故障根因</th><th>v6.1.0 工程重构与验证结果</th></tr></thead>
   <tbody>
     <tr><td><strong>DXF 插入报错</strong><br>（未定义线型 DASHED）</td><td>早期 R12（<code>AC1009</code>）手写导出器在 <code>LAYER</code> 表中引用了 <code>DASHED</code>/<code>DASHDOT</code> 却未输出 <code>LTYPE</code> 表，且在 R12 中混用了非法 <code>LWPOLYLINE</code> 实体与 <code>$INSUNITS</code> 变量，触发 AutoCAD 放弃图形并泄露 <code>1.000000</code> 比例参数。</td><td>图库全面升级为 <code>ezdxf</code> 驱动的严格 AutoCAD R2000（<code>AC1015</code>）标准；Studio 导出器升级为含完整 <code>LTYPE/LAYER</code> 表的纯 <code>LINE/CIRCLE/TEXT</code> 严格 R12；<code>16_details_blocks.lsp</code> 优先识别绝对路径、检测重名块并在异常时清空 <code>CMDACTIVE</code>。全量 629 份图块审计错误数为 <strong>0</strong>。</td></tr>
     <tr><td><strong>侧边拖窗防卡死</strong><br>（异步 Win32 架构）</td><td>Go 协程调度迁移 Win32 消息循环线程、定时器重复注册 <code>EnumWindows</code> 回调以及主线程同步 <code>SendMessageTimeout</code> 易引发启动卡死。</td><td>主入口 <code>runtime.LockOSThread()</code> 永久绑定 OS 线程；全局静态单回调 <code>enumWinCB</code> 零泄漏；全部 CAD 命令派发改为独立异步 Goroutine + <code>atomic.Bool</code> 防重入；<code>WM_ENTERSIZEMOVE</code> 拖动保护。</td></tr>
-    <tr><td><strong>视觉风格与图表联动</strong><br>（淘汰实心熊猫黑块）</td><td>旧版浅色界面使用高对比纯黑标题条与纯黑实心按钮（呈现生硬的“熊猫配色”），且侧边拖窗与焓湿图工作站风格割裂、无法直接回插 CAD。</td><td>借鉴 Claude Code 专业工程终端美学，统一升级为<strong>暗炭灰（<code>#171716</code>/<code>#1F1F1C</code>/<code>#32322D</code> 细线 + <code>#D97757</code> 克制陶土微标）</strong>与<strong>学术暖纸（<code>#FAF9F5</code>）</strong>双联动主题，内置本地 HTTP 桥实现一键直插当前 CAD。</td></tr>
-    <tr><td><strong>AI 仅单向发命令</strong><br>（无法读图与直接画图）</td><td>早期 AI 助手仅支持关键词路由到既有命令，无法读取当前图纸图层/文字/房间，也无法接入 DeepSeek API 自主绘制暖通设备与管线。</td><td>新建 <code>24_deepseek_cad_agent.lsp</code> 与 <code>panel/deepseek.go</code>，通过 5 工具协议实现 <code>HVAISCAN</code> 实景读图 → DeepSeek 推理选型 → <code>HVAIRUN</code> 单步 UNDO 落图 → 实体句柄 JSON 回传的完整闭环。</td></tr>
+    <tr><td><strong>Apple HIG 官方 UI</strong><br>（侧边拖窗与工作站）</td><td>旧版界面缺少统一的系统级语义层级、圆角规范与对比度数学校验，侧边拖窗与焓湿图工作站视觉层次不够纯粹。</td><td>全面引入 <strong>Apple Design Skill</strong> 官方 HIG 语义 Token（浅色 <code>#F2F2F7</code>/<code>#FFFFFF</code>/<code>#0071EC</code>，深色 <code>#141416</code>/<code>#1C1C1E</code>/<code>#0974DF</code>）、Liquid Glass 悬浮毛玻璃工具条（仅限导航层，内容区零模糊）、Apple 分段控制器与同心圆角分组卡片，36 组文字对比度全量 ≥ 4.5:1。</td></tr>
+    <tr><td><strong>DeepSeek 双向闭环</strong><br>（读图 + 自动落图）</td><td>早期 AI 助手仅支持关键词路由到既有命令，无法读取当前图纸图层/文字/房间，也无法接入 DeepSeek API 自主绘制暖通设备与管线。</td><td>通过 <code>24_deepseek_cad_agent.lsp</code> 与 <code>panel/deepseek.go</code> 的 5 工具协议，实现 <code>HVAISCAN</code> 实景读图 → DeepSeek 推理选型 → <code>HVAIRUN</code> 单步 UNDO 落图 → 实体句柄 JSON 回传的完整闭环。</td></tr>
   </tbody>
 </table>
 
 <!-- ==================== SECTION 2: ARCHITECTURE & LINKED UI ==================== -->
-<h2>2　系统分层架构、全版本部署与联动界面设计</h2>
-<p>系统采用三层松耦合架构：（1）<strong>纯标准 AutoLISP 核心执行层</strong>（25 个核心模块，零 <code>vl-*</code>/ActiveX 依赖，构建时同步输出 UTF-8 与零 <code>0x5C</code> 尾字节风险的 GBK 双编码副本，入口引导器 <code>HVACPro.lsp</code> 采用纯 7-bit ASCII 编码并依据 <code>LISPSYS</code> 系统变量自动路由）；（2）<strong>原生 Go Win32 侧边拖窗与 DeepSeek 双向代理层</strong>（<code>HVACDockPanel_x64/x86.exe</code>，零外部运行时依赖，内嵌本地 <code>127.0.0.1</code> HTTP 同步桥）；（3）<strong>独立离线热湿计算与图表工作站层</strong>（<code>HVACPro_Studio_x64/x86.exe</code>，内嵌 ASHRAE Hyland-Wexler 求解器与 Canvas 双主题高精度绘图引擎）。</p>
+<h2>2　系统分层架构、全版本部署与 Apple HIG 联动界面设计</h2>
+<p>系统采用三层松耦合架构：（1）<strong>纯标准 AutoLISP 核心执行层</strong>（25 个核心模块，零 <code>vl-*</code>/ActiveX 依赖，构建时同步输出 UTF-8 与零 <code>0x5C</code> 尾字节风险的 GBK 双编码副本，入口引导器 <code>HVACPro.lsp</code> 采用纯 7-bit ASCII 编码并依据 <code>LISPSYS</code> 系统变量自动路由）；（2）<strong>原生 Go Win32 侧边拖窗与 DeepSeek 双向代理层</strong>（<code>HVACDockPanel_x64/x86.exe</code>，零外部运行时依赖，内嵌本地 <code>127.0.0.1</code> HTTP 同步桥）；（3）<strong>独立离线热湿计算与图表工作站层</strong>（<code>HVACPro_Studio_x64/x86.exe</code>，内嵌 ASHRAE Hyland-Wexler 求解器与 Apple HIG 双外观 Canvas 高精度绘图引擎）。</p>
 
 <p class="table-caption">表 2　全版本 CAD 平台适配与部署方式矩阵</p>
 <table class="acad-table">
@@ -700,22 +700,22 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
   </tbody>
 </table>
 
-<p>在视觉交互层面，v6.0.0 彻底摒弃了大面积实心黑色块与高饱和蓝色填充，将桌面常驻拖窗与图表工作站统一为<strong>暗炭灰（默认，契合 AutoCAD 暗色模型空间）</strong>与<strong>学术暖纸（浅色）</strong>两套克制、高耐久的工程配色体系。二者通过共享配置文件 <code>%APPDATA%\\GeekLabHVAC\\ui_state.json</code> 与本地 <code>/api/ui-sync</code> 桥接端口实时同步主题状态与 CAD 连接状态。如图 1 所示，工作站支持在任意时刻一键切换双主题并实时重绘国标 135° 斜角 <code>i-d</code> 焓湿图、ASHRAE 正交图与 <code>lgP-h</code> 压焓图，并可通过“一键直插当前 CAD 图纸”将经严格审计的 R12 矢量 DXF 直接落入当前模型空间。</p>
+<p>在视觉交互层面，v6.1.0 严格遵循 <strong>Apple Human Interface Guidelines（<code>materials.md</code> / <code>buttons.md</code> / <code>segmented-controls.md</code> / <code>typography.md</code>）</strong>：内容层采用清晰的分组圆角不透明卡片（浅色 <code>#F2F2F7</code> 基底 + <code>#FFFFFF</code> 卡片；深色 <code>#141416</code> 基底 + <code>#1C1C1E</code> 卡片），Liquid Glass 磨砂毛玻璃材质（<code>backdrop-filter: blur(24px) saturate(180%)</code> + 顶部高光描边）仅用于悬浮工具栏与导航层；每页严格限制 1 个 Prominent 系统蓝主操作按钮（<code>#0071EC</code> / <code>#0974DF</code>），其余采用 Tinted 与 Plain 次级层级。侧边拖窗与工作站通过 <code>%APPDATA%\\GeekLabHVAC\\ui_state.json</code> 与本地 <code>/api/ui-sync</code> 实时同步浅/深外观并支持一键直插当前 CAD 图纸（图 1）。</p>
 
 <figure class="acad-fig">
   <div class="dual-img">
-    <img src="{img_base}studio_v6_dark.png" alt="Studio Dark Charcoal Mode">
-    <img src="{img_base}studio_v6_light.png" alt="Studio Warm Paper Mode">
+    <img src="{img_base}studio_v6_light.png" alt="Apple HIG Studio Light Mode">
+    <img src="{img_base}studio_v6_dark.png" alt="Apple HIG Studio Dark Mode">
   </div>
-  <figcaption>图 {f_studio}　GeekLab v6.0 联动式焓湿图与工程计算工作站双主题实景对比（左：Claude 风格暗炭灰默认界面；右：学术暖纸浅色同步界面，支持一键直插当前 CAD 图纸）</figcaption>
+  <figcaption>图 {f_studio}　GeekLab v6.1 Apple HIG 风格联动式焓湿图与工程计算工作站实景对比（左：Apple HIG 浅色外观；右：Apple HIG 深色外观，Liquid Glass 顶栏 + Apple 分段控制器 + 一键直插 CAD）</figcaption>
 </figure>
 
 <!-- ==================== SECTION 3: 629 AUDITED R2000 BLOCKS ==================== -->
 <h2>3　AutoCAD R2000 图库标准化与 629 份暖通图块审计</h2>
-<p>为彻底解决历史版本在真实 Windows AutoCAD 中插入 DXF 图块时出现的 <code>未定义的线型 DASHED</code> 错误，v6.0.0 重写了图块生成器 <code>scripts/generate_dxf_library.py</code>：所有生成图块均基于 <code>ezdxf.new("R2000", setup=True)</code> 构建，显式注册 <code>CONTINUOUS</code>、<code>DASHED</code>、<code>DASHDOT</code>、<code>CENTER</code>、<code>HIDDEN</code> 完整线型表与国标暖通图层表，设定公制毫米单位 <code>$INSUNITS = 4</code>，并在落盘前强制执行 <code>doc.audit()</code> 断言零错误。</p>
-<p>同时，面向冷热源机房深化设计实际需求，v6.0.0 大幅扩充了精细化多图层设备图块（含蒸发器/冷凝器封头、抽管检修虚线框、法兰接管、多叶轴流风筒、惰性混凝土水泵基础、板片组与燃烧器烟囱等真实工程几何细节），并从国际开源社区及厂家标准库中收集并审计转化了 <strong>98 份真实开源 CAD 图块</strong>（含 36 份大金 Daikin 原厂平面/立面机组图块、13 份 DIN EN ISO 10628 工艺 P&amp;ID 标准符号与 49 份水风管件开源图块），图库总规模扩展至 <strong>629 份零错误 R2000 DXF 文件</strong>（详见表 3 与图 2）。</p>
+<p>为彻底解决历史版本在真实 Windows AutoCAD 中插入 DXF 图块时出现的 <code>未定义的线型 DASHED</code> 错误，图块生成器 <code>scripts/generate_dxf_library.py</code> 全面采用 <code>ezdxf.new("R2000", setup=True)</code> 构建，显式注册 <code>CONTINUOUS</code>、<code>DASHED</code>、<code>DASHDOT</code>、<code>CENTER</code>、<code>HIDDEN</code> 完整线型表与国标暖通图层表，设定公制毫米单位 <code>$INSUNITS = 4</code>，并在落盘前强制执行 <code>doc.audit()</code> 断言零错误。</p>
+<p>同时，面向冷热源机房深化设计实际需求，图库大幅扩充了精细化多图层设备图块（含蒸发器/冷凝器封头、抽管检修虚线框、法兰接管、多叶轴流风筒、惰性混凝土水泵基础、板片组与燃烧器烟囱等真实工程几何细节），并从国际开源社区及厂家标准库中收集并审计转化了 <strong>98 份真实开源 CAD 图块</strong>（含 36 份大金 Daikin 原厂平面/立面机组图块、13 份 DIN EN ISO 10628 工艺 P&amp;ID 标准符号与 49 份水风管件开源图块），图库总规模达到 <strong>629 份零错误 R2000 DXF 文件</strong>（详见表 3 与图 2）。</p>
 
-<p class="table-caption">表 3　GeekLab v6.0.0 629 份零错误 AutoCAD R2000 共享图库分类与审计统计</p>
+<p class="table-caption">表 3　GeekLab v6.1.0 629 份零错误 AutoCAD R2000 共享图库分类与审计统计</p>
 <table class="acad-table">
   <thead><tr><th style="width:22%;">图库大类</th><th style="width:12%;text-align:center;">文件数</th><th style="width:16%;text-align:center;">DXF 版本 / 审计</th><th>代表性工程图块与技术特征</th></tr></thead>
   <tbody>
@@ -730,15 +730,15 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <figure class="acad-fig">
   <img src="{img_base}real_cad_02.png" alt="Real LibreCAD Plant Equipment Blocks">
-  <figcaption>图 {f_blocks}　真实桌面 CAD（LibreCAD 2.2）实机打开 GeekLab v6.0 扩充冷热源设备图块库（离心/螺杆/风冷冷机、方/圆冷却塔、端吸/双吸泵、板换、锅炉与 AHU 零错误加载验证）</figcaption>
+  <figcaption>图 {f_blocks}　真实桌面 CAD（LibreCAD 2.2）实机打开 GeekLab 扩充冷热源设备图块库（离心/螺杆/风冷冷机、方/圆冷却塔、端吸/双吸泵、板换、锅炉与 AHU 零错误加载验证）</figcaption>
 </figure>
 
 <!-- ==================== SECTION 4: DEEPSEEK BIDIRECTIONAL CAD PROTOCOL ==================== -->
 <h2>4　DeepSeek API 双向闭环 CAD 读图与自动画图协议</h2>
-<p>为响应暖通工程师利用国产顶尖大模型（DeepSeek V3 / R1）直接辅助制图的实际需求，v6.0.0 在侧边拖窗内嵌了借鉴 Claude Code 交互范式的<strong>暗炭灰 AI 终端标签页</strong>，并在 AutoCAD 内部新建了 <code>src/core/24_deepseek_cad_agent.lsp</code> 模块，构成“自然语言输入 → 实时读取 CAD 图纸 → 工程参数核算 → 安全脚本落图 → 图元句柄回传 API 验证”的完整多轮双向闭环。</p>
+<p>为响应暖通工程师利用国产顶尖大模型（DeepSeek V3 / R1）直接辅助制图的实际需求，系统在侧边拖窗内嵌了 <strong>Apple HIG 风格 DeepSeek 双向终端标签页</strong>，并在 AutoCAD 内部构建了 <code>src/core/24_deepseek_cad_agent.lsp</code> 模块，形成“自然语言输入 → 实时读取 CAD 图纸 → 工程参数核算 → 安全脚本落图 → 图元句柄回传 API 验证”的完整多轮双向闭环。</p>
 
 <h3>4.1　双向通信机制与 5 工具结构化接口</h3>
-<p>用户既可在侧边暗炭灰终端直接对话（支持斜杠命令 <code>/key sk-...</code> 保存密钥至 <code>%APPDATA%\\GeekLabHVAC\\deepseek_config.json</code>、<code>/model deepseek-chat|deepseek-reasoner</code> 切换模型、<code>/scan</code> 立即读图、<code>/clear</code> 重置上下文），亦可在 AutoCAD 命令行直接键入 <code>DSDRAW</code> 接管命令行输入。表 4 给出了向 DeepSeek API 注册的 5 个标准函数调用（Function Calling）工具契约。</p>
+<p>用户既可在侧边终端直接对话（支持斜杠命令 <code>/key sk-...</code> 保存密钥至 <code>%APPDATA%\\GeekLabHVAC\\deepseek_config.json</code>、<code>/model deepseek-chat|deepseek-reasoner</code> 切换模型、<code>/scan</code> 立即读图、<code>/clear</code> 重置上下文），亦可在 AutoCAD 命令行直接键入 <code>DSDRAW</code> 接管命令行输入。表 4 给出了向 DeepSeek API 注册的 5 个标准函数调用（Function Calling）工具契约。</p>
 
 <p class="table-caption">表 4　DeepSeek API 双向闭环 CAD 代理 5 项结构化工具协议规范</p>
 <table class="acad-table">
@@ -753,7 +753,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 </table>
 
 <pre class="acad-code">快速上手 DeepSeek CAD 双向绘图（3 步配置）：
-  Step 1. 在左侧 Claude 暗炭灰终端输入：/key sk-你的DeepSeek密钥  （密钥仅存本机 %APPDATA%\\GeekLabHVAC\\deepseek_config.json）
+  Step 1. 在左侧 Apple HIG 侧边终端输入：/key sk-你的DeepSeek密钥  （密钥仅存本机 %APPDATA%\\GeekLabHVAC\\deepseek_config.json）
   Step 2. 可选切换模型：/model deepseek-chat（V3 快速绘图，默认） 或  /model deepseek-reasoner（R1 深度推理）
   Step 3. 在终端直接输入需求，或在 CAD 命令行输入 DSDRAW：
           &gt; 读取当前机房图纸，新建 18.5×11.5m 制冷机房并布置 2 台 1400kW 离心冷机、3 台端吸泵、DN250 供回总管与 800×400 送风管
@@ -761,7 +761,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <figure class="acad-fig">
   <img src="{img_base}real_cad_05.png" alt="DeepSeek Bidirectional CAD Drawing Live Capture">
-  <figcaption>图 {f_deepseek}　DeepSeek API 双向闭环 CAD 读图与自动画图实机录屏截帧（左：Claude 风格暗炭灰终端实时工具调用树；右：真实桌面 CAD 加载 DeepSeek 自动生成的 212.8 m² 制冷机房图纸）</figcaption>
+  <figcaption>图 {f_deepseek}　DeepSeek API 双向闭环 CAD 读图与自动画图实机验证截帧（实时工具调用树与真实桌面 CAD 加载的 212.8 m² 制冷机房图纸）</figcaption>
 </figure>
 
 <!-- ==================== SECTION 5: REAL CAD BENCHMARKS ==================== -->
@@ -770,9 +770,9 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 {''.join(cases_blocks_re)}
 
-<!-- ==================== SECTION 6: WORKFLOWS & 6 REAL-CAD VIDEOS ==================== -->
-<h2 class="page-break">6　十大核心模块工作流与 6 集真实 CAD 实机视频教程</h2>
-<p>插件围绕暖通设计师“接图 → 绘图 → 标注 → 图库 → 算量 → Excel 同步 → 专业计算 → 审图 → 出图 → AI 协同”的全生命周期划分为十大独立模块，各模块可按需自由组合（表 {t_mod_final}）。同时，v6.0.0 彻底摒弃了旧版静态幻灯片拼接视频，全部 6 集配套教程均在<strong>真实 X11 桌面 CAD（LibreCAD 2.2）+ 联动侧边拖窗 + 实时图表工作站</strong>环境中通过 <code>ffmpeg x11grab</code> 实机录制（1280×720 24fps H.264），完整收录于根目录 <code>视频教程/</code> 与离线网页版内置播放器中。</p>
+<!-- ==================== SECTION 6: WORKFLOWS ==================== -->
+<h2 class="page-break">6　十大核心模块实战工作流与全功能验证矩阵</h2>
+<p>插件围绕暖通设计师“接图 → 绘图 → 标注 → 图库 → 算量 → Excel 同步 → 专业计算 → 审图 → 出图 → AI 协同”的全生命周期划分为十大独立模块，各模块可按需自由组合（表 {t_mod_final}）。全部 25 个核心模块、227 项命令及本地工作站 API 均已纳入自动化回归验证套件，确保发布前核心算法、双编码兼容、629 图块零错审计与 Apple HIG 界面对比度全部达标。</p>
 
 <p class="table-caption">表 {t_mod_final}　GeekLab 暖通社十大核心功能模块定位与推荐工程工作流</p>
 <table class="acad-table">
@@ -780,8 +780,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
   <tbody>{mod_rows}</tbody>
 </table>
 
-<h3>6.1　配套 6 集真实 CAD 环境实操视频教程分集导览</h3>
-{''.join(vid_cards_pdf)}
+{('<h3>6.1　配套 6 集真实 CAD 环境实操视频教程分集导览</h3>' + ''.join(vid_cards_pdf)) if include_videos else ''}
 
 <!-- ==================== SECTION 7: AUTHORITATIVE CHARTS & STUDIO ==================== -->
 <h2 class="page-break">7　国际权威参考图集目录与联动计算工作站（HXSTUDIO）</h2>
@@ -827,39 +826,49 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 
 # ---------------------------------------------------------------------------
-# 2. Refined Offline Interactive HTML Manual (Warm Paper / Claude Charcoal Toggle)
+# 2. Official Apple Design Skill / HIG Offline Interactive HTML Manual
 # ---------------------------------------------------------------------------
 
-def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = "") -> str:
+def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = "", include_videos: bool = False) -> str:
     img_base = f"{asset_prefix}docs/images/"
     vid_base = f"{asset_prefix}视频教程/"
     total_cmds = sum(len(items) for _, items in groups)
     total_charts = sum(len(items) for _, items in charts)
 
-    # Embedded <video> cards for all 6 real-CAD screen-captured videos
     vid_cards = []
-    for v in videos:
-        ep = str(v.get("episode", f"{v.get('id', 1):02d}")).zfill(2)
-        meta = VIDEO_META.get(ep, {"cmds": [], "desc": ""})
-        v_src = vid_base + urllib.parse.quote(v["file"])
-        p_src = img_base + urllib.parse.quote(v["thumb"])
-        tags = "".join(f"<span class='tag'>{html.escape(c)}</span>" for c in meta["cmds"])
-        vid_cards.append(f"""
-        <div class="vid-card">
-          <div class="vid-head">
-            <span class="ep">实机视频 {ep}</span>
-            <strong>{html.escape(v['title'])}</strong>
-            <span class="meta">{v['duration_s']}s · 720P 实机CAD</span>
-          </div>
-          <video controls preload="metadata" poster="{p_src}">
-            <source src="{v_src}" type="video/mp4">
-          </video>
-          <p class="vid-desc">{html.escape(meta['desc'])}</p>
-          <div class="tag-row">{tags}</div>
-        </div>
-        """)
+    if include_videos:
+        for v in videos:
+            ep = str(v.get("episode", f"{v.get('id', 1):02d}")).zfill(2)
+            meta = VIDEO_META.get(ep, {"cmds": [], "desc": ""})
+            v_src = vid_base + urllib.parse.quote(v["file"])
+            p_src = img_base + urllib.parse.quote(v["thumb"])
+            tags = "".join(f"<span class='tag'>{html.escape(c)}</span>" for c in meta["cmds"])
+            vid_cards.append(f"""
+            <div class="vid-card">
+              <div class="vid-head">
+                <span class="ep">视频 {ep}</span>
+                <strong>{html.escape(v['title'])}</strong>
+                <span class="meta">{v['duration_s']}s · 720P</span>
+              </div>
+              <video controls preload="metadata" poster="{p_src}">
+                <source src="{v_src}" type="video/mp4">
+              </video>
+              <p class="vid-desc">{html.escape(meta['desc'])}</p>
+              <div class="tag-row">{tags}</div>
+            </div>
+            """)
 
-    # Real CAD test cases
+    n_studio = "05" if include_videos else "04"
+    n_tests  = "06" if include_videos else "05"
+    n_cmds   = "07" if include_videos else "06"
+    n_charts = "08" if include_videos else "07"
+    video_toc_link = '<a href="#sec-videos">04 实机 CAD 视频教程 (6)</a>' if include_videos else ''
+    video_section_html = (
+        f'<section id="sec-videos" class="sheet"><h2>04 配套实机 CAD 视频教程 <span class="sec-no">REAL CAD CAPTURE</span></h2>'
+        f'<p>全部 6 集视频均在真实桌面 CAD 环境中录制，点击下方播放器即可离线观看：</p>'
+        f'<div class="vid-grid">{"".join(vid_cards)}</div></section>'
+    ) if include_videos else ''
+
     case_titles = {
         "CASE-01": "实测案例 01：商业综合体暖通施工图（GrandMall M-100_GF.dxf）",
         "CASE-02": "实测案例 02：新旧两版商业综合体底图对比（M-100_GF vs M-101_L1）",
@@ -889,7 +898,6 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
         </div>
         """)
 
-    # Filterable 227-command table
     filter_btns = [f'<button class="fbtn active" data-mod="" onclick="setMod(\'\', this)">全部模块 ({total_cmds})</button>']
     cmd_rows = []
     for idx, (nm, items) in enumerate(groups, 1):
@@ -897,10 +905,9 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
         filter_btns.append(f'<button class="fbtn" data-mod="{html.escape(nm)}" onclick="setMod(\'{html.escape(nm)}\', this)">{html.escape(short_nm)} ({len(items)})</button>')
         for code, title, desc in items:
             cmd_rows.append(
-                f'<tr data-mod="{html.escape(nm)}"><td>{html.escape(nm)}</td><td class="cmd-col">{html.escape(code)}</td><td style="font-weight:600;">{html.escape(title)}</td><td>{html.escape(desc)}</td></tr>'
+                f'<tr data-mod="{html.escape(nm)}"><td>{html.escape(nm)}</td><td class="cmd-col">{html.escape(code)}</td><td style="font-weight:600;color:var(--label);">{html.escape(title)}</td><td>{html.escape(desc)}</td></tr>'
             )
 
-    # Charts catalog
     chart_blocks = []
     for sec_name, items in charts:
         trs = "".join(
@@ -916,138 +923,199 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
         """)
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" translate="no" class="notranslate">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeekLab 暖通社 v6.0.0 — 专业使用说明书与真实 CAD 视频教程</title>
+<title>GeekLab 暖通社 v6.1.0 — Apple HIG 专业使用说明书与 227 命令检索</title>
 <style>
+  /* Official Apple Design Skill / HIG Semantic Tokens (dickwu/apple-design-skill) */
   :root, html[data-theme="light"] {{
-    --bg: #FAF9F5; --paper: #FFFFFF; --elev: #F4F2EA; --side: #F5F3EC;
-    --ink: #1F1E1B; --sub: #4A4842; --muted: #706D64;
-    --line: #DDD9CE; --strong: #4A4842; --accent: #B85A3A; --accent-soft: rgba(184,90,58,0.10);
+    color-scheme: light;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --bg-grouped: #F2F2F7;
+    --bg-cell: #FFFFFF;
+    --bg-elev: #F5F5F7;
+    --label: #000000;
+    --label-2: rgba(60, 60, 67, 0.73);
+    --separator: rgba(60, 60, 67, 0.16);
+    --separator-strong: rgba(60, 60, 67, 0.29);
+    --fill-2: rgba(120, 120, 128, 0.12);
+    --fill-hover: rgba(120, 120, 128, 0.18);
+    --accent: #007AFF;
+    --accent-fill: #0071EC;
+    --accent-text: #0062CE;
+    --tinted-bg: rgba(0, 122, 255, 0.11);
+    --glass-bg: rgba(255, 255, 255, 0.76);
+    --glass-highlight: rgba(255, 255, 255, 0.85);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
+    --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
   }}
   html[data-theme="dark"] {{
-    --bg: #171716; --paper: #1F1F1C; --elev: #252522; --side: #1B1B19;
-    --ink: #ECEBE4; --sub: #C8C6BC; --muted: #98968D;
-    --line: #32322D; --strong: #68665E; --accent: #D97757; --accent-soft: rgba(217,119,87,0.14);
+    color-scheme: dark;
+    --bg-grouped: #141416;
+    --bg-cell: #1C1C1E;
+    --bg-elev: #2C2C2E;
+    --label: #FFFFFF;
+    --label-2: rgba(235, 235, 245, 0.68);
+    --separator: rgba(84, 84, 88, 0.52);
+    --separator-strong: rgba(110, 110, 116, 0.65);
+    --fill-2: rgba(120, 120, 128, 0.24);
+    --fill-hover: rgba(120, 120, 128, 0.34);
+    --accent: #0A84FF;
+    --accent-fill: #0974DF;
+    --accent-text: #5EB1FF;
+    --tinted-bg: rgba(10, 132, 255, 0.18);
+    --glass-bg: rgba(28, 28, 30, 0.78);
+    --glass-highlight: rgba(255, 255, 255, 0.12);
+    --shadow-1: 0 1px 4px rgba(0, 0, 0, 0.34);
   }}
-  * {{ box-sizing: border-box; }}
-  html {{ scroll-behavior: smooth; }}
+  *, *::before, *::after {{ box-sizing: border-box; }}
+  html {{ scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }}
   body {{
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: "Noto Serif CJK SC", "Microsoft YaHei UI", Georgia, serif;
-    font-size: 14px; line-height: 1.72;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    margin: 0; background: var(--bg-grouped); color: var(--label);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: 14px; line-height: 1.65;
+    transition: background-color 0.25s var(--ease-apple), color 0.25s var(--ease-apple);
   }}
-  .shell {{ display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }}
-  aside {{
-    background: var(--side); border-right: 1px solid var(--line);
-    padding: 22px 18px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
-    font-family: "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif;
-  }}
-  .brand-box {{ border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px; }}
-  .brand-kicker {{ display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--accent); font-family: Consolas, monospace; font-weight: 600; }}
-  .brand-kicker i {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }}
-  .brand-box h1 {{ margin: 6px 0 4px; font-size: 16.5px; line-height: 1.35; color: var(--ink); }}
-  .brand-box p {{ margin: 0; font-size: 12px; color: var(--muted); }}
-  .theme-btn {{
-    width: 100%; margin-top: 10px; padding: 6px 10px; border-radius: 5px;
-    background: var(--paper); color: var(--ink); border: 1px solid var(--line);
-    cursor: pointer; font-size: 12px; font-weight: 600;
-  }}
-  .theme-btn:hover {{ border-color: var(--accent); }}
-  .toc a {{
-    display: block; color: var(--sub); text-decoration: none; padding: 7px 10px;
-    border-left: 2px solid transparent; font-size: 12.8px; font-weight: 500; margin-bottom: 2px; border-radius: 0 4px 4px 0;
-  }}
-  .toc a:hover {{ color: var(--ink); background: var(--elev); border-left-color: var(--accent); }}
-  .side-meta {{ margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.7; }}
+  .shell {{ display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100vh; }}
 
-  main {{ padding: 28px 40px 72px; max-width: 1160px; width: 100%; }}
-  section.sheet {{
-    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
-    padding: 28px 34px; margin-bottom: 22px;
+  /* Liquid Glass Translucent Sidebar (materials.md > Liquid Glass: Navigation ONLY) */
+  aside {{
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-right: 0.5px solid var(--separator);
+    padding: 22px 16px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
   }}
-  .hero-kicker {{ font-family: Consolas, monospace; font-size: 11.5px; color: var(--accent); letter-spacing: 0.6px; }}
-  .hero h1 {{ margin: 8px 0 10px; font-size: 25px; line-height: 1.35; color: var(--ink); }}
-  .hero .lead {{ color: var(--sub); margin: 0 0 18px; font-size: 14.2px; }}
+  .brand-box {{ border-bottom: 0.5px solid var(--separator); padding-bottom: 16px; margin-bottom: 14px; }}
+  .brand-row {{ display: flex; align-items: center; gap: 10px; }}
+  .app-glyph {{
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--accent-fill); color: #FFFFFF;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 113, 236, 0.28);
+  }}
+  .brand-box h1 {{ margin: 0; font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--label); line-height: 1.28; }}
+  .brand-box p {{ margin: 4px 0 0; font-size: 12px; color: var(--label-2); }}
+  .theme-btn {{
+    width: 100%; margin-top: 12px; padding: 7px 12px; border-radius: 10px;
+    background: var(--fill-2); color: var(--label); border: none;
+    cursor: pointer; font-size: 12.5px; font-weight: 600; font-family: var(--font-sans);
+    transition: background-color 0.15s var(--ease-apple), transform 0.12s var(--ease-apple);
+  }}
+  .theme-btn:hover {{ background: var(--fill-hover); }}
+  .theme-btn:active {{ transform: scale(0.97); opacity: 0.85; }}
+
+  .toc a {{
+    display: flex; align-items: center; color: var(--label); text-decoration: none;
+    padding: 8px 11px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 2px;
+    transition: background-color 0.15s var(--ease-apple), color 0.15s var(--ease-apple);
+  }}
+  .toc a:hover {{ background: var(--tinted-bg); color: var(--accent-text); }}
+  .side-meta {{
+    margin-top: 18px; padding-top: 14px; border-top: 0.5px solid var(--separator);
+    font-size: 12px; color: var(--label-2); line-height: 1.75;
+  }}
+
+  main {{ padding: 28px 36px 72px; max-width: 1180px; width: 100%; }}
+
+  /* Apple Grouped Inset Content Card (NEVER glass on content layer!) */
+  section.sheet {{
+    background: var(--bg-cell); border: 0.5px solid var(--separator);
+    border-radius: 18px; padding: 26px 30px; margin-bottom: 20px;
+    box-shadow: var(--shadow-1);
+  }}
+  .hero-kicker {{
+    display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    color: var(--accent-text); background: var(--tinted-bg); padding: 3px 10px; border-radius: 999px;
+  }}
+  .hero h1 {{ margin: 12px 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--label); }}
+  .hero .lead {{ color: var(--label-2); margin: 0 0 18px; font-size: 14.5px; }}
   .kpi-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }}
-  .kpi {{ border: 1px solid var(--line); border-top: 2px solid var(--accent); border-radius: 4px; padding: 12px 14px; background: var(--elev); }}
-  .kpi .num {{ font-size: 19px; font-weight: 700; font-family: Consolas, monospace; color: var(--ink); }}
-  .kpi .lbl {{ font-size: 12px; color: var(--muted); margin-top: 3px; font-family: "Noto Sans CJK SC", sans-serif; }}
+  .kpi {{ border: 0.5px solid var(--separator); border-radius: 14px; padding: 14px 16px; background: var(--bg-elev); }}
+  .kpi .num {{ font-size: 20px; font-weight: 700; font-family: var(--font-mono); color: var(--label); letter-spacing: -0.02em; }}
+  .kpi .lbl {{ font-size: 12px; color: var(--label-2); margin-top: 3px; }}
 
   h2 {{
-    margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--strong);
-    font-size: 19px; display: flex; justify-content: space-between; align-items: baseline; color: var(--ink);
+    margin: 0 0 14px; padding-bottom: 10px; border-bottom: 0.5px solid var(--separator);
+    font-size: 19px; font-weight: 700; letter-spacing: -0.015em;
+    display: flex; justify-content: space-between; align-items: baseline; color: var(--label);
   }}
-  h2 span.sec-no {{ font-family: Consolas, monospace; font-size: 11.5px; color: var(--muted); font-weight: 500; }}
-  h3 {{ margin: 18px 0 8px; font-size: 15px; color: var(--ink); }}
-  p {{ margin: 6px 0 10px; }}
+  h2 span.sec-no {{ font-family: var(--font-mono); font-size: 11.5px; color: var(--label-2); font-weight: 500; }}
+  h3 {{ margin: 18px 0 8px; font-size: 15px; font-weight: 600; color: var(--label); }}
+  p {{ margin: 6px 0 10px; color: var(--label-2); }}
+  p strong {{ color: var(--label); }}
   code {{
-    font-family: Consolas, monospace; background: var(--elev); border: 1px solid var(--line);
-    padding: 1px 5px; font-size: 12.2px; color: var(--ink); border-radius: 3px;
+    font-family: var(--font-mono); background: var(--bg-elev);
+    padding: 1.5px 6px; font-size: 12.2px; color: var(--label); border-radius: 6px;
   }}
   pre {{
-    background: var(--elev); border: 1px solid var(--line); border-left: 3px solid var(--accent);
-    border-radius: 4px; padding: 12px 15px; overflow-x: auto;
-    font-family: Consolas, monospace; font-size: 12.2px; line-height: 1.6; color: var(--ink);
+    background: var(--bg-elev); border: 0.5px solid var(--separator);
+    border-radius: 12px; padding: 14px 16px; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 12.2px; line-height: 1.65; color: var(--label);
   }}
 
-  /* Academic Three-Line Table */
   table.acad-table {{
     width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13px;
-    border-top: 1.6px solid var(--strong); border-bottom: 1.6px solid var(--strong);
-    font-family: "Noto Sans CJK SC", sans-serif;
   }}
   table.acad-table th {{
-    background: transparent; color: var(--ink); font-weight: 700; text-align: left;
-    padding: 8px 10px; border-bottom: 1px solid var(--strong);
+    background: var(--bg-elev); color: var(--label); font-weight: 600; text-align: left;
+    padding: 9px 11px; border-bottom: 0.5px solid var(--separator-strong);
   }}
+  table.acad-table th:first-child {{ border-radius: 8px 0 0 0; }}
+  table.acad-table th:last-child {{ border-radius: 0 8px 0 0; }}
   table.acad-table td {{
-    padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--sub);
+    padding: 8px 11px; border-bottom: 0.5px solid var(--separator); vertical-align: top; color: var(--label-2);
+    font-variant-numeric: tabular-nums;
   }}
   table.acad-table tbody tr:last-child td {{ border-bottom: none; }}
-  td.cmd-col {{ font-family: Consolas, monospace; font-weight: 700; color: var(--accent); white-space: nowrap; }}
+  td.cmd-col {{ font-family: var(--font-mono); font-weight: 700; color: var(--accent-text); white-space: nowrap; }}
+
+  .dual-fig {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }}
+  figure.eng-fig {{ margin: 14px 0; border: 0.5px solid var(--separator); border-radius: 14px; padding: 10px; background: var(--bg-elev); }}
+  figure.eng-fig img {{ width: 100%; display: block; border-radius: 9px; }}
+  figure.eng-fig figcaption {{ text-align: center; font-size: 12px; color: var(--label-2); margin-top: 8px; }}
 
   .vid-grid {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 12px; }}
-  .vid-card {{
-    border: 1px solid var(--line); border-radius: 6px; background: var(--elev);
-    padding: 12px; display: flex; flex-direction: column; gap: 8px;
-    font-family: "Noto Sans CJK SC", sans-serif;
-  }}
-  .vid-head {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 7px; font-size: 13px; }}
-  .vid-head .ep {{ background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; font-family: Consolas, monospace; font-size: 11px; padding: 1px 6px; font-weight: 600; }}
-  .vid-head .meta {{ margin-left: auto; font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }}
-  .vid-card video {{ width: 100%; background: #141413; border: 1px solid var(--line); border-radius: 4px; aspect-ratio: 16/9; }}
-  .vid-desc {{ font-size: 12.4px; color: var(--sub); margin: 0; line-height: 1.55; }}
+  .vid-card {{ border: 0.5px solid var(--separator); border-radius: 14px; background: var(--bg-elev); padding: 12px; display: flex; flex-direction: column; gap: 8px; }}
+  .vid-head {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 0.5px solid var(--separator); padding-bottom: 7px; font-size: 13px; }}
+  .vid-head .ep {{ background: var(--tinted-bg); color: var(--accent-text); border-radius: 6px; font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; font-weight: 600; }}
+  .vid-head .meta {{ margin-left: auto; font-size: 11px; color: var(--label-2); font-family: var(--font-mono); }}
+  .vid-card video {{ width: 100%; background: #000; border-radius: 9px; aspect-ratio: 16/9; }}
+  .vid-desc {{ font-size: 12.4px; color: var(--label-2); margin: 0; line-height: 1.55; }}
   .tag-row {{ display: flex; flex-wrap: wrap; gap: 5px; }}
-  .tag {{ font-family: Consolas, monospace; font-size: 11px; border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; background: var(--paper); color: var(--ink); }}
+  .tag {{ font-family: var(--font-mono); font-size: 11px; border-radius: 6px; padding: 2px 7px; background: var(--bg-cell); color: var(--label); }}
 
-  .dual-fig {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
-  figure.eng-fig {{ margin: 12px 0; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--elev); }}
-  figure.eng-fig img {{ width: 100%; display: block; border-radius: 3px; }}
-  figure.eng-fig figcaption {{ text-align: center; font-size: 12px; color: var(--muted); margin-top: 6px; font-family: "Noto Sans CJK SC", sans-serif; }}
-
-  .search-wrap {{ display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }}
+  .search-wrap {{ display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }}
   #cmdSearch {{
-    flex: 1; padding: 9px 12px; border: 1px solid var(--strong); border-radius: 5px;
-    font-size: 13.5px; background: var(--paper); color: var(--ink);
+    flex: 1; padding: 10px 14px; border: 0.5px solid var(--separator-strong); border-radius: 12px;
+    font-size: 13.5px; background: var(--bg-elev); color: var(--label); font-family: var(--font-sans);
   }}
-  #cmdSearch:focus {{ outline: none; border-color: var(--accent); }}
-  .cmd-count {{ font-family: Consolas, monospace; font-size: 12.5px; color: var(--muted); white-space: nowrap; }}
-  .filter-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }}
+  #cmdSearch:focus {{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.22); }}
+  .cmd-count {{ font-family: var(--font-mono); font-size: 12.5px; color: var(--label-2); white-space: nowrap; }}
+  .filter-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }}
   .fbtn {{
-    background: var(--paper); color: var(--sub); border: 1px solid var(--line); border-radius: 4px;
-    padding: 4px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
-    font-family: "Noto Sans CJK SC", sans-serif;
+    background: var(--fill-2); color: var(--label); border: none; border-radius: 999px;
+    padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: var(--font-sans);
+    transition: background-color 0.15s var(--ease-apple), color 0.15s var(--ease-apple), transform 0.12s;
   }}
-  .fbtn:hover {{ border-color: var(--accent); color: var(--ink); }}
-  .fbtn.active {{ background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }}
+  .fbtn:hover {{ background: var(--fill-hover); }}
+  .fbtn:active {{ transform: scale(0.97); }}
+  .fbtn.active {{ background: var(--accent-fill); color: #FFFFFF; font-weight: 600; }}
 
+  @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ transition-duration: 0.01ms !important; }} }}
+  @media (prefers-reduced-transparency: reduce) {{ aside {{ -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-cell); }} }}
   @media (max-width: 980px) {{
     .shell {{ grid-template-columns: 1fr; }}
-    aside {{ position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }}
+    aside {{ position: static; height: auto; border-right: none; border-bottom: 0.5px solid var(--separator); }}
     .kpi-grid, .vid-grid, .dual-fig {{ grid-template-columns: 1fr; }}
     main {{ padding: 16px; }}
   }}
@@ -1057,46 +1125,51 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
 <div class="shell">
   <aside>
     <div class="brand-box">
-      <div class="brand-kicker"><i></i>GEEKLAB HVAC v6.0.0</div>
-      <h1>GeekLab 暖通社<br>CAD 智能设计辅助插件</h1>
-      <p>学术级说明书与实机 CAD 视频指南</p>
-      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换 Claude 暗炭灰主题</button>
+      <div class="brand-row">
+        <span class="app-glyph" aria-hidden="true">GL</span>
+        <div>
+          <h1>GeekLab 暖通社</h1>
+          <p>v6.1.0 · Apple HIG 离线手册</p>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换 Apple 深色外观</button>
     </div>
     <nav class="toc">
       <a href="#sec-overview">01 版本概览与核心升级</a>
       <a href="#sec-deepseek">02 DeepSeek 双向闭环画图</a>
       <a href="#sec-blocks">03 629 份零错误 R2000 图库</a>
-      <a href="#sec-videos">04 真实 CAD 实机视频教程 (6)</a>
-      <a href="#sec-studio">05 联动式焓湿/压焓图工作站</a>
-      <a href="#sec-tests">06 真实 CAD 图纸实测报告 (6)</a>
-      <a href="#sec-commands">07 全部 {total_cmds} 项命令实时检索</a>
-      <a href="#sec-charts">08 国际权威参考图集 ({total_charts} 份)</a>
+      {video_toc_link}
+      <a href="#sec-studio">{n_studio} Apple HIG 联动图表工作站</a>
+      <a href="#sec-tests">{n_tests} 真实 CAD 图纸实测报告 (6)</a>
+      <a href="#sec-commands">{n_cmds} 全部 {total_cmds} 项命令实时检索</a>
+      <a href="#sec-charts">{n_charts} 国际权威参考图集 ({total_charts} 份)</a>
     </nav>
     <div class="side-meta">
-      <div>版本：<strong>v6.0.0</strong></div>
-      <div>核心：25 纯 AutoLISP 模块 / {total_cmds} 命令</div>
+      <div>版本：<strong>v6.1.0</strong></div>
+      <div>UI：Apple HIG (WCAG ≥ 4.5:1)</div>
+      <div>核心：25 纯 AutoLISP / {total_cmds} 命令</div>
       <div>图库：629 份 R2000 零错图块</div>
       <div>AI：DeepSeek V3 / R1 双向闭环</div>
-      <div>打印版：<code>使用说明书_专业完整版.pdf</code></div>
+      <div>论文版：<code>使用说明书_专业完整版.pdf</code></div>
     </div>
   </aside>
 
   <main>
     <section id="sec-overview" class="sheet hero">
-      <div class="hero-kicker">GEEKLAB HVAC COMMUNITY · ENGINEERING MANUAL v6.0.0</div>
+      <span class="hero-kicker">GEEKLAB HVAC v6.1.0 · APPLE HIG DESIGN SYSTEM</span>
       <h1>GeekLab 暖通社 — CAD 智能设计辅助插件专业使用说明书</h1>
-      <p class="lead">面向建筑设计院、工程公司、深化设计及独立暖通工程师的全版本开源 CAD 辅助设计系统。集 25 个纯标准 AutoLISP 核心模块、Claude Code 风格暗炭灰/暖纸联动侧边拖窗、DeepSeek API 双向闭环读图画图引擎、629 份零错误 R2000 设备图库与 28 份国际权威图集于一体。</p>
+      <p class="lead">面向建筑设计院、工程公司、深化设计及独立暖通工程师的全版本开源 CAD 辅助设计系统。全面采用官方 Apple Human Interface Guidelines（Apple Design Skill）界面规范，集 25 个纯标准 AutoLISP 核心模块、Apple HIG 浅/深双外观联动拖窗、DeepSeek API 双向闭环读图画图、629 份零错 R2000 图库与 28 份国际权威图集于一体。</p>
       <div class="kpi-grid">
         <div class="kpi"><div class="num">25 / {total_cmds}</div><div class="lbl">纯 AutoLISP 模块 / 独立命令</div></div>
         <div class="kpi"><div class="num">629 份</div><div class="lbl">ezdxf 零错 R2000 暖通图块</div></div>
+        <div class="kpi"><div class="num">Apple HIG</div><div class="lbl">Liquid Glass · WCAG ≥ 4.5:1</div></div>
         <div class="kpi"><div class="num">DeepSeek</div><div class="lbl">双向读图 JSON + 单步 UNDO 落图</div></div>
-        <div class="kpi"><div class="num">6 集实机</div><div class="lbl">真实桌面 CAD 环境录屏教程</div></div>
       </div>
     </section>
 
     <section id="sec-deepseek" class="sheet">
       <h2>02 DeepSeek API 双向闭环 CAD 读图与自动画图 <span class="sec-no">DSDRAW · HVAISCAN · HVAIRUN</span></h2>
-      <p>在左侧 Claude 风格暗炭灰终端中直接输入 <code>/key sk-你的DeepSeek密钥</code> 即可启用 DeepSeek V3（<code>deepseek-chat</code>）或 R1（<code>deepseek-reasoner</code>）。插件通过 5 项结构化工具让 DeepSeek 实时读取当前 CAD 图纸内容（图层、实体计数、文字坐标与句柄、图块、闭合房间面积），先核算水量/管径/风管尺寸，再在单步 UNDO 中调用 <code>entmake</code> 绘图与 629 图库插块，并将真实创建的实体句柄回传给 DeepSeek 验证。</p>
+      <p>在左侧 Apple HIG 侧边拖窗的 <strong>DeepSeek AI 终端</strong> 中直接输入 <code>/key sk-你的DeepSeek密钥</code> 即可启用 DeepSeek V3（<code>deepseek-chat</code>）或 R1（<code>deepseek-reasoner</code>）。插件通过 5 项结构化工具让 DeepSeek 实时读取当前 CAD 图纸内容（图层、实体计数、文字坐标与句柄、图块、闭合房间面积），先核算水量/管径/风管尺寸，再在单步 UNDO 中调用 <code>entmake</code> 绘图与 629 图库插块，并将真实创建的实体句柄回传给 DeepSeek 验证。</p>
       <pre>终端快捷命令：
   /key sk-你的密钥                 — 保存 DeepSeek API Key 至本机 %APPDATA%\\GeekLabHVAC\\deepseek_config.json
   /model deepseek-chat            — 切换 DeepSeek-V3（快速绘图）或 /model deepseek-reasoner（R1 深度推理）
@@ -1104,7 +1177,7 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
   DSDRAW（在 CAD 命令行直接输入）  — 直接接管 AutoCAD 命令行输入自然语言，自动驱动读图+落图闭环</pre>
       <figure class="eng-fig">
         <img src="{img_base}real_cad_05.png" alt="DeepSeek 双向画图实机界面">
-        <figcaption>真实桌面 CAD 与 Claude 风格 DeepSeek 双向终端分屏实操：自动读回水泵房并绘制 212.8 m² 制冷机房与管网</figcaption>
+        <figcaption>真实桌面 CAD 双向闭环实测：自动读回水泵房并绘制 212.8 m² 制冷机房与管网</figcaption>
       </figure>
     </section>
 
@@ -1117,32 +1190,28 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
       </figure>
     </section>
 
-    <section id="sec-videos" class="sheet">
-      <h2>04 配套 6 集真实 CAD 环境实机录屏视频教程 <span class="sec-no">REAL CAD SCREEN CAPTURE</span></h2>
-      <p>全部 6 集视频均在真实桌面 CAD（LibreCAD 2.2）+ 联动侧边拖窗 + 实时工作站环境中录制，点击下方播放器即可离线观看：</p>
-      <div class="vid-grid">{''.join(vid_cards)}</div>
-    </section>
+    {video_section_html}
 
     <section id="sec-studio" class="sheet">
-      <h2>05 视觉联动式焓湿图与压焓图工程工作站 <span class="sec-no">HXSTUDIO</span></h2>
-      <p>与桌面侧边拖窗共享 Claude 暗炭灰 / 学术暖纸双主题状态，支持一键切换并同步生效；计算完成的国标 135° 斜角 <code>i-d</code> 图或 ASHRAE 图支持点击<strong>「一键直插当前 CAD 图纸」</strong>直接以零错误 R12 矢量 DXF 落入当前图纸。</p>
+      <h2>{n_studio} Apple HIG 视觉联动式焓湿图与压焓图工作站 <span class="sec-no">HXSTUDIO</span></h2>
+      <p>严格采用官方 Apple Design Skill 语义 Token、Liquid Glass 磨砂毛玻璃顶栏与 Apple 分段控制器，与桌面侧边拖窗实时同步浅色 / 深色外观；计算完成的国标 135° 斜角 <code>i-d</code> 图或 ASHRAE 图支持点击<strong>「一键直插当前 CAD 图纸」</strong>直接以零错误 R12 矢量 DXF 落入当前图纸。</p>
       <figure class="eng-fig">
         <div class="dual-fig">
-          <img src="{img_base}studio_v6_dark.png" alt="Studio Dark">
-          <img src="{img_base}studio_v6_light.png" alt="Studio Light">
+          <img src="{img_base}studio_v6_light.png" alt="Apple HIG Studio Light">
+          <img src="{img_base}studio_v6_dark.png" alt="Apple HIG Studio Dark">
         </div>
-        <figcaption>GeekLab v6.0 联动工作站双主题界面（左：Claude 暗炭灰模式；右：学术暖纸浅色模式）</figcaption>
+        <figcaption>GeekLab v6.1 Apple HIG 联动工作站双外观实景（左：Apple 浅色外观；右：Apple 深色外观）</figcaption>
       </figure>
     </section>
 
     <section id="sec-tests" class="sheet">
-      <h2>06 真实开源 CAD 图纸 6 大端到端实测报告 <span class="sec-no">12 REAL DXF SAMPLES</span></h2>
+      <h2>{n_tests} 真实开源 CAD 图纸 6 大端到端实测报告 <span class="sec-no">12 REAL DXF SAMPLES</span></h2>
       <p>以下实测图纸原件（共 12 份，含冷机水泵房与数据中心制冷 P&amp;ID）及 3 份实测 CSV 输出表均保存在根目录 <code>实测CAD图纸样本/</code>：</p>
       {''.join(cases_html)}
     </section>
 
     <section id="sec-commands" class="sheet">
-      <h2>07 全部 {total_cmds} 项 CAD 命令实时检索 <span class="sec-no">10 MODULES · {total_cmds} COMMANDS</span></h2>
+      <h2>{n_cmds} 全部 {total_cmds} 项 CAD 命令实时检索 <span class="sec-no">10 MODULES · {total_cmds} COMMANDS</span></h2>
       <div class="search-wrap">
         <input id="cmdSearch" type="text" placeholder="输入命令缩写、中文关键词或模块名实时筛选（如：DSDRAW / DTDB / FJSB / HVBLK / PLDY）..." oninput="filterCmdTable()">
         <span id="cmdCount" class="cmd-count">显示 {total_cmds} / {total_cmds} 项</span>
@@ -1155,7 +1224,7 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
     </section>
 
     <section id="sec-charts" class="sheet">
-      <h2>08 {total_charts} 份国际权威原版参考图集目录 <span class="sec-no">AUTHORITATIVE CHARTS</span></h2>
+      <h2>{n_charts} {total_charts} 份国际权威原版参考图集目录 <span class="sec-no">AUTHORITATIVE CHARTS</span></h2>
       <p>存放于根目录 <code>专业参考图纸与权威图集/</code>，均为 ASHRAE、Carrier、Mollier、Danfoss、NIST、McGill 等国际机构出版级 PDF/SVG 原件。</p>
       {''.join(chart_blocks)}
     </section>
@@ -1168,7 +1237,7 @@ function toggleTheme() {{
   const cur = document.documentElement.getAttribute("data-theme") || "light";
   const next = (cur === "light") ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", next);
-  document.getElementById("themeBtn").textContent = (next === "dark") ? "切换学术暖纸浅色" : "切换 Claude 暗炭灰主题";
+  document.getElementById("themeBtn").textContent = (next === "dark") ? "切换 Apple 浅色外观" : "切换 Apple 深色外观";
 }}
 function setMod(mod, btn) {{
   activeMod = mod;
@@ -1195,10 +1264,10 @@ function filterCmdTable() {{
 """
 
 
-def build_manuals(out_dir: pathlib.Path, *, bundle_manual: pathlib.Path | None = None) -> None:
+def build_manuals(out_dir: pathlib.Path, *, bundle_manual: pathlib.Path | None = None, include_videos: bool = False) -> None:
     groups = parse_catalog_from_go()
     results = load_test_results()
-    videos = load_video_manifest()
+    videos = load_video_manifest() if include_videos else []
     charts = scan_authoritative_charts()
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1207,18 +1276,20 @@ def build_manuals(out_dir: pathlib.Path, *, bundle_manual: pathlib.Path | None =
 
     showcase = REPO_ROOT / "assets/test_showcase"
     for png in sorted(showcase.glob("*.png")):
+        if not include_videos and png.name.startswith("vid_thumb_"):
+            continue
         (img_dir / png.name).write_bytes(png.read_bytes())
 
-    html_root = render_offline_html(groups, results, videos, charts, asset_prefix="")
+    html_root = render_offline_html(groups, results, videos, charts, asset_prefix="", include_videos=include_videos)
     (out_dir / "使用说明书_离线网页版.html").write_text(html_root, encoding="utf-8")
 
     if bundle_manual is not None:
         bundle_manual.parent.mkdir(parents=True, exist_ok=True)
-        html_bundle = render_offline_html(groups, results, videos, charts, asset_prefix="../../../")
+        html_bundle = render_offline_html(groups, results, videos, charts, asset_prefix="../../../", include_videos=include_videos)
         bundle_manual.write_text(html_bundle, encoding="utf-8")
 
     pdf_path = out_dir / "使用说明书_专业完整版.pdf"
-    pdf_html = render_academic_pdf_html(groups, results, videos, charts, showcase)
+    pdf_html = render_academic_pdf_html(groups, results, videos, charts, showcase, include_videos=include_videos)
     with tempfile.NamedTemporaryFile("w", suffix=".html", encoding="utf-8", delete=False) as tf:
         tf.write(pdf_html)
         tmp_html = pathlib.Path(tf.name)
@@ -1244,15 +1315,16 @@ def build_manuals(out_dir: pathlib.Path, *, bundle_manual: pathlib.Path | None =
     info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
     m = re.search(r"Pages:\s*(\d+)", info)
     pages = int(m.group(1)) if m else 0
-    print(f"[MANUALS OK] HTML={out_dir / '使用说明书_离线网页版.html'} | Academic PDF={pdf_path} ({pages} pages, {pdf_path.stat().st_size/1024/1024:.2f} MB)")
+    print(f"[MANUALS OK] HTML={out_dir / '使用说明书_离线网页版.html'} | Academic PDF={pdf_path} ({pages} pages, {pdf_path.stat().st_size/1024/1024:.2f} MB, videos={include_videos})")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=pathlib.Path, required=True)
     parser.add_argument("--bundle-manual", type=pathlib.Path, default=None)
+    parser.add_argument("--include-videos", action="store_true", help="Include offline MP4 video tutorial section")
     args = parser.parse_args()
-    build_manuals(args.out, bundle_manual=args.bundle_manual)
+    build_manuals(args.out, bundle_manual=args.bundle_manual, include_videos=args.include_videos)
 
 
 if __name__ == "__main__":
