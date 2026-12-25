@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeekLab 暖通社 v7.0 — Hermes 暖通 AI Agent 桌面平台 (作者：彭工)</title>
+<style>
+/* ============================================================================
+   GeekLab 暖通社 v7.0 — Official Apple HIG Design System (WCAG 2.1 AA >= 4.5:1)
+   Two-layer architecture: Liquid Glass ONLY on top bar / chrome,
+   solid grouped inset cards (#FFFFFF / #1C1C1E) for all content.
+   ============================================================================ */
+:root, html[data-theme="light"] {
+  --bg-grouped: #F2F2F7;
+  --bg-cell: #FFFFFF;
+  --bg-sub: #F6F7FA;
+  --bg-input: #F2F2F7;
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.74);
+  --separator: rgba(60, 60, 67, 0.16);
+  --separator-strong: rgba(60, 60, 67, 0.28);
+  --fill-2: rgba(120, 120, 128, 0.12);
+  --fill-hover: rgba(120, 120, 128, 0.18);
+  --accent: #007AFF;
+  --accent-fill: #0071EC;
+  --accent-text: #0062CE;
+  --tinted-bg: rgba(0, 122, 255, 0.11);
+  --green-text: #1B7532;
+  --green-bg: rgba(52, 199, 89, 0.13);
+  --orange-text: #B45309;
+  --orange-bg: rgba(255, 149, 0, 0.13);
+  --purple-text: #6D28D9;
+  --purple-bg: rgba(175, 82, 222, 0.13);
+  --teal-text: #0F766E;
+  --teal-bg: rgba(0, 199, 190, 0.14);
+  --pink-text: #BE123C;
+  --pink-bg: rgba(255, 45, 85, 0.12);
+  --red-fill: #DE332A;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-highlight: rgba(255, 255, 255, 0.90);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.03);
+  --shadow-glass: 0 4px 20px rgba(0, 0, 0, 0.06);
+  --chat-user-bg: #0071EC;
+  --chat-user-fg: #FFFFFF;
+  --chat-ai-bg: #F6F7FA;
+  --thumb-bg: #F8FAFC;
+  --thumb-stroke: #1E293B;
+}
+
+html[data-theme="dark"] {
+  --bg-grouped: #141416;
+  --bg-cell: #1C1C1E;
+  --bg-sub: #252528;
+  --bg-input: #2C2C2E;
+  --label: #FFFFFF;
+  --label-2: rgba(235, 235, 245, 0.70);
+  --separator: rgba(84, 84, 88, 0.52);
+  --separator-strong: rgba(110, 110, 116, 0.68);
+  --fill-2: rgba(120, 120, 128, 0.24);
+  --fill-hover: rgba(120, 120, 128, 0.36);
+  --accent: #0A84FF;
+  --accent-fill: #0974DF;
+  --accent-text: #5EB1FF;
+  --tinted-bg: rgba(10, 132, 255, 0.18);
+  --green-text: #3ED666;
+  --green-bg: rgba(48, 209, 88, 0.16);
+  --orange-text: #FFB340;
+  --orange-bg: rgba(255, 159, 10, 0.16);
+  --purple-text: #C49BFF;
+  --purple-bg: rgba(191, 90, 242, 0.18);
+  --teal-text: #5EEAD4;
+  --teal-bg: rgba(94, 234, 212, 0.15);
+  --pink-text: #FF7A99;
+  --pink-bg: rgba(255, 55, 95, 0.18);
+  --red-fill: #D83B31;
+  --glass-bg: rgba(28, 28, 30, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-glass: 0 4px 24px rgba(0, 0, 0, 0.42);
+  --chat-user-bg: #0974DF;
+  --chat-user-fg: #FFFFFF;
+  --chat-ai-bg: #252528;
+  --thumb-bg: #111827;
+  --thumb-stroke: #7DD3FC;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme="light"] { --glass-bg: #FFFFFF; }
+  html[data-theme="dark"] { --glass-bg: #1C1C1E; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (prefers-contrast: more) {
+  :root, html[data-theme="light"] { --label-2: rgba(30, 30, 35, 0.90); --separator: rgba(60, 60, 67, 0.48); }
+  html[data-theme="dark"] { --label-2: rgba(235, 235, 245, 0.88); --separator: rgba(235, 235, 245, 0.42); }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  background: var(--bg-grouped); color: var(--label);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: transparent; transition: transform .12s ease, background .15s ease, border-color .15s ease, opacity .15s ease; }
+button:active { transform: scale(0.97); }
+.ico { width: 17px; height: 17px; flex: 0 0 auto; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+/* App Shell */
+.app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+/* Top Liquid Glass Navigation Bar */
+.topbar {
+  height: 58px; flex: 0 0 58px; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--separator);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--shadow-glass);
+  z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.15; }
+.brand-sub { font-size: 11px; color: var(--label-2); font-weight: 500; }
+.pill-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: var(--tinted-bg); color: var(--accent-text); white-space: nowrap;
+}
+.cad-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+  background: var(--fill-2); border-radius: 12px; border: 1px solid var(--separator);
+  min-width: 0; flex: 1 1 auto; max-width: 520px;
+}
+.cad-bar select {
+  border: none; background: transparent; font-size: 12.5px; font-weight: 600;
+  color: var(--label); outline: none; min-width: 130px; flex: 1; text-overflow: ellipsis;
+}
+.cad-bar select option { background: var(--bg-cell); color: var(--label); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; background: #9CA3AF; }
+.dot.live { background: #34C759; box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.22); }
+.spacer { flex: 1; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.btn-prominent { background: var(--accent-fill); color: #FFFFFF; }
+.btn-prominent:hover { opacity: 0.92; }
+.btn-tinted { background: var(--tinted-bg); color: var(--accent-text); }
+.btn-tinted:hover { filter: brightness(0.95); }
+.btn-gray { background: var(--fill-2); color: var(--label); }
+.btn-gray:hover { background: var(--fill-hover); }
+.btn-danger { background: var(--red-fill); color: #FFFFFF; }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+
+/* Main Dual-Pane Split Workspace */
+.workspace {
+  flex: 1; min-height: 0; display: flex; gap: 0; padding: 12px; overflow: hidden;
+}
+.pane-left {
+  width: 45%; min-width: 390px; max-width: 65%; display: flex; flex-direction: column;
+  background: var(--bg-cell); border-radius: 18px; border: 1px solid var(--separator);
+  box-shadow: var(--shadow-card); overflow: hidden;
+}
+.splitter {
+  width: 12px; flex: 0 0 12px; cursor: col-resize; display: flex; align-items: center; justify-content: center;
+}
+.splitter::after {
+  content: ""; width: 4px; height: 42px; border-radius: 99px; background: var(--separator-strong); opacity: 0.55;
+  transition: opacity .15s, height .15s;
+}
+.splitter:hover::after { opacity: 1; height: 68px; background: var(--accent-fill); }
+.pane-right {
+  flex: 1; min-width: 460px; display: flex; flex-direction: column;
+  background: var(--bg-cell); border-radius: 18px; border: 1px solid var(--separator);
+  box-shadow: var(--shadow-card); overflow: hidden;
+}
+
+/* Left Pane: Hermes AI Agent Terminal */
+.pane-hd {
+  padding: 12px 16px; border-bottom: 1px solid var(--separator);
+  display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
+}
+.pane-hd h2 { margin: 0; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.hermes-mark {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: 7px; background: var(--purple-bg); color: var(--purple-text); font-weight: 800; font-size: 14px;
+}
+
+/* Quick Calc Drawer inside Left Pane */
+.quick-calc {
+  border-bottom: 1px solid var(--separator); background: var(--bg-sub);
+  padding: 10px 14px; display: none; flex-direction: column; gap: 8px;
+}
+.quick-calc.open { display: flex; }
+.qc-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.qc-row select, .qc-row input {
+  background: var(--bg-cell); border: 1px solid var(--separator); border-radius: 8px;
+  padding: 5px 8px; font-size: 12px; outline: none;
+}
+.qc-result { font-size: 12px; color: var(--accent-text); font-weight: 600; padding: 6px 10px; background: var(--tinted-bg); border-radius: 8px; }
+
+/* Quick Prompt Chips */
+.chip-bar {
+  padding: 9px 14px; border-bottom: 1px solid var(--separator);
+  display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; background: var(--bg-sub);
+}
+.chip {
+  font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+  background: var(--bg-cell); border: 1px solid var(--separator); color: var(--label);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.chip:hover { border-color: var(--accent-fill); color: var(--accent-text); }
+
+/* Chat Feed */
+.chat-feed {
+  flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.msg { display: flex; flex-direction: column; gap: 6px; max-width: 96%; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.ai { align-self: flex-start; align-items: flex-start; width: 100%; }
+.bubble {
+  padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 1.65;
+  white-space: pre-wrap; word-break: break-word;
+}
+.msg.user .bubble { background: var(--chat-user-bg); color: var(--chat-user-fg); border-bottom-right-radius: 5px; }
+.msg.ai .bubble { background: var(--chat-ai-bg); color: var(--label); border: 1px solid var(--separator); border-bottom-left-radius: 5px; width: 100%; }
+.tool-trace { display: flex; flex-wrap: wrap; gap: 5px; }
+.trace-pill {
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  background: var(--green-bg); color: var(--green-text);
+}
+.trace-pill.fail { background: var(--pink-bg); color: var(--pink-text); }
+.artifact-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.artifact-card {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px;
+  background: var(--bg-cell); border: 1px solid var(--separator); font-size: 12px; font-weight: 600;
+  color: var(--accent-text); text-decoration: none;
+}
+.artifact-card:hover { border-color: var(--accent-fill); }
+.svg-preview { width: 100%; margin-top: 4px; border-radius: 12px; overflow: hidden; border: 1px solid var(--separator); }
+
+/* Floating Apple Pill Composer */
+.composer-wrap { padding: 10px 14px 12px; border-top: 1px solid var(--separator); background: var(--bg-cell); flex: 0 0 auto; }
+.composer-box {
+  display: flex; align-items: flex-end; gap: 8px; padding: 6px 8px 6px 12px;
+  background: var(--bg-input); border-radius: 16px; border: 1.5px solid var(--separator);
+}
+.composer-box:focus-within { border-color: var(--accent-fill); background: var(--bg-cell); }
+.composer-box textarea {
+  flex: 1; border: none; background: transparent; resize: none; outline: none; overflow-y: hidden;
+  font-size: 13px; line-height: 1.5; max-height: 108px; min-height: 22px; padding: 5px 0;
+}
+.send-circle {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 34px;
+  background: var(--accent-fill); color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.send-circle:hover { opacity: 0.9; }
+.composer-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--label-2); }
+
+/* Right Pane: Apple Segmented Control + Visual Workbench */
+.right-tabs-wrap { padding: 10px 14px; border-bottom: 1px solid var(--separator); flex: 0 0 auto; }
+.apple-seg {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px;
+  background: var(--fill-2); padding: 3px; border-radius: 12px;
+}
+.apple-seg button {
+  padding: 7px 6px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  color: var(--label-2); display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.apple-seg button[aria-selected="true"] {
+  background: var(--bg-cell); color: var(--label);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 0 0 0.5px var(--separator);
+}
+.tab-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; display: none; flex-direction: column; gap: 14px; }
+.tab-body.active { display: flex; }
+
+/* Section Headers & Search Bars */
+.sec-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sec-hd h3 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.search-box {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px;
+  background: var(--bg-input); border: 1px solid var(--separator);
+}
+.search-box input { flex: 1; border: none; background: transparent; outline: none; font-size: 13px; }
+
+/* Bespoke HVAC Quick-Draw 3x2 Visual Tiles (inspired by GeekLab v1.1-Beta + Apple HIG!) */
+.quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.visual-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 14px 10px; border-radius: 15px; background: var(--bg-sub); border: 1px solid var(--separator);
+  text-align: center; min-width: 0;
+}
+.visual-tile:hover { border-color: var(--accent-fill); background: var(--bg-cell); box-shadow: var(--shadow-card); }
+.visual-tile .v-glyph {
+  width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+}
+.visual-tile b { font-size: 13px; font-weight: 700; }
+.visual-tile small { font-size: 11px; color: var(--label-2); font-family: ui-monospace, SFMono-Regular, monospace; }
+
+/* Color Tints */
+.tint-blue { background: var(--tinted-bg); color: var(--accent-text); }
+.tint-teal { background: var(--teal-bg); color: var(--teal-text); }
+.tint-green { background: var(--green-bg); color: var(--green-text); }
+.tint-orange { background: var(--orange-bg); color: var(--orange-text); }
+.tint-purple { background: var(--purple-bg); color: var(--purple-text); }
+.tint-pink { background: var(--pink-bg); color: var(--pink-text); }
+
+/* Featured 2-Col Icon Cards */
+.feat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.feat-card {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-width: 0; width: 100%;
+  border-radius: 13px; background: var(--bg-sub); border: 1px solid var(--separator); text-align: left;
+}
+.feat-card:hover { border-color: var(--accent-fill); background: var(--bg-cell); }
+.feat-ic {
+  width: 34px; height: 34px; border-radius: 10px; flex: 0 0 34px;
+  display: flex; align-items: center; justify-content: center;
+}
+.feat-card .meta { min-width: 0; flex: 1; }
+.feat-card .meta b { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat-card .meta span { display: block; font-size: 11px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.code-tag {
+  font-size: 10.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace;
+  padding: 2px 6px; border-radius: 6px; background: var(--fill-2); color: var(--label-2); flex: 0 0 auto;
+}
+
+/* Zone Filter Pills & Full Icon Command Grid */
+.pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.f-pill {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--fill-2); color: var(--label-2);
+}
+.f-pill.active { background: var(--accent-fill); color: #FFFFFF; }
+.cmd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* Custom AI Plugin Cards */
+.forge-banner {
+  padding: 14px 16px; border-radius: 16px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.forge-row { display: flex; gap: 8px; }
+.forge-row input {
+  flex: 1; padding: 8px 12px; border-radius: 10px; background: var(--bg-cell);
+  border: 1px solid var(--separator); font-size: 13px; outline: none;
+}
+.custom-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.custom-card {
+  padding: 12px; border-radius: 15px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.custom-card-hd { display: flex; align-items: center; gap: 10px; }
+.custom-card-desc { font-size: 12px; color: var(--label-2); line-height: 1.5; }
+.custom-card-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Visual Manufacturer Block Gallery (712 Real SVG Thumbnails!) */
+.block-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.block-card {
+  border-radius: 14px; background: var(--bg-sub); border: 1px solid var(--separator);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.block-card:hover { border-color: var(--accent-fill); box-shadow: var(--shadow-card); }
+.block-thumb {
+  height: 92px; background: var(--thumb-bg); color: var(--thumb-stroke);
+  display: flex; align-items: center; justify-content: center; padding: 6px;
+  border-bottom: 1px solid var(--separator);
+}
+.block-thumb svg { width: 100%; height: 100%; }
+.block-info { padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.block-brand { font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); }
+.block-name { font-size: 12px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.block-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+
+/* Editable Calculation Tables */
+.sheet-table-wrap { overflow-x: auto; border: 1px solid var(--separator); border-radius: 12px; }
+table.calc-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.calc-tbl th {
+  background: var(--bg-sub); color: var(--label); font-weight: 700; text-align: left;
+  padding: 8px 10px; border-bottom: 1px solid var(--separator); white-space: nowrap;
+}
+table.calc-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--separator); }
+table.calc-tbl td input {
+  width: 100%; min-width: 66px; border: 1px solid transparent; background: transparent;
+  padding: 3px 5px; border-radius: 6px; font-size: 12px; outline: none;
+}
+table.calc-tbl td input:focus { border-color: var(--accent-fill); background: var(--bg-cell); }
+table.calc-tbl tfoot td { font-weight: 700; color: var(--accent-text); background: var(--tinted-bg); padding: 8px 10px; }
+
+/* Memory & Skill Cards */
+.mem-card {
+  padding: 12px 14px; border-radius: 14px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.mem-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--label-2); }
+
+/* Author & Online Feedback Tab */
+.author-hero {
+  display: grid; grid-template-columns: 1fr 196px; gap: 16px; align-items: center;
+  padding: 18px; border-radius: 16px; background: var(--bg-sub); border: 1px solid var(--separator);
+}
+.qr-box {
+  background: #FFFFFF; padding: 10px; border-radius: 14px; text-align: center;
+  border: 1px solid var(--separator); color: #111827;
+}
+.qr-box img { width: 168px; height: auto; border-radius: 8px; display: block; margin: 0 auto; }
+.qr-box small { display: block; margin-top: 6px; font-size: 11px; font-weight: 600; color: #374151; }
+.form-card {
+  padding: 16px; border-radius: 16px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.form-card input, .form-card select, .form-card textarea {
+  width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--bg-cell);
+  border: 1px solid var(--separator); font-size: 13px; outline: none;
+}
+
+/* Modal Dialog (DeepSeek Official 3-Step Guide + Custom Plugin Editor) */
+dialog.apple-modal {
+  border: 1px solid var(--separator); border-radius: 20px; padding: 0; width: 560px; max-width: 94vw;
+  background: var(--bg-cell); color: var(--label); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+}
+dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px); }
+.modal-hd {
+  padding: 16px 20px; border-bottom: 1px solid var(--separator);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-hd h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.modal-bd { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; max-height: 76vh; overflow-y: auto; }
+.step-card {
+  padding: 12px 14px; border-radius: 13px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--accent-fill); color: #fff;
+  font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 24px;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1C1C1E; color: #FFFFFF; padding: 9px 18px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 99; box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><!--LUCIDE_SPRITE--></defs></svg>
+
+<div class="app-shell">
+  <!-- TOP LIQUID GLASS BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-label="GeekLab">
+        <defs><linearGradient id="glBrand" x2=".85" y2="1"><stop stop-color="#37ACFF"/><stop offset="1" stop-color="#0054DB"/></linearGradient></defs>
+        <rect width="40" height="40" rx="10" fill="url(#glBrand)"/>
+        <g fill="none" stroke="#FFFFFF" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round">
+          <path d="m27 11-7-4L8 14v13l12 7 12-7V16L20 23v4"/>
+          <path d="m14 17 6-3 3 1.6"/>
+        </g>
+        <circle cx="31.6" cy="10.5" r="2.5" fill="#FFFFFF"/>
+      </svg>
+      <div>
+        <div class="brand-title">GeekLab 暖通社 <span class="pill-badge">v7.0 Hermes AI</span></div>
+        <div class="brand-sub">作者：彭工 · 全版本 CAD 智能设计平台</div>
+      </div>
+    </div>
+
+    <!-- MULTI-CAD AUTO-SCANNER & FORCE TAKEOVER BAR -->
+    <div class="cad-bar">
+      <span id="cadDot" class="dot"></span>
+      <select id="cadSelect" aria-label="选择本机 CAD 版本"><option value="">正在扫描本机 CAD...</option></select>
+      <button class="btn btn-tinted btn-sm" id="btnLaunchCad" title="启动选中的 CAD 并自动挂载插件">一键启动</button>
+      <button class="btn btn-gray btn-sm" id="btnScanCad" title="扫描并强制接管当前运行中的 CAD">接管读图</button>
+      <button class="btn btn-gray btn-sm" id="btnRefreshCad" title="重新扫描电脑中所有 CAD">刷新</button>
+    </div>
+
+    <div class="spacer"></div>
+
+    <button class="btn btn-tinted" id="btnDeepSeekModal">
+      <svg class="ico" viewBox="0 0 24 24"><use href="#i-KeyRound"/></svg>
+      <span id="dsStatusText">配置 DeepSeek / 充值</span>
+    </button>
+    <button class="btn btn-gray" id="btnOpenStudio" title="打开联动式 Apple HIG 焓湿图与压焓图工作站">
+      <svg class="ico" viewBox="0 0 24 24"><use href="#i-Calculator"/></svg> 焓湿图
+    </button>
+    <button class="btn btn-gray" id="btnThemeToggle" title="切换 Apple 浅色 / 深色外观">
+      <svg class="ico" viewBox="0 0 24 24"><use href="#i-Moon"/></svg> 深色
+    </button>
+  </header>
+
+  <!-- DUAL-PANE SPLIT WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT PANE: HERMES (海马斯) AI AGENT TERMINAL + SIDE QUICK CALC -->
+    <section class="pane-left" id="paneLeft">
+      <div class="pane-hd">
+        <span class="hermes-mark">☤</span>
+        <h2>Hermes 海马斯暖通 AI 终端</h2>
+        <span class="pill-badge" id="hermesModeBadge">本地演示引擎</span>
+        <div class="spacer"></div>
+        <button class="btn btn-gray btn-sm" id="btnToggleQuickCalc">
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Calculator"/></svg> AI快算
+        </button>
+        <button class="btn btn-gray btn-sm" id="btnClearChat">清空</button>
+      </div>
+
+      <!-- Collapsible Side-by-Side AI Quick Calculator -->
+      <div class="quick-calc" id="quickCalcDrawer">
+        <div class="qc-row">
+          <select id="qcType">
+            <option value="plant_summary">冷机流量与管径快算 (ΔT=5℃)</option>
+            <option value="duct_size">镀锌风管截面与风速选型</option>
+            <option value="room_load">房间面积冷负荷估算 (GB 50736)</option>
+          </select>
+          <input id="qcVal1" type="number" value="1400" style="width:92px" placeholder="冷量/风量/面积">
+          <input id="qcVal2" type="text" value="办公室" style="width:82px" placeholder="温差/风速/房间">
+          <button class="btn btn-prominent btn-sm" id="btnRunQuickCalc">计算</button>
+          <button class="btn btn-tinted btn-sm" id="btnSendCalcToAI">发给 AI 落图</button>
+        </div>
+        <div class="qc-result" id="qcResult">1400 kW 冷机 → 冷冻水 240.8 m³/h (推荐 DN200) · 冷却水 301.0 m³/h (DN250)</div>
+      </div>
+
+      <!-- Quick Hermes Action Chips -->
+      <div class="chip-bar">
+        <button class="chip" data-prompt="帮我生成一个统计选中风口风量总和的纯 AutoLISP CAD 插件，并加入右侧自定义工具箱">✨ 生成自定义插件</button>
+        <button class="chip" data-prompt="生成一张 2800kW 制冷机房一次泵变流量系统原理图并保存到海马斯记忆">🏭 制冷机房原理图</button>
+        <button class="chip" data-prompt="帮我导出制冷机房主机与水泵选型 Excel 计算表格（带合计公式）">📊 生成 Excel 计算表</button>
+        <button class="chip" data-prompt="生成一份商业办公楼暖通空调系统设计方案书并归档">📄 生成设计方案</button>
+        <button class="chip" data-prompt="/scan">🔍 强制接管扫描 CAD</button>
+        <button class="chip" data-prompt="/doctor">🩺 环境体检</button>
+      </div>
+
+      <!-- Hermes Conversation Feed -->
+      <div class="chat-feed" id="chatFeed">
+        <div class="msg ai">
+          <div class="bubble"><b>☤ 欢迎使用 GeekLab 暖通社 v7.0 · Hermes（海马斯）自主暖通 AI Agent</b>（作者：彭工）
+
+接入 <b>DeepSeek API</b> 后，我可以直接<b>强制接管您的 AutoCAD / 中望 / 浩辰 CAD</b>，完成全流程自主作业：
+• <b>读图 + 强制画图</b>：扫描当前图纸 → 按国标核算冷量/风速/管径 → 直接落图与插入开利/大金/Titus 原厂图块（单步 Ctrl+Z 可撤销）
+• <b>自创 CAD 插件</b>：一句话为您编写纯标准 AutoLISP 插件并自动挂入右侧「自定义 AI 插件」图标栏
+• <b>一键出表 / 出方案 / 出矢量图</b>：生成带 <code>=SUM()</code> 实时公式的 <code>.xlsx</code> 计算表、可打印设计方案书与工程原理图
+• <b>海马斯持久化记忆</b>：自动将画过的图纸、参数与流程存入本地 <code>MEMORY.md</code>，随时按关键词本地搜索复用
+
+👉 点击顶部<b>「配置 DeepSeek / 充值」</b>可查看 3 步图文向导并一键跳转 DeepSeek 官网登录/充值；未填密钥前也可直接点击上方快捷按钮体验本地引擎！</div>
+        </div>
+      </div>
+
+      <!-- Floating Pill Composer -->
+      <div class="composer-wrap">
+        <div class="composer-box">
+          <textarea id="chatInput" rows="1" placeholder="输入暖通任务（例：布置 2×3 散流器、导出冷负荷 Excel，或 /memory 搜历史）"></textarea>
+          <button class="send-circle" id="btnSendChat" title="发送给 Hermes AI (Enter)">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-ArrowUp"/></svg>
+          </button>
+        </div>
+        <div class="composer-foot">
+          <span>快捷：<code>/scan</code> 读图 · <code>/memory</code> 记忆 · <code>/doctor</code> 体检 · <code>/clear</code></span>
+          <span id="cadTargetBadge">未检测到运行中 CAD</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="splitter" id="dragSplitter" title="拖动调整左右分栏宽度"></div>
+
+    <!-- RIGHT PANE: VISUAL ICON TOOLBOX + CUSTOM PLUGINS + 712 BLOCK GALLERY + CALC + MEMORY + AUTHOR -->
+    <section class="pane-right" id="paneRight">
+      <div class="right-tabs-wrap">
+        <nav class="apple-seg" role="tablist" id="rightTabs">
+          <button role="tab" data-tab="toolbox" aria-selected="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-LayoutGrid"/></svg> 工作台</button>
+          <button role="tab" data-tab="custom" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Puzzle"/></svg> 自定义AI插件</button>
+          <button role="tab" data-tab="blocks" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Boxes"/></svg> 厂家图库</button>
+          <button role="tab" data-tab="calc" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Sheet"/></svg> 计算与表格</button>
+          <button role="tab" data-tab="memory" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-History"/></svg> 海马斯记忆</button>
+          <button role="tab" data-tab="author" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Wifi"/></svg> 作者与反馈</button>
+        </nav>
+      </div>
+
+      <!-- TAB 1: VISUAL ICON TOOLBOX (NO 12345 LISTS!) -->
+      <div class="tab-body active" id="tab-toolbox">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Search"/></svg>
+          <input id="cmdSearch" placeholder="搜索全部 227 项暖通专业命令（按 Ctrl+K 快速聚焦，如：底图对比 / 风管 / 冷机 / 重编号）...">
+          <span class="code-tag" id="cmdCountTag">227 项</span>
+        </div>
+
+        <div id="toolboxFeaturedArea">
+          <div class="sec-hd"><h3>快速绘图 · 核心图形符号</h3><span class="brand-sub">点击直接派发至 CAD 执行</span></div>
+          <div class="quick-grid" style="margin-top:8px">
+            <button class="visual-tile" data-runcmd="FD">
+              <div class="v-glyph tint-teal"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32V17A13 13 0 0 1 17 4h15v10H18a4 4 0 0 0-4 4v14Z"/><path d="M2 23h14M23 2v14M7 7l8 8"/></svg></div>
+              <b>双线风管</b><small>FD</small>
+            </button>
+            <button class="visual-tile" data-runcmd="FK">
+              <div class="v-glyph tint-blue"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="28" height="28" rx="2"/><rect x="12" y="12" width="12" height="12"/><path d="m4 4 8 8m12 0 8-8M4 32l8-8m12 0 8 8"/></svg></div>
+              <b>方形散流器</b><small>FK</small>
+            </button>
+            <button class="visual-tile" data-runcmd="QYBB">
+              <div class="v-glyph tint-green"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="12" height="12" rx="1"/><path d="m4 4 12 12m0-12L4 16"/><rect x="20" y="4" width="12" height="12" rx="1"/><path d="m20 4 12 12m0-12L20 16"/><rect x="4" y="20" width="12" height="12" rx="1"/><path d="m4 20 12 12m0-12L4 32"/><rect x="20" y="20" width="12" height="12" rx="1"/><path d="m20 20 12 12m0-12L20 32"/></svg></div>
+              <b>区域布风口阵列</b><small>QYBB</small>
+            </button>
+            <button class="visual-tile" data-runcmd="SG">
+              <div class="v-glyph tint-blue"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11h28M4 18h28M4 25h28" stroke-linecap="round"/><circle cx="12" cy="11" r="2.2"/><circle cx="24" cy="25" r="2.2"/></svg></div>
+              <b>多管并行绘制</b><small>SG</small>
+            </button>
+            <button class="visual-tile" id="btnJumpBlocks">
+              <div class="v-glyph tint-purple"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m18 3 14 7.5-14 7.5L4 10.5Zm0 15v15M4 10.5v15L18 33l14-7.5v-15"/></svg></div>
+              <b>厂家实测图块库</b><small>712 份原厂</small>
+            </button>
+            <button class="visual-tile" data-runcmd="FGBZ">
+              <div class="v-glyph tint-orange"><svg viewBox="0 0 36 36" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 11V6h22v5M16 6v23M10 29h12M26 20v12m-4-12h8m-8 12h8"/></svg></div>
+              <b>风管尺寸标高注</b><small>FGBZ</small>
+            </button>
+          </div>
+
+          <div class="sec-hd" style="margin-top:14px"><h3>重点高频工具</h3><span class="brand-sub">设计院每日必用</span></div>
+          <div class="feat-grid" id="featuredCmdGrid" style="margin-top:8px"></div>
+        </div>
+
+        <div class="sec-hd"><h3>十大专业功能分区</h3><span class="brand-sub">图标分类 · 无繁杂序号</span></div>
+        <div class="pill-row" id="zonePills"></div>
+        <div class="cmd-grid" id="allCmdGrid"></div>
+      </div>
+
+      <!-- TAB 2: CUSTOM AI PLUGINS & TOOLBOX -->
+      <div class="tab-body" id="tab-custom">
+        <div class="forge-banner">
+          <div class="sec-hd">
+            <h3><svg class="ico" viewBox="0 0 24 24"><use href="#i-Sparkles"/></svg> Hermes AI 插件工坊（自动写 AutoLISP 并生成图标）</h3>
+            <button class="btn btn-gray btn-sm" id="btnOpenManualToolModal">+ 手动新建</button>
+          </div>
+          <div class="brand-sub">用一句话描述你想要的暖通小工具，DeepSeek 自动编写纯标准 AutoLISP（零 vl-* 全版本兼容），经安全校验后自动挂入下方图标面板！</div>
+          <div class="forge-row">
+            <input id="forgePrompt" placeholder="例如：写一个把选中所有圆形风管半径加倍并改图层为 H-DUCT-PY 的 CAD 插件...">
+            <button class="btn btn-prominent" id="btnForgePlugin">✨ AI 生成插件</button>
+          </div>
+        </div>
+
+        <div class="sec-hd"><h3>我的自定义图标工具箱</h3><span class="brand-sub" id="customCountLabel">0 个自定义工具</span></div>
+        <div class="custom-grid" id="customToolGrid"></div>
+      </div>
+
+      <!-- TAB 3: VISUAL MANUFACTURER BLOCK GALLERY (712 SVG THUMBNAILS) -->
+      <div class="tab-body" id="tab-blocks">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Search"/></svg>
+          <input id="blockSearch" placeholder="按厂家、型号或中文设备名检索 712 份零错 R2000 图块（如：开利 / 30RB / 大金 / Titus / 冷却塔 / 水泵）...">
+          <button class="btn btn-tinted btn-sm" id="btnMfgOnlyToggle">仅看原厂 181</button>
+        </div>
+        <div class="pill-row" id="blockGroupPills"></div>
+        <div class="sec-hd"><h3 id="blockResultTitle">厂家实测与国标视觉图库</h3><span class="brand-sub">直接预览真实矢量几何 · 一键插入 CAD</span></div>
+        <div class="block-grid" id="blockGrid"></div>
+      </div>
+
+      <!-- TAB 4: CONFIGURABLE CALCULATION SHEETS + STUDIO LINK -->
+      <div class="tab-body" id="tab-calc">
+        <div class="sec-hd">
+          <h3>可配置暖通工程计算表（实时自动合计 + 导出带公式 Excel）</h3>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-gray btn-sm" id="btnAddCalcRow">+ 添加行</button>
+            <button class="btn btn-tinted btn-sm" id="btnDrawCalcToCad">📐 画入 CAD 表格</button>
+            <button class="btn btn-prominent btn-sm" id="btnExportXlsx">📊 导出 Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div class="pill-row" id="calcSheetPills"></div>
+        <div class="brand-sub" id="calcSheetSub"></div>
+        <div class="sheet-table-wrap"><table class="calc-tbl" id="calcTable"></table></div>
+        <div class="form-card" style="flex-direction:row;align-items:center;justify-content:space-between">
+          <div>
+            <b>联动式 Apple HIG 焓湿图与压焓图工作站 (HXSTUDIO)</b>
+            <div class="brand-sub">支持 358 城海拔自动校正、12 种空气处理过程、10 种制冷剂压焓循环与一键直插 1,799 图元 R12 矢量焓湿图至 CAD</div>
+          </div>
+          <button class="btn btn-tinted" id="btnLaunchStudioCard">打开工作站</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: HERMES LOCAL PERSISTENT MEMORY & SELF-EVOLVING SKILLS -->
+      <div class="tab-body" id="tab-memory">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Search"/></svg>
+          <input id="memSearch" placeholder="本地检索海马斯记忆库（输入项目名、设备、图纸、计算表或插件关键词）...">
+          <button class="btn btn-gray btn-sm" id="btnRefreshMemory">刷新</button>
+        </div>
+        <div class="pill-row" id="memKindPills">
+          <button class="f-pill active" data-mkind="all">全部记忆</button>
+          <button class="f-pill" data-mkind="drawing">CAD 图纸</button>
+          <button class="f-pill" data-mkind="calc">计算表格</button>
+          <button class="f-pill" data-mkind="plugin">AI 插件</button>
+          <button class="f-pill" data-mkind="proposal">设计方案</button>
+          <button class="f-pill" data-mkind="diagram">矢量原理图</button>
+        </div>
+        <div class="sec-hd"><h3>本地持久化记忆库 (MEMORY.md)</h3><span class="brand-sub" id="memCountLabel">0 条记录</span></div>
+        <div id="memoryList" style="display:flex;flex-direction:column;gap:8px"></div>
+
+        <div class="sec-hd" style="margin-top:8px"><h3>Hermes 自进化工程技能库 (skills/*.md)</h3><span class="brand-sub">参考 NousResearch/hermes-agent</span></div>
+        <div id="skillsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <!-- TAB 6: AUTHOR (彭工) + WECHAT QR + ONLINE FEEDBACK + CUSTOM CAD PATHS -->
+      <div class="tab-body" id="tab-author">
+        <div class="author-hero">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="pill-badge">开源共创发起人</span>
+              <span class="brand-sub">广东 · 广州</span>
+            </div>
+            <h2 style="margin:0;font-size:20px">作者：彭工 (Kairos)</h2>
+            <p style="margin:0;font-size:13px;line-height:1.7;color:var(--label-2)">
+              <b>GeekLab 暖通社</b> 创始人，致力于用 AI Agent 与开源工具重塑中国暖通设计师的日常工作流。
+              无论您在使用插件中遇到任何问题、希望补充某家厂家的原厂 CAD 图块、还是想一起探讨暖通设计与 AI 自动化开发，都欢迎直接扫码添加彭工微信交流学习！
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+              <button class="btn btn-tinted" id="btnCheckUpdate">🔄 联网检查最新版本</button>
+              <button class="btn btn-gray" id="btnOpenGithub">🌐 访问开源仓库 GitHub</button>
+              <button class="btn btn-gray" id="btnExportDiag">📦 导出脱敏诊断报告</button>
+            </div>
+            <div id="versionStatus" class="brand-sub">当前版本：v7.0.0 (Apple HIG + Hermes AI)</div>
+          </div>
+          <div class="qr-box">
+            <img src="/author_wechat.jpg" alt="彭工微信二维码">
+            <small>扫码添加彭工微信 · 交流与反馈</small>
+          </div>
+        </div>
+
+        <!-- Online One-Click Feedback -->
+        <div class="form-card">
+          <div class="sec-hd"><h3>在线一键问题反馈 / 需求提报</h3><span class="brand-sub">支持一键直连 GitHub Issues</span></div>
+          <div style="display:grid;grid-template-columns:160px 1fr;gap:8px">
+            <select id="fbType">
+              <option value="Bug反馈">Bug 问题反馈</option>
+              <option value="功能建议">新功能 / AI 插件建议</option>
+              <option value="求补充厂家图块">求补充国内厂家图块</option>
+              <option value="定制交流">设计院定制合作交流</option>
+            </select>
+            <input id="fbTitle" placeholder="简要标题（例如：在 AutoCAD 2024 插入某冷机图块比例建议）">
+          </div>
+          <textarea id="fbBody" rows="3" placeholder="详细描述您使用的 CAD 版本、遇到的问题或想要的新功能..."></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn btn-prominent" id="btnSubmitFeedback">🚀 一键联网提交反馈</button>
+          </div>
+        </div>
+
+        <!-- Custom Portable CAD Path Registration -->
+        <div class="form-card">
+          <div class="sec-hd"><h3>手动添加便携版 / 自定义目录 CAD</h3><span class="brand-sub">支持 AutoCAD 2004-2027+ / LT / 中望 / 浩辰 / BricsCAD</span></div>
+          <div class="forge-row">
+            <input id="customCadPath" placeholder="粘贴 CAD 主程序完整路径，如 D:\Program Files\Autodesk\AutoCAD 2024\acad.exe">
+            <button class="btn btn-tinted" id="btnAddCustomCad">添加到启动列表</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- DEEPSEEK OFFICIAL 3-STEP ONBOARDING & RECHARGE MODAL -->
+<dialog class="apple-modal" id="deepseekModal">
+  <div class="modal-hd">
+    <h3>🔑 DeepSeek API 官方极速开通与充值向导</h3>
+    <button class="btn btn-gray btn-sm" id="btnCloseDsModal">关闭</button>
+  </div>
+  <div class="modal-bd">
+    <div class="step-card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-num">1</span>
+        <div><b>打开 DeepSeek 开放平台登录</b><div class="brand-sub">支持微信扫码或手机号一键登录，无需翻墙</div></div>
+      </div>
+      <button class="btn btn-tinted btn-sm" data-openurl="https://platform.deepseek.com/">🌐 一键前往登录</button>
+    </div>
+
+    <div class="step-card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-num">2</span>
+        <div><b>账户余额充值（支持微信 / 支付宝）</b><div class="brand-sub">极低成本：充值 10 元约含数百万 Token，够画数百套方案</div></div>
+      </div>
+      <button class="btn btn-prominent btn-sm" data-openurl="https://platform.deepseek.com/top_up">💳 一键前往充值</button>
+    </div>
+
+    <div class="step-card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-num">3</span>
+        <div><b>创建 API Key 并复制粘贴到下方</b><div class="brand-sub">密钥仅保存在您的本机，自动脱敏防泄露</div></div>
+      </div>
+      <button class="btn btn-tinted btn-sm" data-openurl="https://platform.deepseek.com/api_keys">🔐 获取 API Key</button>
+    </div>
+
+    <div class="form-card" style="padding:12px">
+      <label style="font-size:12px;font-weight:700">DeepSeek API Key（以 sk- 开头）</label>
+      <input id="dsKeyInput" type="password" autocomplete="off" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+        <div>
+          <label style="font-size:12px;font-weight:700">推理模型</label>
+          <select id="dsModelSelect">
+            <option value="deepseek-chat">deepseek-chat（推荐 · 极速绘图）</option>
+            <option value="deepseek-reasoner">deepseek-reasoner（深度工程推理）</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700">API 地址（兼容中转）</label>
+          <input id="dsBaseInput" value="https://api.deepseek.com">
+        </div>
+      </div>
+      <div id="dsTestOutput" class="brand-sub" style="margin-top:4px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-gray btn-sm" id="btnClearDsKey">清除密钥</button>
+        <button class="btn btn-tinted btn-sm" id="btnTestDsKey">⚡ 测试连通并查余额</button>
+        <button class="btn btn-prominent btn-sm" id="btnSaveDsKey">保存并启用 Hermes</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- MANUAL CUSTOM TOOL MODAL -->
+<dialog class="apple-modal" id="manualToolModal">
+  <div class="modal-hd">
+    <h3>🧩 手动新建自定义 CAD 插件 / 快捷命令</h3>
+    <button class="btn btn-gray btn-sm" id="btnCloseToolModal">关闭</button>
+  </div>
+  <div class="modal-bd">
+    <div style="display:grid;grid-template-columns:1fr 130px;gap:8px">
+      <input id="mtName" placeholder="插件名称（如：一键标注机房冷机）" style="padding:8px 10px;border-radius:10px;border:1px solid var(--separator);background:var(--bg-sub)">
+      <input id="mtCode" placeholder="命令名 GL_MY1" style="padding:8px 10px;border-radius:10px;border:1px solid var(--separator);background:var(--bg-sub)">
+    </div>
+    <input id="mtDesc" placeholder="一句话说明这个工具的用途" style="padding:8px 10px;border-radius:10px;border:1px solid var(--separator);background:var(--bg-sub)">
+    <textarea id="mtLisp" rows="7" placeholder="粘贴纯标准 AutoLISP 代码，例如：&#10;(defun c:GL_MY1 () (princ &quot;\nHello GeekLab!&quot;) (princ))" style="padding:10px;border-radius:10px;border:1px solid var(--separator);background:var(--bg-sub);font-family:ui-monospace,monospace;font-size:12px"></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn btn-prominent" id="btnSaveManualTool">校验并添加到图标工具箱</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+const STATE = {
+  commands: [],
+  customTools: [],
+  calcSheets: [],
+  activeSheetIdx: 0,
+  cads: [],
+  memories: [],
+  skills: [],
+  blockGroups: {},
+  activeZone: 0,
+  activeBlockGroup: "全部",
+  mfgOnly: false,
+  activeMemKind: "all",
+  deepseek: {},
+  theme: "light",
+};
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const ico = (name) => `<svg class="ico" viewBox="0 0 24 24"><use href="#i-${esc(name || "Sparkles")}"/></svg>`;
+
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const ct = res.headers.get("content-type") || "";
+  if (ct.includes("application/json")) return res.json();
+  return res;
+}
+
+function getSelectedHWND() {
+  const val = $("#cadSelect").value;
+  const hit = STATE.cads.find((c) => c.exe_path === val || String(c.hwnd) === val);
+  return hit ? Number(hit.hwnd || 0) : 0;
+}
+
+function setTheme(th) {
+  STATE.theme = th === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", STATE.theme);
+  $("#btnThemeToggle").innerHTML = STATE.theme === "dark"
+    ? `${ico("Sun")} 浅色` : `${ico("Moon")} 深色`;
+  try { localStorage.setItem("geeklab_hub_theme", STATE.theme); } catch (_) {}
+}
+
+function openTab(tabName) {
+  $$("#rightTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tabName ? "true" : "false"));
+  $$(".tab-body").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabName));
+  if (tabName === "blocks" && !window._blocksLoadedOnce) {
+    window._blocksLoadedOnce = true;
+    loadBlocks();
+  }
+}
+
+/* ---------- CAD Scanner & Launcher ---------- */
+function renderCADs() {
+  const sel = $("#cadSelect");
+  const list = STATE.cads || [];
+  const liveCad = list.find((c) => c.running);
+  $("#cadDot").classList.toggle("live", !!liveCad);
+  $("#cadTargetBadge").textContent = liveCad
+    ? `🟢 已接管目标: ${liveCad.name} (${liveCad.window_title.slice(0, 26)})`
+    : (list.length ? `⚪ 已识别 ${list.length} 个本机 CAD（点击顶部一键启动）` : "⚪ 未检测到本机 CAD（可在「作者与反馈」添加路径）");
+
+  if (!list.length) {
+    sel.innerHTML = `<option value="">未自动检测到 CAD · 点右下手动添加</option>`;
+    return;
+  }
+  sel.innerHTML = list.map((c) => {
+    const badge = c.running ? "[运行中] " : "";
+    return `<option value="${esc(c.exe_path)}" ${c.running ? "selected" : ""}>${badge}${esc(c.name)} (${esc(c.vendor)})</option>`;
+  }).join("");
+}
+
+/* ---------- DeepSeek Status ---------- */
+function renderDeepSeekStatus() {
+  const ds = STATE.deepseek || {};
+  if (ds.configured) {
+    $("#dsStatusText").textContent = `DeepSeek 已连通 (${ds.model})`;
+    $("#hermesModeBadge").textContent = `DeepSeek · ${ds.model}`;
+    $("#dsKeyInput").placeholder = ds.masked_key || "已保存密钥（留空则保持不变）";
+  } else {
+    $("#dsStatusText").textContent = "配置 DeepSeek / 官网充值";
+    $("#hermesModeBadge").textContent = "本地示范引擎";
+  }
+  if (ds.model) $("#dsModelSelect").value = ds.model;
+  if (ds.base_url) $("#dsBaseInput").value = ds.base_url;
+}
+
+/* ---------- Tab 1: Visual Icon Toolbox (NO 12345!) ---------- */
+const ZONES = [
+  [0, "全部 227"], [1, "底图处理"], [2, "高效绘图"], [3, "文字标注"],
+  [4, "图块图库"], [5, "房间负荷"], [6, "Excel联动"], [7, "专业计算"],
+  [8, "图纸校核"], [9, "批量出图"], [10, "AI与系统"],
+];
+
+function renderToolbox() {
+  const q = ($("#cmdSearch").value || "").trim().toLowerCase();
+  $("#toolboxFeaturedArea").style.display = q ? "none" : "block";
+
+  // Featured high-priority cards
+  const feats = STATE.commands.filter((c) => c.featured).slice(0, 8);
+  $("#featuredCmdGrid").innerHTML = feats.map(renderCmdCard).join("");
+
+  // Zone pills
+  $("#zonePills").innerHTML = ZONES.map(([id, label]) =>
+    `<button class="f-pill ${STATE.activeZone === id ? "active" : ""}" data-zone="${id}">${label}</button>`
+  ).join("");
+
+  let list = STATE.commands;
+  if (STATE.activeZone > 0) list = list.filter((c) => c.module_id === STATE.activeZone);
+  if (q) {
+    list = list.filter((c) =>
+      c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) ||
+      c.desc.toLowerCase().includes(q) || c.module.toLowerCase().includes(q)
+    );
+  }
+  $("#cmdCountTag").textContent = `${list.length} 项`;
+  $("#allCmdGrid").innerHTML = list.slice(0, 90).map(renderCmdCard).join("") ||
+    `<div class="brand-sub">没有匹配命令，试试直接让左侧 Hermes AI 为您生成一个新插件！</div>`;
+}
+
+function renderCmdCard(c) {
+  return `<button class="feat-card" data-runcmd="${esc(c.code)}" title="${esc(c.desc)}">
+    <div class="feat-ic tint-${esc(c.color || "blue")}">${ico(c.icon)}</div>
+    <div class="meta"><b>${esc(c.name)}</b><span>${esc(c.desc)}</span></div>
+    <span class="code-tag">${esc(c.code)}</span>
+  </button>`;
+}
+
+/* ---------- Tab 2: Custom AI Plugins ---------- */
+function renderCustomTools() {
+  const list = STATE.customTools || [];
+  $("#customCountLabel").textContent = `${list.length} 个自定义图标工具`;
+  $("#customToolGrid").innerHTML = list.map((t) => `
+    <div class="custom-card">
+      <div class="custom-card-hd">
+        <div class="feat-ic tint-${esc(t.color || "purple")}">${ico(t.icon || "Puzzle")}</div>
+        <div style="min-width:0;flex:1">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+          <div class="brand-sub">${esc(t.category || "自定义")} · <code>${esc(t.command_code)}</code></div>
+        </div>
+      </div>
+      <div class="custom-card-desc">${esc(t.description || "由 Hermes AI 生成或用户配置的 CAD 自动化工具")}</div>
+      <div class="custom-card-acts">
+        <button class="btn btn-prominent btn-sm" data-runtool="${esc(t.id)}">▶ 接管运行</button>
+        ${t.lisp_code ? `<button class="btn btn-gray btn-sm" data-viewlisp="${esc(t.id)}">查看 LISP</button>` : ""}
+        <button class="btn btn-gray btn-sm" data-deltool="${esc(t.id)}">移除</button>
+      </div>
+    </div>`).join("") || `<div class="brand-sub">暂无自定义插件，在上方输入一句话让 Hermes AI 立即为您生成一个！</div>`;
+}
+
+/* ---------- Tab 3: Visual Manufacturer Block Gallery (712 Real SVG Previews) ---------- */
+function renderBlockPills() {
+  const order = ["全部", "开利原厂", "东芝开利", "大金原厂", "Titus末端", "机房主机", "风口风阀", "空调末端", "水阀管件", "采暖抗震", "工艺符号", "管件符号", "国标大样", "矢量焓湿图"];
+  $("#blockGroupPills").innerHTML = order.map((g) => {
+    const cnt = g === "全部" ? STATE.blockTotal || 0 : (STATE.blockGroups[g] || 0);
+    if (g !== "全部" && cnt === 0) return "";
+    return `<button class="f-pill ${STATE.activeBlockGroup === g ? "active" : ""}" data-bgroup="${esc(g)}">${esc(g)} (${cnt})</button>`;
+  }).join("");
+}
+
+async function loadBlocks() {
+  const q = encodeURIComponent(($("#blockSearch").value || "").trim());
+  const g = encodeURIComponent(STATE.activeBlockGroup);
+  const mfg = STATE.mfgOnly ? "1" : "0";
+  const data = await api(`/api/blocks?q=${q}&group=${g}&mfg=${mfg}`);
+  const items = data.items || [];
+  $("#blockResultTitle").textContent = `已筛选 ${data.total || 0} 份零错 R2000 图块（展示前 ${items.length} 份矢量预览）`;
+  $("#blockGrid").innerHTML = items.map((b) => `
+    <div class="block-card">
+      <div class="block-thumb">${b.svg || '<span class="brand-sub">DXF</span>'}</div>
+      <div class="block-info">
+        <span class="block-brand">${b.is_mfg ? "★ " : ""}${esc(b.brand)} · ${esc(b.ui_group)}</span>
+        <div class="block-name" title="${esc(b.name)}">${esc(b.name)}</div>
+        <div class="block-foot">
+          <span class="brand-sub">${b.entities || 0} 图元</span>
+          <button class="btn btn-tinted btn-sm" data-insblk="${esc(b.rel_path)}" data-insname="${esc(b.name)}">插入 CAD</button>
+        </div>
+      </div>
+    </div>`).join("") || `<div class="brand-sub">未找到匹配图块，请尝试切换分类或缩短关键词。</div>`;
+}
+
+/* ---------- Tab 4: Configurable Calculation Sheets ---------- */
+function renderCalcSheet() {
+  const sheets = STATE.calcSheets || [];
+  if (!sheets.length) return;
+  const sh = sheets[STATE.activeSheetIdx] || sheets[0];
+  $("#calcSheetPills").innerHTML = sheets.map((s, idx) =>
+    `<button class="f-pill ${idx === STATE.activeSheetIdx ? "active" : ""}" data-sheetidx="${idx}">${esc(s.title)}</button>`
+  ).join("");
+  $("#calcSheetSub").textContent = sh.subtitle + (sh.notes ? " · " + sh.notes : "");
+
+  const thead = `<thead><tr>${sh.columns.map((c) => `<th>${esc(c.label)}${c.unit ? " (" + esc(c.unit) + ")" : ""}</th>`).join("")}</tr></thead>`;
+  const tbody = `<tbody>${sh.rows.map((row, ri) => `<tr>${sh.columns.map((c) =>
+    `<td><input data-ri="${ri}" data-ckey="${esc(c.key)}" ${c.numeric ? 'type="number" step="any"' : ""} value="${esc(row[c.key] ?? "")}"></td>`
+  ).join("")}</tr>`).join("")}</tbody>`;
+  const tfoot = `<tfoot><tr>${sh.columns.map((c, ci) => {
+    if (ci === 0) return `<td>合计 / TOTAL</td>`;
+    if (!c.sum) return `<td>—</td>`;
+    const tot = sh.rows.reduce((acc, r) => acc + (parseFloat(r[c.key]) || 0), 0);
+    return `<td data-sumcol="${esc(c.key)}">${tot.toFixed(2)}</td>`;
+  }).join("")}</tr></tfoot>`;
+  $("#calcTable").innerHTML = thead + tbody + tfoot;
+}
+
+/* ---------- Tab 5: Hermes Memory & Skills ---------- */
+async function loadMemory() {
+  const q = encodeURIComponent(($("#memSearch").value || "").trim());
+  const k = encodeURIComponent(STATE.activeMemKind);
+  const data = await api(`/api/memory?q=${q}&kind=${k}`);
+  STATE.memories = data.items || [];
+  $("#memCountLabel").textContent = `${STATE.memories.length} 条本地记忆`;
+  $("#memoryList").innerHTML = STATE.memories.map((m) => `
+    <div class="mem-card">
+      <div class="mem-meta">
+        <span class="pill-badge">${esc(m.kind)}</span>
+        <span>${esc(m.created_at)}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700">${esc(m.title)}</div>
+      <div class="brand-sub" style="line-height:1.55">${esc(m.summary)}</div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn btn-tinted btn-sm" data-recallmem="${esc(m.title)}">载入 AI 继续设计</button>
+        <button class="btn btn-gray btn-sm" data-delmem="${esc(m.id)}">删除</button>
+      </div>
+    </div>`).join("") || `<div class="brand-sub">暂无匹配记忆。在左侧终端画图、计算或生成插件后会自动存入本地。</div>`;
+
+  const skData = await api("/api/skills");
+  STATE.skills = skData.skills || [];
+  $("#skillsList").innerHTML = STATE.skills.map((s) => `
+    <div class="mem-card">
+      <div class="mem-meta"><b>☤ ${esc(s.name)}</b><span>触发词: ${esc(s.trigger)}</span></div>
+      <div class="brand-sub" style="line-height:1.55">${esc(s.description)}</div>
+    </div>`).join("");
+}
+
+/* ---------- Hermes Chat Sending ---------- */
+function appendMessage(role, htmlOrText, extra = {}) {
+  const feed = $("#chatFeed");
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + role;
+  if (extra.toolCalls && extra.toolCalls.length) {
+    const tr = document.createElement("div");
+    tr.className = "tool-trace";
+    tr.innerHTML = extra.toolCalls.map((t) =>
+      `<span class="trace-pill ${t.ok ? "" : "fail"}">${t.ok ? "✓" : "✗"} ${esc(t.summary)}</span>`
+    ).join("");
+    wrap.appendChild(tr);
+  }
+  const bub = document.createElement("div");
+  bub.className = "bubble";
+  if (role === "user") bub.textContent = htmlOrText;
+  else bub.innerHTML = esc(htmlOrText).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  wrap.appendChild(bub);
+
+  if (extra.inlineSVG) {
+    const sv = document.createElement("div");
+    sv.className = "svg-preview";
+    sv.innerHTML = extra.inlineSVG;
+    wrap.appendChild(sv);
+  }
+  if (extra.artifacts && extra.artifacts.length) {
+    const al = document.createElement("div");
+    al.className = "artifact-list";
+    al.innerHTML = extra.artifacts.map((a) =>
+      a.url
+        ? `<a class="artifact-card" href="${esc(a.url)}" target="_blank">${ico("Download")} ${esc(a.name)}</a>`
+        : `<span class="artifact-card">${ico("Puzzle")} ${esc(a.name)}</span>`
+    ).join("");
+    wrap.appendChild(al);
+  }
+  feed.appendChild(wrap);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+async function sendHermesChat(promptOverride) {
+  const inp = $("#chatInput");
+  const prompt = (promptOverride != null ? promptOverride : inp.value).trim();
+  if (!prompt) return;
+  if (promptOverride == null) inp.value = "";
+  appendMessage("user", prompt);
+
+  const thinking = document.createElement("div");
+  thinking.className = "msg ai";
+  thinking.innerHTML = `<div class="bubble">☤ Hermes 正在思考与调度工具...</div>`;
+  $("#chatFeed").appendChild(thinking);
+  $("#chatFeed").scrollTop = $("#chatFeed").scrollHeight;
+
+  try {
+    const res = await api("/api/hermes/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, target_hwnd: getSelectedHWND() }),
+    });
+    thinking.remove();
+    appendMessage("ai", res.reply || res.error || "已完成", {
+      toolCalls: res.tool_calls,
+      inlineSVG: res.inline_svg,
+      artifacts: res.artifacts,
+    });
+    if (res.created_plugins && res.created_plugins.length) {
+      const tData = await api("/api/custom-tools");
+      STATE.customTools = tData.tools || [];
+      renderCustomTools();
+      toast(`已生成并注册新插件: ${res.created_plugins[0].name}`);
+    }
+    if (res.saved_memory_id) loadMemory();
+  } catch (err) {
+    thinking.remove();
+    appendMessage("ai", "请求失败: " + err.message);
+  }
+}
+
+/* ---------- Event Wiring ---------- */
+function bindEvents() {
+  // Tabs
+  $("#rightTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-tab]");
+    if (btn) openTab(btn.dataset.tab);
+  });
+
+  // Theme toggle
+  $("#btnThemeToggle").addEventListener("click", () => setTheme(STATE.theme === "dark" ? "light" : "dark"));
+
+  // DeepSeek Modal & External URL Jumps
+  $("#btnDeepSeekModal").addEventListener("click", () => $("#deepseekModal").showModal());
+  $("#btnCloseDsModal").addEventListener("click", () => $("#deepseekModal").close());
+  document.addEventListener("click", async (e) => {
+    const urlBtn = e.target.closest("[data-openurl]");
+    if (urlBtn) {
+      const u = urlBtn.dataset.openurl;
+      await api("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }) });
+      window.open(u, "_blank");
+      toast("已跳转至官方页面");
+    }
+  });
+
+  $("#btnSaveDsKey").addEventListener("click", async () => {
+    const res = await api("/api/deepseek/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: $("#dsKeyInput").value.trim(),
+        model: $("#dsModelSelect").value,
+        base_url: $("#dsBaseInput").value.trim(),
+      }),
+    });
+    if (res.ok) {
+      STATE.deepseek = res.config;
+      renderDeepSeekStatus();
+      $("#dsKeyInput").value = "";
+      $("#dsTestOutput").textContent = "✅ 已保存密钥至本机，可点击「测试连通并查余额」验证。";
+      toast("DeepSeek 配置已保存");
+    }
+  });
+
+  $("#btnClearDsKey").addEventListener("click", async () => {
+    const res = await api("/api/deepseek/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clear_key: true }),
+    });
+    if (res.ok) {
+      STATE.deepseek = res.config;
+      renderDeepSeekStatus();
+      $("#dsTestOutput").textContent = "已清除本机保存的密钥。";
+    }
+  });
+
+  $("#btnTestDsKey").addEventListener("click", async () => {
+    if ($("#dsKeyInput").value.trim()) {
+      await api("/api/deepseek/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: $("#dsKeyInput").value.trim(),
+          model: $("#dsModelSelect").value,
+          base_url: $("#dsBaseInput").value.trim(),
+        }),
+      });
+    }
+    $("#dsTestOutput").textContent = "正在连接 DeepSeek 官网接口校验模型与余额...";
+    const r = await api("/api/deepseek/test");
+    $("#dsTestOutput").textContent = (r.ok ? "✅ " : "⚠️ ") + r.message;
+  });
+
+  // CAD Scanner & Launcher
+  $("#btnRefreshCad").addEventListener("click", async () => {
+    const d = await api("/api/cads");
+    STATE.cads = d.cads || [];
+    renderCADs();
+    toast(`已扫描本机 CAD：共 ${STATE.cads.length} 个`);
+  });
+  $("#btnLaunchCad").addEventListener("click", async () => {
+    const exe = $("#cadSelect").value;
+    if (!exe) return toast("请先选择或添加本机 CAD 路径");
+    const r = await api("/api/cads/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ exe_path: exe }),
+    });
+    toast(r.ok ? r.message : r.error);
+  });
+  $("#btnScanCad").addEventListener("click", () => sendHermesChat("/scan"));
+
+  // Studio Launchers
+  const launchStudio = async () => {
+    const r = await api("/api/launch-studio", { method: "POST" });
+    toast(r.ok ? r.message : (r.error || "请在 CAD 中输入 HXSTUDIO 打开工作站"));
+  };
+  $("#btnOpenStudio").addEventListener("click", launchStudio);
+  $("#btnLaunchStudioCard").addEventListener("click", launchStudio);
+
+  // Hermes Chat & Quick Calc
+  $("#btnSendChat").addEventListener("click", () => sendHermesChat());
+  $("#chatInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendHermesChat(); }
+  });
+  $("#btnClearChat").addEventListener("click", async () => {
+    await api("/api/hermes/clear", { method: "POST" });
+    $("#chatFeed").innerHTML = "";
+    appendMessage("ai", "已清空对话上下文。本地海马斯记忆库与自定义插件不受影响。");
+  });
+  $$(".chip").forEach((ch) => ch.addEventListener("click", () => sendHermesChat(ch.dataset.prompt)));
+  $("#btnToggleQuickCalc").addEventListener("click", () => $("#quickCalcDrawer").classList.toggle("open"));
+
+  let lastCalcSummary = "";
+  $("#btnRunQuickCalc").addEventListener("click", async () => {
+    const ct = $("#qcType").value;
+    const v1 = parseFloat($("#qcVal1").value) || 1400;
+    const v2 = $("#qcVal2").value;
+    const body = { calc_type: ct };
+    if (ct === "plant_summary") { body.cool_kw = v1; body.dt_c = parseFloat(v2) || 5.0; }
+    else if (ct === "duct_size") { body.airflow = v1; body.vmax = parseFloat(v2) || 6.5; }
+    else { body.area_m2 = v1; body.room_type = v2 || "办公室"; }
+    const out = await api("/api/quick-calc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    lastCalcSummary = JSON.stringify(out);
+    if (ct === "plant_summary") {
+      $("#qcResult").textContent = `${out.cool_kw} kW → 冷冻水 ${out.chilled_flow_m3h} m³/h (${out.chilled_pipe_dn}) · 冷却水 ${out.cooling_flow_m3h} m³/h (${out.cooling_pipe_dn})`;
+    } else if (ct === "duct_size") {
+      $("#qcResult").textContent = `风量 ${out.airflow_m3h} m³/h → 推荐镀锌风管 ${out.spec}`;
+    } else {
+      $("#qcResult").textContent = `${out.area_m2} m² (${out.cool_index_wm2} W/m²) → 冷负荷 ${out.cool_kw} kW · 冷冻水 ${out.chilled_flow_m3h} m³/h`;
+    }
+  });
+  $("#btnSendCalcToAI").addEventListener("click", () => {
+    sendHermesChat("根据刚计算的参数（" + $("#qcResult").textContent + "），帮我生成对应的系统原理图并给出施工图布置建议。");
+  });
+
+  // Toolbox commands & zones
+  $("#cmdSearch").addEventListener("input", renderToolbox);
+  $("#zonePills").addEventListener("click", (e) => {
+    const p = e.target.closest("button[data-zone]");
+    if (!p) return;
+    STATE.activeZone = Number(p.dataset.zone);
+    renderToolbox();
+  });
+  $("#btnJumpBlocks").addEventListener("click", () => openTab("blocks"));
+  $("#tab-toolbox").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-runcmd]");
+    if (!btn) return;
+    const code = btn.dataset.runcmd;
+    const r = await api("/api/cad/run-command", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, target_hwnd: getSelectedHWND() }),
+    });
+    toast(r.message || `已触发命令 ${code}`);
+  });
+
+  // Custom AI Plugins Forge & Manual Add
+  $("#btnForgePlugin").addEventListener("click", () => {
+    const desc = $("#forgePrompt").value.trim();
+    if (!desc) return toast("请先输入想要 AI 生成的 CAD 插件功能描述");
+    $("#forgePrompt").value = "";
+    sendHermesChat("请帮我生成一个纯标准 AutoLISP CAD 插件并注册到我的自定义图标工具箱：" + desc);
+  });
+  $("#btnOpenManualToolModal").addEventListener("click", () => $("#manualToolModal").showModal());
+  $("#btnCloseToolModal").addEventListener("click", () => $("#manualToolModal").close());
+  $("#btnSaveManualTool").addEventListener("click", async () => {
+    const res = await api("/api/custom-tools", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        kind: "lisp",
+        name: $("#mtName").value.trim(),
+        command_code: $("#mtCode").value.trim(),
+        description: $("#mtDesc").value.trim(),
+        lisp_code: $("#mtLisp").value,
+        created_by: "user",
+      }),
+    });
+    if (!res.ok) return toast("校验失败: " + res.error);
+    STATE.customTools = res.tools || [];
+    renderCustomTools();
+    $("#manualToolModal").close();
+    toast("自定义 AutoLISP 插件已通过安全校验并添加！");
+  });
+  $("#customToolGrid").addEventListener("click", async (e) => {
+    const runBtn = e.target.closest("button[data-runtool]");
+    if (runBtn) {
+      const r = await api("/api/custom-tools/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: runBtn.dataset.runtool, target_hwnd: getSelectedHWND() }),
+      });
+      return toast(r.message || "已派发执行");
+    }
+    const viewBtn = e.target.closest("button[data-viewlisp]");
+    if (viewBtn) {
+      const t = STATE.customTools.find((x) => x.id === viewBtn.dataset.viewlisp);
+      if (t) appendMessage("ai", `**自定义插件 ${t.name} (${t.command_code}) AutoLISP 源码：**\n\`\`\`lisp\n${t.lisp_code}\n\`\`\``);
+      return;
+    }
+    const delBtn = e.target.closest("button[data-deltool]");
+    if (delBtn) {
+      const r = await api(`/api/custom-tools?id=${encodeURIComponent(delBtn.dataset.deltool)}`, { method: "DELETE" });
+      STATE.customTools = r.tools || [];
+      renderCustomTools();
+      toast("已移除该自定义工具");
+    }
+  });
+
+  // Visual Block Gallery
+  let blkTimer = null;
+  $("#blockSearch").addEventListener("input", () => { clearTimeout(blkTimer); blkTimer = setTimeout(loadBlocks, 180); });
+  $("#btnMfgOnlyToggle").addEventListener("click", () => {
+    STATE.mfgOnly = !STATE.mfgOnly;
+    $("#btnMfgOnlyToggle").classList.toggle("btn-prominent", STATE.mfgOnly);
+    $("#btnMfgOnlyToggle").classList.toggle("btn-tinted", !STATE.mfgOnly);
+    loadBlocks();
+  });
+  $("#blockGroupPills").addEventListener("click", (e) => {
+    const p = e.target.closest("button[data-bgroup]");
+    if (!p) return;
+    STATE.activeBlockGroup = p.dataset.bgroup;
+    renderBlockPills();
+    loadBlocks();
+  });
+  $("#blockGrid").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-insblk]");
+    if (!btn) return;
+    const r = await api("/api/cad/insert-block", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rel_path: btn.dataset.insblk, name: btn.dataset.insname, x: 0, y: 0, scale: 1, rot: 0, target_hwnd: getSelectedHWND() }),
+    });
+    toast(r.message || "已派发插入图块");
+    loadMemory();
+  });
+
+  // Editable Calculation Sheets
+  $("#calcSheetPills").addEventListener("click", (e) => {
+    const p = e.target.closest("button[data-sheetidx]");
+    if (!p) return;
+    STATE.activeSheetIdx = Number(p.dataset.sheetidx);
+    renderCalcSheet();
+  });
+  $("#calcTable").addEventListener("input", (e) => {
+    const inp = e.target.closest("input[data-ckey]");
+    if (!inp) return;
+    const sh = STATE.calcSheets[STATE.activeSheetIdx];
+    const ri = Number(inp.dataset.ri);
+    const key = inp.dataset.ckey;
+    const col = sh.columns.find((c) => c.key === key);
+    sh.rows[ri][key] = col && col.numeric ? (parseFloat(inp.value) || 0) : inp.value;
+    // Live recalculate totals in tfoot
+    sh.columns.forEach((c) => {
+      if (!c.sum) return;
+      const cell = $(`td[data-sumcol="${c.key}"]`);
+      if (cell) {
+        const tot = sh.rows.reduce((acc, r) => acc + (parseFloat(r[c.key]) || 0), 0);
+        cell.textContent = tot.toFixed(2);
+      }
+    });
+  });
+  $("#btnAddCalcRow").addEventListener("click", () => {
+    const sh = STATE.calcSheets[STATE.activeSheetIdx];
+    const row = {};
+    sh.columns.forEach((c, idx) => { row[c.key] = idx === 0 ? "新增项目" : (c.numeric ? 0 : ""); });
+    sh.rows.push(row);
+    renderCalcSheet();
+  });
+  $("#btnExportXlsx").addEventListener("click", async () => {
+    const sh = STATE.calcSheets[STATE.activeSheetIdx];
+    const resp = await fetch("/api/calc-sheets/export-xlsx", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sh),
+    });
+    const blob = await resp.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${sh.title}.xlsx`;
+    a.click();
+    toast("已导出带实时 =SUM() 公式的 Excel 工作簿！");
+    loadMemory();
+  });
+  $("#btnDrawCalcToCad").addEventListener("click", async () => {
+    const sh = STATE.calcSheets[STATE.activeSheetIdx];
+    const r = await api("/api/cad/draw-table", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sheet: sh, target_hwnd: getSelectedHWND() }),
+    });
+    toast(r.message || "已向 CAD 派发绘制表格");
+  });
+
+  // Hermes Memory
+  $("#memSearch").addEventListener("input", loadMemory);
+  $("#btnRefreshMemory").addEventListener("click", loadMemory);
+  $("#memKindPills").addEventListener("click", (e) => {
+    const p = e.target.closest("button[data-mkind]");
+    if (!p) return;
+    STATE.activeMemKind = p.dataset.mkind;
+    $$("#memKindPills button").forEach((b) => b.classList.toggle("active", b === p));
+    loadMemory();
+  });
+  $("#memoryList").addEventListener("click", async (e) => {
+    const rec = e.target.closest("button[data-recallmem]");
+    if (rec) {
+      $("#chatInput").value = `请基于海马斯历史记忆「${rec.dataset.recallmem}」继续优化设计并输出最新图纸或表格：`;
+      $("#chatInput").focus();
+      return;
+    }
+    const del = e.target.closest("button[data-delmem]");
+    if (del) {
+      await api(`/api/memory?id=${encodeURIComponent(del.dataset.delmem)}`, { method: "DELETE" });
+      loadMemory();
+      toast("已删除该记忆条目");
+    }
+  });
+
+  // Author, Online Version Check, Feedback & Custom CAD Path
+  $("#btnCheckUpdate").addEventListener("click", async () => {
+    $("#versionStatus").textContent = "正在联网查询 GitHub 最新发行版...";
+    const r = await api("/api/version-check");
+    if (r.ok) {
+      $("#versionStatus").textContent = `当前版本 ${r.current} · GitHub 最新版本 ${r.latest || r.current} (${r.title || "已同步"})`;
+    } else {
+      $("#versionStatus").textContent = r.message || "检查失败";
+    }
+  });
+  $("#btnOpenGithub").addEventListener("click", () => {
+    const u = "https://github.com/scalibnoca1977-pixel/HVACPro-CAD";
+    api("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: u }) });
+    window.open(u, "_blank");
+  });
+  $("#btnExportDiag").addEventListener("click", async () => {
+    const r = await api("/api/feedback/export-diag", { method: "POST" });
+    if (r.ok && r.download_url) {
+      window.open(r.download_url, "_blank");
+      toast(r.message);
+    }
+  });
+  $("#btnSubmitFeedback").addEventListener("click", async () => {
+    const typ = $("#fbType").value;
+    const title = encodeURIComponent(`[${typ}] ${$("#fbTitle").value.trim() || "GeekLab v7.0 用户反馈"}`);
+    const body = encodeURIComponent(`**反馈类别**: ${typ}\n**软件版本**: GeekLab 暖通社 v7.0.0\n\n**详细说明**:\n${$("#fbBody").value.trim() || "请补充具体问题或建议"}\n`);
+    const url = `https://github.com/scalibnoca1977-pixel/HVACPro-CAD/issues/new?title=${title}&body=${body}`;
+    await api("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+    window.open(url, "_blank");
+    toast("已打开 GitHub 一键反馈页面，也可直接扫码添加彭工微信");
+  });
+  $("#btnAddCustomCad").addEventListener("click", async () => {
+    const p = $("#customCadPath").value.trim();
+    const r = await api("/api/cads/add-custom", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ exe_path: p }),
+    });
+    if (!r.ok) return toast(r.error);
+    STATE.cads = r.cads || [];
+    renderCADs();
+    $("#customCadPath").value = "";
+    toast("已添加至顶部 CAD 启动下拉列表！");
+  });
+
+  // Resizable Split Divider + Ctrl+K shortcut
+  const splitter = $("#dragSplitter");
+  splitter.addEventListener("mousedown", () => {
+    const onMove = (ev) => {
+      const pct = Math.min(64, Math.max(30, (ev.clientX / window.innerWidth) * 100));
+      $("#paneLeft").style.width = pct + "%";
+    };
+    const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  });
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault(); openTab("toolbox"); $("#cmdSearch").focus();
+    }
+  });
+}
+
+async function init() {
+  const params = new URLSearchParams(location.search);
+  const savedTheme = params.get("theme") || (function () { try { return localStorage.getItem("geeklab_hub_theme"); } catch (_) { return ""; } })() || "light";
+  setTheme(savedTheme);
+  bindEvents();
+
+  const data = await api("/api/bootstrap");
+  STATE.commands = data.commands || [];
+  STATE.customTools = data.custom_tools || [];
+  STATE.calcSheets = data.calc_sheets || [];
+  STATE.cads = data.cads || [];
+  STATE.deepseek = data.deepseek || {};
+  STATE.blockGroups = data.block_groups || {};
+  STATE.blockTotal = data.block_total || 0;
+
+  renderCADs();
+  renderDeepSeekStatus();
+  renderToolbox();
+  renderCustomTools();
+  renderBlockPills();
+  renderCalcSheet();
+  loadMemory();
+
+  const initTab = params.get("tab");
+  if (initTab && ["toolbox", "custom", "blocks", "calc", "memory", "author"].includes(initTab)) {
+    openTab(initTab);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -673,7 +673,7 @@ func deepSeekToolDefinitions() []map[string]interface{} {
 			"type": "function",
 			"function": map[string]interface{}{
 				"name":        "insert_hvac_block",
-				"description": "从 GeekLab 629 份零错误 AutoCAD R2000 暖通图库中按关键词自动检索并插入真实设备图块（如 离心冷水机组、螺杆冷水机组、风冷热泵、方形冷却塔、圆形冷却塔、闭式冷却塔、卧式端吸离心水泵、双吸中开泵、立式管道泵、板式换热器、燃气锅炉、膨胀罐、分集水器、AHU、FCU、VRV、大金Daikin、散流器、防火阀等）。",
+				"description": "从 GeekLab 712 份零错误 AutoCAD R2000 暖通图库（含 181 份开利 Carrier/东芝开利/大金 Daikin/Titus 原厂实测图纸与 DIN EN ISO 10628 符号）中按关键词自动检索并插入真实设备图块（如 30RB冷机、离心冷水机组、螺杆冷水机组、风冷热泵、方形冷却塔、卧式端吸离心水泵、板式换热器、燃气锅炉、Titus VAV、AHU、FCU、大金VRV、散流器、防火阀等）。",
 				"parameters": map[string]interface{}{
 					"type": "object",
 					"properties": map[string]interface{}{
@@ -738,7 +738,7 @@ const deepSeekCADSystemPrompt = `你是 GeekLab 暖通社专业 CAD 智能设计
 你拥有真实双向读写 CAD 图纸的能力：
 1. 调用 inspect_cad_drawing 读取当前图纸的图层、坐标范围、已有文字、设备图块与闭合房间；
 2. 调用 hvac_engineering_calc 核算冷负荷、水量管径或风管尺寸；
-3. 调用 insert_hvac_block 从 629 份零错误 R2000 暖通图库插入真实冷水机组、冷却塔、循环水泵、板换、锅炉、分集水器、AHU、大金图块等；
+3. 调用 insert_hvac_block 从 712 份零错误 R2000 暖通图库（含开利/东芝/大金/Titus原厂图块）插入真实冷水机组、冷却塔、循环水泵、板换、锅炉、分集水器、AHU、VAV 等；
 4. 调用 draw_cad_elements 在 CAD 模型空间绘制房间边界(room)、双线风管(duct)、供回水管(pipe)、直线/矩形/圆与工程标注(text)，单位全部为毫米(mm)；
 5. 调用 run_hvac_command 触发 GeekLab 内置 227 项专业命令（如 DTDB、FJSB、STJC、PLDY）。
 
@@ -950,7 +950,7 @@ func (s *DeepSeekSession) RunDeepSeekCADAgent(ctx context.Context, userPrompt st
 					for _, blk := range payload.Blocks {
 						names = append(names, blk.Keyword)
 					}
-					emit("tool_call", fmt.Sprintf("insert_hvac_block(%s)", strings.Join(names, ", ")), "从 629 份 R2000 图库检索并插入 CAD...")
+					emit("tool_call", fmt.Sprintf("insert_hvac_block(%s)", strings.Join(names, ", ")), "从 712 份原厂与国标 R2000 图库检索并插入 CAD...")
 					idxPath := ""
 					if exec != nil {
 						idxPath = exec.LibraryIndexPath()

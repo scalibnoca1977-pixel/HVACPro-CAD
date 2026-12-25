@@ -1,9 +1,10 @@
 ;;; ============================================================================
 ;;; GeekLab HVAC Community CAD Plugin - Universal Entry Loader (Pure 7-bit ASCII)
-;;; Release: v6.1.0 (Apple HIG UI, 10 Modules, 227 Commands, DeepSeek CAD Agent)
+;;; Release: v7.0.0 (Hermes AI Agent, Apple HIG Hub, 10 Modules, 227 Commands)
+;;; Author: Peng Gong (Kairos) - GeekLab HVAC Open Community
 ;;; Compatible with: AutoCAD 2004-2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD, BricsCAD
 ;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules,
-;;; loads native menu/toolbar, and launches the persistent dockable side panel.
+;;; loads native menu/toolbar, user AI plugins, and launches persistent side panel.
 ;;; ============================================================================
 
 (defun hvac:normalize-dir (path / len ch res i c)
@@ -211,6 +212,31 @@
   )
 )
 
+(defun hvac:resolve-hub-exe (/ arch h64 h86 hbat)
+  (setq arch (getenv "PROCESSOR_ARCHITECTURE"))
+  (setq h64 (strcat *hvac-root* "hub/GeekLab_HVAC_Hub_x64.exe"))
+  (setq h86 (strcat *hvac-root* "hub/GeekLab_HVAC_Hub_x86.exe"))
+  (setq hbat (strcat *hvac-root* "hub/launch_hub.bat"))
+  (cond
+    ((and arch (= (strcase arch) "X86") (findfile h86)) (findfile h86))
+    ((findfile h64) (findfile h64))
+    ((findfile h86) (findfile h86))
+    ((findfile hbat) (findfile hbat))
+    (T nil)
+  )
+)
+
+(defun hvac:launch-hub (/ exe)
+  (setq exe (hvac:resolve-hub-exe))
+  (if exe
+    (progn
+      (startapp exe)
+      T
+    )
+    nil
+  )
+)
+
 (defun hvac:try-load-menu (/ mnu old-fd old-cmd cmd-act)
   ;; Never invoke synchronous (command "_.MENULOAD") while CAD is busy in startup/another command
   (setq cmd-act (getvar "CMDACTIVE"))
@@ -242,7 +268,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "6.1.0")
+  (setq *hvac-version* "7.0.0")
   (setq modules
     (list
       "00_compat.lsp"

@@ -103,10 +103,10 @@
 
 (defun hvac:print-banner (mod-cnt enc)
   (princ "\n========================================================================")
-  (princ (strcat "\n  GeekLab 暖通社 CAD智能设计辅助插件 v" *hvac-version* " 已就绪 (" (itoa mod-cnt) "模块 | " (itoa (hvac:catalog-count)) "项命令 | " (strcase enc) ")"))
-  (princ (strcat "\n  比例 1:" (itoa (fix *hvac-scale*)) " | 侧边拖窗: HVPANEL | AI助手: HVAI | 功能总览: HV | 自检: HVDIAG"))
+  (princ (strcat "\n  GeekLab 暖通社 CAD智能设计辅助插件 v" *hvac-version* " [作者: 彭工] (" (itoa mod-cnt) "模块 | " (itoa (hvac:catalog-count)) "项命令 | " (strcase enc) ")"))
+  (princ (strcat "\n  比例 1:" (itoa (fix *hvac-scale*)) " | 宽屏Hermes AI中心: DSCFG | 侧边拖窗: HVPANEL | 总览: HV | 自检: HVDIAG"))
   (princ "\n  十大核心: DTDB(底图对比) FJSB(房间面积) EXGX(Excel联动) STJC(智能审图) PLDY(批量PDF)")
-  (princ "\n  暖通专长: FD/SG(风水管) BHCP/BHJC(重排查重) HXTU/HXSTUDIO(焓湿图) HVBLK(共享图库)")
+  (princ "\n  暖通专长: FD/SG(风水管) DSDRAW(AI画图) HXTU/HXSTUDIO(焓湿图) HVBLK(712原厂与国标图库)")
   (princ "\n========================================================================")
   (princ)
 )

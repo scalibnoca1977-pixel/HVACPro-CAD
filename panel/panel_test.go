@@ -121,13 +121,13 @@ func TestComputeDockedRect(t *testing.T) {
 	st := DefaultPanelState()
 	st.DockMode = DockLeft
 	r := ComputeDockedRect(cad, work, st, 1.0)
-	if r.Left != 8 || r.Width() != 312 || r.Top != 138 || r.Bottom != 986 {
+	if r.Left != 8 || r.Width() != 380 || r.Top != 138 || r.Bottom != 986 {
 		t.Fatalf("unexpected left-docked rect: %+v", r)
 	}
 
 	st.DockMode = DockRight
 	r = ComputeDockedRect(cad, work, st, 1.0)
-	if r.Right != 1910 || r.Width() != 312 {
+	if r.Right != 1910 || r.Width() != 380 {
 		t.Fatalf("unexpected right-docked rect: %+v", r)
 	}
 

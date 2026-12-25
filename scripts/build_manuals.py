@@ -115,20 +115,20 @@ MODULE_WORKFLOWS = [
      "建议流程：通用编辑采用 PLDQ 对齐、PLPJ 等距排列、XDDK 交叉避让打断、XJCC 分层统计管线长度；暖通专业采用 FD 双线风管、SG 多管并行水管与 FGBD/SGBD 标高标注。"),
     ("03 智能文字与标注", "消除手工改字、逐一重编号、累加风量冷量与人工排查错别字的重复劳动。",
      "建议流程：BHCP 框选设备按从左到右、从上到下重新排序 → BHJC 检查重号与跳号 → WZCT 自动检出暖通错别字与废止国标（如 GB50019-2003）→ SZQH/SZYS 图中数字批量求和运算。"),
-    ("04 智能图块与 629 份零错误图库", "v6.0 全面升级为 ezdxf 零审计错误 R2000 图库，彻底消除旧版 R12 缺 DASHED 线型报错。",
-     "建议流程：使用 HVBLK / BKSS 检索插入离心/螺杆/风冷冷机、方/圆/闭式冷却塔、端吸/双吸/立式水泵、板换、锅炉、分集水器及 98 份大金原厂与 DIN10628 符号；通过 BKGL 管理四级共享图库。"),
+    ("04 智能图块与 712 份原厂零错图库", "v7.0 扩充至 712 份 ezdxf 零错误 R2000 图库（含 181 份开利/东芝/大金/Titus 原厂与 ISO 符号），并生成全量 SVG 矢量预览。",
+     "建议流程：在桌面中心【厂家图库】按厂家分区视觉浏览并一键插入 CAD，或在 CAD 内运行 HVBLK / BKSS 检索插入，通过 BKGL 管理四级共享图库。"),
     ("05 房间识别与面积负荷统计", "打通建筑平面图与冷热负荷、新风量及换气次数估算的数据闭环。",
      "建议流程：执行 FJSB 框选闭合房间边界与房间名文字 → 射线法精准归属面积与体积并按 GB 50736 匹配负荷指标 → 自动绘制国标三线表并同步导出 Excel CSV。"),
-    ("06 CAD 与 Excel 双向联动", "基于 AutoCAD 实体唯一句柄（HANDLE）实现零错位往返数据更新。",
-     "建议流程：WZDC 导出带 HANDLE 文字表 → 在 Excel 批量修改数十台设备型号、风量与冷量 → EXCY 预览差异 → EXGX 按 HANDLE 原位精准回写，全程支持单步 UNDO。"),
+    ("06 CAD 与 Excel 双向联动", "基于 AutoCAD 实体唯一句柄（HANDLE）实现零错位往返数据更新，并支持实时公式 Excel 输出。",
+     "建议流程：WZDC 导出带 HANDLE 文字表 → 在 Excel 修改参数 → EXCY 预览差异 → EXGX 原位回写；或在桌面中心【计算与表格】直接在线编辑并一键导出带 =SUM() 公式的 .xlsx 工作簿。"),
     ("07 暖通专业计算工具与联动工作站", "覆盖湿空气焓湿、风/水最不利环路水力、防排烟、留洞提资、保温防结露与节能回收。",
      "建议流程：CAD 内随时调用 FGYL（风管最不利环路书）、SGYL（水泵扬程计算书）、FGLD（穿墙留洞提资）、FKXH（散流器选型）、PYFQ（防烟分区校核）以及视觉联动的 HXSTUDIO 工作站。"),
     ("08 智能图纸校核", "正式提资、施工图自校与设计院院审前的 11 项自动化综合体检防线。",
      "建议流程：运行 STJC 排查重号、叠字、旧项目名残留、未闭合区、废止规范与 FGPZ 管综平面碰撞 → 输入 STDW 键入问题序号秒级居中缩放定位销项。"),
     ("09 批量打印与出图交付", "自动识别多尺寸图框、统一更新图签并按规范图号图名批量输出 PDF/DWG。",
      "建议流程：先用 TQXG 一键更新全图设计日期与版次 → PLDY 混合尺寸图框自动批量打印 PDF → TZML 生成标准图纸目录表与 Excel → TZCF 按图框拆分为单张独立 DWG。"),
-    ("10 DeepSeek 双向闭环 AI 绘图与系统管理", "v6.0 核心突破：支持 DeepSeek API（deepseek-chat / deepseek-reasoner）双向读写 CAD 图纸。",
-     "建议流程：在 Claude 暗炭灰终端输入 /key sk-你的密钥 即可启用；输入 /scan 或 DSREAD 扫描当前图纸反馈 API，或直接在 CAD 命令行输入 DSDRAW 下达自然语言绘图指令，所有落图包裹于单步 UNDO 并回传实体句柄。"),
+    ("10 Hermes 海马斯 AI Agent 与系统管理", "v7.0 核心跨越：集成 DeepSeek 官方 3 步开通充值、12 工具自主代理、AI 自创 CAD 插件与本地记忆库。",
+     "建议流程：在桌面中心点击「配置 DeepSeek / 官网充值」完成密钥配置，即可一句话要求 Hermes 强制接管 CAD 读图落图、编写纯 AutoLISP 插件挂入自定义工具箱、导出 Excel/方案/原理图并自动存入本地 MEMORY.md。"),
 ]
 
 
@@ -347,13 +347,13 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>GeekLab 暖通社 CAD 智能设计辅助系统（v6.0.0）工程技术白皮书与使用说明书</title>
+<title>GeekLab 暖通社 Hermes 暖通 AI Agent 桌面平台（v7.0.0 · 作者：彭工）工程技术白皮书与使用说明书</title>
 <style>
   @page {{
     size: A4 portrait;
     margin: 22mm 19mm 21mm 19mm;
     @top-left {{
-      content: "GeekLab 暖通社工程技术白皮书  ·  v6.1.0";
+      content: "GeekLab 暖通社工程技术白皮书  ·  v7.0.0 · 作者：彭工";
       font-family: "Noto Serif CJK SC", serif;
       font-size: 7.8pt;
       color: #6E6E6E;
@@ -362,7 +362,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
       margin-bottom: 4mm;
     }}
     @top-right {{
-      content: "HVAC CAD Architecture · Apple HIG & DeepSeek";
+      content: "Hermes HVAC AI Agent · Apple HIG & DeepSeek";
       font-family: "Noto Serif CJK SC", Georgia, serif;
       font-style: italic;
       font-size: 7.8pt;
@@ -635,133 +635,135 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <!-- ==================== PAGE 1: ACADEMIC PAPER HEADER & ABSTRACT ==================== -->
 <div class="journal-head">
-  <span>GeekLab 暖通社工程技术白皮书  ·  技术报告号 GL-HVAC-2026-V6.1</span>
-  <span>2026 年 12 月  ·  开源版本 v6.1.0</span>
+  <span>GeekLab 暖通社工程技术白皮书  ·  技术报告号 GL-HVAC-2026-V7.0</span>
+  <span>2026 年 12 月  ·  开源版本 v7.0.0 · 作者：彭工</span>
 </div>
 
-<div class="paper-title">GeekLab 暖通社智能暖通 CAD 辅助设计系统（v6.1）：<br>Apple HIG 界面规范、R2000 零错图库与 DeepSeek 双向绘图</div>
-<div class="paper-title-en">System Architecture, Apple Human Interface Guidelines UI System, Audited R2000 HVAC Block Library, and Bidirectional DeepSeek API–CAD Drawing Protocol (v6.1.0)</div>
-<div class="paper-authors">GeekLab 暖通社工程技术研发组</div>
-<div class="paper-affil">开源暖通设计软件共创社区 · 代码仓库：https://github.com/scalibnoca1977-pixel/HVACPro-CAD</div>
+<div class="paper-title">GeekLab 暖通社 Hermes（海马斯）暖通 AI Agent 桌面平台（v7.0）：<br>自主 CAD 接管、AI 自创插件、712 份原厂图库与独立安装包</div>
+<div class="paper-title-en">GeekLab HVAC v7.0: Hermes-Class Autonomous HVAC AI Agent Desktop Hub, Self-Generating AutoLISP Plugins, 712 Audited Manufacturer &amp; GB R2000 CAD Blocks, and Multi-CAD Force-Takeover Installer</div>
+<div class="paper-authors">作者：彭工（Kairos · 广东广州） · GeekLab 暖通社开源共创社区</div>
+<div class="paper-affil">代码仓库：https://github.com/scalibnoca1977-pixel/HVACPro-CAD · 欢迎扫码添加彭工微信交流与反馈</div>
 
 <div class="abstract-box">
-  <p><span class="lbl">摘　要：</span>针对建筑设计院、机电工程公司与暖通工程师在 AutoCAD、中望 CAD 及浩辰 CAD 平台日常施工图设计中普遍存在的底图整理繁琐、设备图块插入报错、手工编号校核耗时、界面视觉割裂及缺乏原生大模型闭环绘图能力等工程痛点，本文系统阐述了 GeekLab 暖通社智能设计辅助插件 v6.1.0 的软件架构与关键工程实现。系统由 25 个零 ActiveX 依赖的纯标准 AutoLISP 核心模块（覆盖十大专业模块共 {total_cmds} 项独立 CAD 命令）、遵循 <strong>Apple Human Interface Guidelines（Apple Design Skill）</strong> 的原生 Windows 异步防卡死侧边拖窗、以及采用 Liquid Glass 毛玻璃导航与分组圆角卡片的联动式焓湿图与压焓图工作站三部分构成。全部 629 份暖通图库与详图均严格通过 <code>ezdxf.audit() == 0</code> 校验（含 98 份大金原厂与 DIN EN ISO 10628 国际实测图块），同时内建基于 DeepSeek API（<code>deepseek-chat</code> / <code>deepseek-reasoner</code>）的 5 工具双向闭环 CAD 协议（<code>HVAISCAN</code> / <code>HVAIRUN</code> / <code>DSDRAW</code>）。经新一轮覆盖全 10 大模块、全 629 图块、WCAG ≥ 4.5:1 对比度与实时工作站 API 的端到端自动化功能测试验证，系统各项核心指标均达到设计院工程实用要求。</p>
-  <p><span class="lbl">关键词：</span>暖通空调（HVAC）；CAD 辅助设计；Apple HIG 界面规范；AutoCAD R2000 DXF；DeepSeek API；双向闭环绘图；湿空气焓湿图</p>
+  <p><span class="lbl">摘　要：</span>针对建筑设计院、机电工程公司与暖通工程师在 AutoCAD、中望 CAD 及浩辰 CAD 平台日常施工图设计中存在的底图整理繁琐、缺乏真实厂家 CAD 图块、自定义工具开发门槛高、多版本 CAD 挂载不便及传统插件难以胜任全流程自主作业等痛点，本文系统阐述了由<strong>彭工</strong>主导研发的 <strong>GeekLab 暖通社 v7.0.0（Hermes 海马斯暖通 AI Agent 平台）</strong>的总体架构与工程实现。系统以遵循官方 <strong>Apple Human Interface Guidelines</strong> 的宽屏双栏桌面中心（<code>GeekLab_HVAC_Hub_x64/x86.exe</code>）与免管理员权限 Windows 独立安装包（<code>GeekLab_HVAC_v7.0.0_Setup.exe</code>）为统一入口，支持自动扫描本机全部 CAD 版本一键启动与强制接管画图；内置参考开源 <code>NousResearch/hermes-agent</code> 理念设计的 12 工具自主 ReAct 引擎，提供 <strong>DeepSeek 开放平台 3 步登录与一键充值向导</strong>、一句话 AI 自动编写纯标准 AutoLISP 插件并挂入自定义图标工具箱、带实时 <code>=SUM()</code> 公式的 OpenXML Excel 计算表生成、设计方案与矢量原理图输出，以及基于本地 <code>MEMORY.md</code> 的持久化记忆搜索。图库规模扩充至 <strong>712 份零错 AutoCAD R2000 DXF</strong>（含直接采自开利 Carrier、东芝开利、大金 Daikin、Titus 官网与 DIN EN ISO 10628 的 <strong>181 份原厂实测图纸</strong>，全部生成真实矢量 SVG 缩略图）。经 23 项 Go 与 43 项 Python 自动化测试及真实 LibreCAD 实机出图验证，系统各项指标全面达标。</p>
+  <p><span class="lbl">关键词：</span>暖通空调（HVAC）；Hermes AI Agent；DeepSeek API；自动生成 CAD 插件；强制接管画图；原厂 R2000 图库；Apple HIG；独立安装包</p>
 </div>
 
 <div class="meta-strip">
-  <div><strong>25 模块 · {total_cmds} 命令</strong><span>纯标准 AutoLISP · 全版本适配</span></div>
-  <div><strong>629 份 R2000 图库</strong><span>0 审计错误 · 含 98 份原厂/ISO块</span></div>
-  <div><strong>Apple HIG 联动界面</strong><span>浅/深双外观 · WCAG ≥ 4.5:1</span></div>
-  <div><strong>DeepSeek 双向闭环</strong><span>实时读图 JSON ↔ 单步 UNDO 落图</span></div>
+  <div><strong>Hermes 海马斯 AI</strong><span>12 工具自主代理 · 本地记忆库</span></div>
+  <div><strong>712 份 R2000 图库</strong><span>181 原厂实测 + 712 SVG 预览</span></div>
+  <div><strong>独立 .exe 安装包</strong><span>扫描本机全部 CAD · 强制接管</span></div>
+  <div><strong>25 模块 · {total_cmds} 命令</strong><span>零 vl-* 纯 AutoLISP · 作者彭工</span></div>
 </div>
 
 <div class="toc-box">
   <div class="toc-title">本文内容结构（Table of Contents）</div>
   <div class="toc-grid">
-    <div><span>1　引言、工程痛点与 v6.1 底层缺陷根因修复</span><span>§1</span></div>
+    <div><span>1　引言、v7.0 重大架构演进与工程实测矩阵</span><span>§1</span></div>
     <div><span>5　真实开源 CAD 图纸 6 大端到端定量实测</span><span>§5</span></div>
-    <div><span>2　系统架构、全版本部署与 Apple HIG 界面设计</span><span>§2</span></div>
-    <div><span>6　十大核心模块实战工作流与全功能测试矩阵</span><span>§6</span></div>
-    <div><span>3　R2000 图库标准化与 629 份暖通图块审计</span><span>§3</span></div>
-    <div><span>7　{total_charts} 份国际权威图集目录与联动计算工作站</span><span>§7</span></div>
-    <div><span>4　DeepSeek API 双向闭环 CAD 读图画图协议</span><span>§4</span></div>
+    <div><span>2　独立 .exe 安装包、多 CAD 接管与宽屏 Apple UI</span><span>§2</span></div>
+    <div><span>6　十大核心模块实战工作流与全功能验证</span><span>§6</span></div>
+    <div><span>3　712 份原厂与国标 R2000 视觉图库审计</span><span>§3</span></div>
+    <div><span>7　{total_charts} 份国际权威图集与联动焓湿工作站</span><span>§7</span></div>
+    <div><span>4　Hermes 海马斯 AI Agent、DeepSeek 指南与作者</span><span>§4</span></div>
     <div><span>8　附录：全部 {total_cmds} 项命令索引与参考文献</span><span>§8</span></div>
   </div>
 </div>
 
 <!-- ==================== SECTION 1: INTRODUCTION & ROOT-CAUSE FIXES ==================== -->
-<h2 class="page-break">1　引言、工程痛点与 v6.1 底层缺陷根因修复</h2>
-<p>建筑暖通空调（HVAC）施工图设计具有专业规范密集（GB 50736、GB 50243、GB 51251、GB 50981）、跨专业底图变更频繁、热湿与水力计算迭代多以及出图校审工作量大等显著特征。尽管国内外已存在多款传统商业 CAD 插件，但在多版本 AutoCAD（2004–2027+、LT 2024+）及国产中望/浩辰 CAD 混合部署场景下，仍普遍存在加密狗限制、旧版 ANSI/GBK 编码乱码、图块插入异常、桌面界面风格割裂及缺乏现代 AI 大模型双向交互等问题。</p>
-<p>GeekLab 暖通社 v6.1.0 在 v6.0.0 根治 DXF 插入故障、扩充 629 份零错 R2000 图库与构建 DeepSeek 双向闭环画图的基础上，严格引入 GitHub 开源 <strong>Apple Design Skill（<code>dickwu/apple-design-skill</code> + <code>bowen31337/apple-design</code>）</strong> 官方 Apple HIG 语义配色、Liquid Glass 导航材质、Apple 分段控制器与 WCAG ≥ 4.5:1 对比度校验体系，并完成覆盖全部 10 大模块与全量工作站接口的新一轮自动化功能验证（表 1）。</p>
+<h2 class="page-break">1　引言、v7.0 重大架构演进与工程实测矩阵</h2>
+<p>建筑暖通空调（HVAC）施工图设计具有专业规范密集（GB 50736、GB 50243、GB 51251、GB 50981）、跨专业底图变更频繁、热湿与水力计算迭代多以及出图校审工作量大等显著特征。传统 CAD 插件往往仅提供静态命令菜单，需要设计师手工切换窗口、记忆枯燥命令编号、四处搜集设备厂家图纸并反复手工整理计算表格。</p>
+<p><strong>GeekLab 暖通社 v7.0.0</strong>（作者：彭工）在继承前代 25 个纯标准 AutoLISP 核心模块与 227 项高频暖通命令的基础上，正式向<strong>「Hermes（海马斯）自主暖通 AI Agent 桌面平台」</strong>跃迁：既保留全版本 CAD 零依赖兼容性，又提供开箱即用的 Windows <code>.exe</code> 独立安装与多 CAD 启动中心、宽屏双栏 Apple HIG 图标工作台、AI 自主编程生成自定义插件、181 份国际一线厂家原厂 2D DXF 视觉图库以及本地可检索的持久化记忆系统（表 1）。</p>
 
-<p class="table-caption">表 1　v6.1.0 关键工程重构与实测验证矩阵</p>
+<p class="table-caption">表 1　GeekLab 暖通社 v7.0.0 核心重大升级与自动化实测验证矩阵</p>
 <table class="acad-table">
-  <thead><tr><th style="width:19%;">工程问题域</th><th style="width:36%;">历史缺陷与实测故障根因</th><th>v6.1.0 工程重构与验证结果</th></tr></thead>
+  <thead><tr><th style="width:20%;">核心升级域</th><th style="width:36%;">传统插件痛点与设计院实际诉求</th><th>v7.0.0 工程实现与实测验证结果</th></tr></thead>
   <tbody>
-    <tr><td><strong>DXF 插入报错</strong><br>（未定义线型 DASHED）</td><td>早期 R12（<code>AC1009</code>）手写导出器在 <code>LAYER</code> 表中引用了 <code>DASHED</code>/<code>DASHDOT</code> 却未输出 <code>LTYPE</code> 表，且在 R12 中混用了非法 <code>LWPOLYLINE</code> 实体与 <code>$INSUNITS</code> 变量，触发 AutoCAD 放弃图形并泄露 <code>1.000000</code> 比例参数。</td><td>图库全面升级为 <code>ezdxf</code> 驱动的严格 AutoCAD R2000（<code>AC1015</code>）标准；Studio 导出器升级为含完整 <code>LTYPE/LAYER</code> 表的纯 <code>LINE/CIRCLE/TEXT</code> 严格 R12；<code>16_details_blocks.lsp</code> 优先识别绝对路径、检测重名块并在异常时清空 <code>CMDACTIVE</code>。全量 629 份图块审计错误数为 <strong>0</strong>。</td></tr>
-    <tr><td><strong>侧边拖窗防卡死</strong><br>（异步 Win32 架构）</td><td>Go 协程调度迁移 Win32 消息循环线程、定时器重复注册 <code>EnumWindows</code> 回调以及主线程同步 <code>SendMessageTimeout</code> 易引发启动卡死。</td><td>主入口 <code>runtime.LockOSThread()</code> 永久绑定 OS 线程；全局静态单回调 <code>enumWinCB</code> 零泄漏；全部 CAD 命令派发改为独立异步 Goroutine + <code>atomic.Bool</code> 防重入；<code>WM_ENTERSIZEMOVE</code> 拖动保护。</td></tr>
-    <tr><td><strong>Apple HIG 官方 UI</strong><br>（侧边拖窗与工作站）</td><td>旧版界面缺少统一的系统级语义层级、圆角规范与对比度数学校验，侧边拖窗与焓湿图工作站视觉层次不够纯粹。</td><td>全面引入 <strong>Apple Design Skill</strong> 官方 HIG 语义 Token（浅色 <code>#F2F2F7</code>/<code>#FFFFFF</code>/<code>#0071EC</code>，深色 <code>#141416</code>/<code>#1C1C1E</code>/<code>#0974DF</code>）、Liquid Glass 悬浮毛玻璃工具条（仅限导航层，内容区零模糊）、Apple 分段控制器与同心圆角分组卡片，36 组文字对比度全量 ≥ 4.5:1。</td></tr>
-    <tr><td><strong>DeepSeek 双向闭环</strong><br>（读图 + 自动落图）</td><td>早期 AI 助手仅支持关键词路由到既有命令，无法读取当前图纸图层/文字/房间，也无法接入 DeepSeek API 自主绘制暖通设备与管线。</td><td>通过 <code>24_deepseek_cad_agent.lsp</code> 与 <code>panel/deepseek.go</code> 的 5 工具协议，实现 <code>HVAISCAN</code> 实景读图 → DeepSeek 推理选型 → <code>HVAIRUN</code> 单步 UNDO 落图 → 实体句柄 JSON 回传的完整闭环。</td></tr>
+    <tr><td><strong>Windows 独立 .exe 安装与多 CAD 扫描</strong></td><td>手动拷贝 <code>.bundle</code> 或配置信任路径门槛高；设计院电脑常并存多个 AutoCAD、中望或浩辰版本。</td><td>新增 NSIS Unicode 免管理员权限独立安装包 <code>GeekLab_HVAC_v7.0.0_Setup.exe</code> 与桌面中心 <code>GeekLab_HVAC_Hub_x64/x86.exe</code>，自动注册 <code>ApplicationPlugins</code>，扫描本机全部 CAD 一键挂载启动并支持强制接管画图。</td></tr>
+    <tr><td><strong>Hermes 海马斯 AI Agent 与自创插件</strong></td><td>普通 AI 聊天框只能答疑，无法读写图纸、无法记住历史项目，也不能按需扩充自定义 CAD 工具。</td><td>参考 <code>NousResearch/hermes-agent</code> 架构内置 12 工具 ReAct 引擎与 <strong>DeepSeek 官网 3 步登录/充值向导</strong>；AI 可直接编写纯 AutoLISP 插件经括号/安全校验后挂入右侧自定义图标工具箱，导出含 <code>=SUM()</code> 公式的真 <code>.xlsx</code> 计算表，并自动归档至本地 <code>MEMORY.md</code> 支持关键词检索。</td></tr>
+    <tr><td><strong>宽屏双栏 Apple HIG 视觉图标工作台</strong></td><td>纯文字 12345 列表视觉冗杂、查找效率低；窄拖窗难以同时承载 AI 对话与多维工具管理。</td><td>打造可自由拖动的 <code>1420×880</code> 双栏桌面平台（左：Hermes 终端 + 侧边 AI 快算；右：3×2 暖通彩色图标快绘 + 分区图标卡片 + 自定义插件 + 厂家图库 + 可配置计算表 + 记忆 + 作者反馈），同步将 CAD 侧边拖窗加宽至 <code>380px</code>，浅/深双外观全量通过 WCAG ≥ 4.5:1 校验。</td></tr>
+    <tr><td><strong>712 份原厂与国标 R2000 视觉图库</strong></td><td>自绘简笔画图块缺乏厂家真实尺寸与接口细节，且纯下拉列表无法直观预览图块外观。</td><td>直接采集并审计转换 <strong>181 份真实原厂/ISO 标准图纸</strong>（开利 30RB 冷机/RTU、东芝开利、大金原厂、Titus VAV 末端、DIN EN ISO 10628 与开源管件），总计 <strong>712 份零错 R2000 DXF</strong>（<code>ezdxf.audit()==0</code>）并全部生成真实矢量 SVG 预览卡片。</td></tr>
   </tbody>
 </table>
 
-<!-- ==================== SECTION 2: ARCHITECTURE & LINKED UI ==================== -->
-<h2>2　系统分层架构、全版本部署与 Apple HIG 联动界面设计</h2>
-<p>系统采用三层松耦合架构：（1）<strong>纯标准 AutoLISP 核心执行层</strong>（25 个核心模块，零 <code>vl-*</code>/ActiveX 依赖，构建时同步输出 UTF-8 与零 <code>0x5C</code> 尾字节风险的 GBK 双编码副本，入口引导器 <code>HVACPro.lsp</code> 采用纯 7-bit ASCII 编码并依据 <code>LISPSYS</code> 系统变量自动路由）；（2）<strong>原生 Go Win32 侧边拖窗与 DeepSeek 双向代理层</strong>（<code>HVACDockPanel_x64/x86.exe</code>，零外部运行时依赖，内嵌本地 <code>127.0.0.1</code> HTTP 同步桥）；（3）<strong>独立离线热湿计算与图表工作站层</strong>（<code>HVACPro_Studio_x64/x86.exe</code>，内嵌 ASHRAE Hyland-Wexler 求解器与 Apple HIG 双外观 Canvas 高精度绘图引擎）。</p>
+<!-- ==================== SECTION 2: ARCHITECTURE & WIDE APPLE HIG HUB ==================== -->
+<h2>2　独立 .exe 安装包、多 CAD 强制接管与宽屏 Apple HIG 界面</h2>
+<p>系统采用四层松耦合架构：（1）<strong>独立 Windows 安装与桌面中心层</strong>（<code>GeekLab_HVAC_v7.0.0_Setup.exe</code> 与 <code>GeekLab_HVAC_Hub_x64/x86.exe</code>，纯 Go 静态编译零外部运行时依赖，自动调用系统 Edge/Chrome App 模式呈现 <code>1420×880</code> 独立无边框应用窗口）；（2）<strong>原生 Win32 宽屏侧边拖窗层</strong>（<code>HVACDockPanel_x64/x86.exe</code>，默认宽度升级至 <code>380px</code>，底部直达 <code>Hermes 中心</code> / <code>焓湿工作站</code> / <code>712 原厂库</code> / <code>说明书</code>）；（3）<strong>25 模块纯标准 AutoLISP 核心层</strong>（零 <code>vl-*</code>/ActiveX、UTF-8/GBK 自动双编码、纯 7-bit ASCII 入口引导器）；（4）<strong>联动式焓湿图与压焓图工作站层</strong>（<code>HVACPro_Studio_x64/x86.exe</code>）。</p>
 
-<p class="table-caption">表 2　全版本 CAD 平台适配与部署方式矩阵</p>
+<p class="table-caption">表 2　全版本 CAD 平台适配与安装启动方式矩阵</p>
 <table class="acad-table">
-  <thead><tr><th style="width:24%;">目标 CAD 平台</th><th style="width:20%;">推荐部署方式</th><th>部署机制与兼容性说明</th></tr></thead>
+  <thead><tr><th style="width:24%;">目标 CAD 平台</th><th style="width:22%;">推荐安装与启动方式</th><th>部署机制与强制接管说明</th></tr></thead>
   <tbody>
-    <tr><td><strong>AutoCAD 2012–2027+<br>AutoCAD LT 2024+</strong></td><td>双击 <code>一键安装.bat</code></td><td>免管理员权限部署 <code>HVACPro.bundle</code> 至 <code>%APPDATA%\\Autodesk\\ApplicationPlugins\\</code>，按 <code>PackageContents.xml</code> 在 <code>SeriesMin="R18.2"</code> 及以上所有未来版本自动加载 25 模块与侧边拖窗。</td></tr>
-    <tr><td><strong>AutoCAD 2004–2011<br>中望 / 浩辰 / BricsCAD</strong></td><td>拖入 <code>拖入CAD安装.lsp</code></td><td>纯 7-bit ASCII 拖拽安装器自动识别 ANSI/GBK 与 Unicode/UTF-8 引擎，自动写入 <code>acaddoc.lsp</code> 实现每次打开图纸静默加载。</td></tr>
-    <tr><td><strong>原生工具选项板</strong></td><td><code>CTRL+3</code> 导入 <code>.xtp</code></td><td>导入根目录 <code>GeekLab暖通社_工具选项板.xtp</code>，即刻获得 71 个常用原生 CAD 面板按钮。</td></tr>
+    <tr><td><strong>全部 Windows 用户<br>（首选推荐）</strong></td><td>运行 <code>GeekLab_HVAC_v7.0.0_Setup.exe</code></td><td>中文向导免管理员权限安装至 <code>%LOCALAPPDATA%\\GeekLabHVAC</code>，自动同步 <code>HVACPro.bundle</code> 至 Autodesk 自动加载目录，创建桌面快捷方式并立即启动 Hermes 桌面中心扫描本机全部 CAD。</td></tr>
+    <tr><td><strong>AutoCAD 2012–2027+<br>AutoCAD LT 2024+</strong></td><td>桌面中心一键启动 或 <code>一键安装.bat</code></td><td>支持在桌面中心顶部下拉框选择任意已安装 AutoCAD 版本一键附带启动脚本启动，或通过 <code>WM_COPYDATA</code> 自动热加载 <code>HVACPro.lsp</code> 强制接管当前已打开的 CAD 窗口。</td></tr>
+    <tr><td><strong>AutoCAD 2004–2011<br>中望 / 浩辰 / BricsCAD</strong></td><td>拖入 <code>拖入CAD安装.lsp</code> 或桌面中心手动添加路径</td><td>纯 7-bit ASCII 拖拽安装器自动识别 ANSI/GBK 与 Unicode 引擎；绿色便携版 CAD 可在桌面中心【作者与反馈】页面粘贴主程序路径加入一键启动列表。</td></tr>
   </tbody>
 </table>
 
-<p>在视觉交互层面，v6.1.0 严格遵循 <strong>Apple Human Interface Guidelines（<code>materials.md</code> / <code>buttons.md</code> / <code>segmented-controls.md</code> / <code>typography.md</code>）</strong>：内容层采用清晰的分组圆角不透明卡片（浅色 <code>#F2F2F7</code> 基底 + <code>#FFFFFF</code> 卡片；深色 <code>#141416</code> 基底 + <code>#1C1C1E</code> 卡片），Liquid Glass 磨砂毛玻璃材质（<code>backdrop-filter: blur(24px) saturate(180%)</code> + 顶部高光描边）仅用于悬浮工具栏与导航层；每页严格限制 1 个 Prominent 系统蓝主操作按钮（<code>#0071EC</code> / <code>#0974DF</code>），其余采用 Tinted 与 Plain 次级层级。侧边拖窗与工作站通过 <code>%APPDATA%\\GeekLabHVAC\\ui_state.json</code> 与本地 <code>/api/ui-sync</code> 实时同步浅/深外观并支持一键直插当前 CAD 图纸（图 1）。</p>
+<p>宽屏桌面中心严格遵循官方 <strong>Apple Human Interface Guidelines</strong> 双层材质体系：仅顶部 Liquid Glass 导航栏使用 <code>backdrop-filter: blur(24px) saturate(180%)</code>，左右双栏及全部功能卡片采用不透明高对比分组圆角表面，彻底告别丑陋的 12345 纯文字菜单，代之以定制暖通彩色矢量快绘磁贴与 Lucide 线性图标分区卡片（图 1）。</p>
 
 <figure class="acad-fig">
   <div class="dual-img">
-    <img src="{img_base}studio_v6_light.png" alt="Apple HIG Studio Light Mode">
-    <img src="{img_base}studio_v6_dark.png" alt="Apple HIG Studio Dark Mode">
+    <img src="{img_base}hub_v7_light.png" alt="GeekLab v7.0 Hermes Desktop Hub Light Mode">
+    <img src="{img_base}hub_v7_dark.png" alt="GeekLab v7.0 Hermes Desktop Hub Dark Mode">
   </div>
-  <figcaption>图 {f_studio}　GeekLab v6.1 Apple HIG 风格联动式焓湿图与工程计算工作站实景对比（左：Apple HIG 浅色外观；右：Apple HIG 深色外观，Liquid Glass 顶栏 + Apple 分段控制器 + 一键直插 CAD）</figcaption>
+  <figcaption>图 {f_studio}　GeekLab 暖通社 v7.0 Hermes 海马斯宽屏双栏桌面中心实拍对比（左：Apple HIG 浅色外观；右：Apple HIG 深色外观 — 左侧 Hermes AI 终端 + 右侧彩色图标工具箱与多 CAD 扫描栏）</figcaption>
 </figure>
 
-<!-- ==================== SECTION 3: 629 AUDITED R2000 BLOCKS ==================== -->
-<h2>3　AutoCAD R2000 图库标准化与 629 份暖通图块审计</h2>
-<p>为彻底解决历史版本在真实 Windows AutoCAD 中插入 DXF 图块时出现的 <code>未定义的线型 DASHED</code> 错误，图块生成器 <code>scripts/generate_dxf_library.py</code> 全面采用 <code>ezdxf.new("R2000", setup=True)</code> 构建，显式注册 <code>CONTINUOUS</code>、<code>DASHED</code>、<code>DASHDOT</code>、<code>CENTER</code>、<code>HIDDEN</code> 完整线型表与国标暖通图层表，设定公制毫米单位 <code>$INSUNITS = 4</code>，并在落盘前强制执行 <code>doc.audit()</code> 断言零错误。</p>
-<p>同时，面向冷热源机房深化设计实际需求，图库大幅扩充了精细化多图层设备图块（含蒸发器/冷凝器封头、抽管检修虚线框、法兰接管、多叶轴流风筒、惰性混凝土水泵基础、板片组与燃烧器烟囱等真实工程几何细节），并从国际开源社区及厂家标准库中收集并审计转化了 <strong>98 份真实开源 CAD 图块</strong>（含 36 份大金 Daikin 原厂平面/立面机组图块、13 份 DIN EN ISO 10628 工艺 P&amp;ID 标准符号与 49 份水风管件开源图块），图库总规模达到 <strong>629 份零错误 R2000 DXF 文件</strong>（详见表 3 与图 2）。</p>
+<!-- ==================== SECTION 3: 712 AUDITED R2000 MANUFACTURER & GB BLOCKS ==================== -->
+<h2>3　712 份原厂实测与国标零错 AutoCAD R2000 视觉图库审计</h2>
+<p>为满足中国暖通设计师对真实设备外形与接口尺寸的严苛要求，v7.0.0 直接从 <strong>Carrier 开利商用官网</strong>、<strong>东芝开利（Toshiba-Carrier）</strong>、<strong>Titus 暖通末端官网</strong> 及 <strong>Daikin 大金原厂库</strong> 采集并清理审计了 <strong>181 份真实原厂及国际标准 2D DXF 图纸</strong>（含开利 <code>30RB-060T~390T</code> 风冷螺杆/涡旋冷水机组平立面、开利屋顶式空调机组 RTU、东芝开利 <code>RAVUT/RAVBT/RAVCT/RAVKR/RAVAT</code> 室内外机、Titus VAV 变风量末端/动力箱/地板送风/条缝风口、大金 VRV 及 DIN EN ISO 10628 工艺符号），与国标机房冷机、冷却塔、水泵、板换、锅炉及 40 份完整施工详图共同组成 <strong>712 份零审计错误 R2000 图库</strong>（表 3）。</p>
+<p>同时，构建流水线自动解析每一份 DXF 的真实几何图元并生成紧凑矢量 SVG 缩略图写入 <code>block_catalog.json</code>（712/712 覆盖率 100%），在桌面中心【厂家图库】标签页按厂家/专业分区以视觉网格直观预览并支持一键直接插入当前 CAD（图 2）。</p>
 
-<p class="table-caption">表 3　GeekLab v6.1.0 629 份零错误 AutoCAD R2000 共享图库分类与审计统计</p>
+<p class="table-caption">表 3　GeekLab v7.0.0 712 份零错误 AutoCAD R2000 原厂与国标图库分类审计统计</p>
 <table class="acad-table">
-  <thead><tr><th style="width:22%;">图库大类</th><th style="width:12%;text-align:center;">文件数</th><th style="width:16%;text-align:center;">DXF 版本 / 审计</th><th>代表性工程图块与技术特征</th></tr></thead>
+  <thead><tr><th style="width:24%;">图库分区（视觉标签）</th><th style="width:11%;text-align:center;">文件数</th><th style="width:17%;text-align:center;">版本 / 审计 / 预览</th><th>来源与代表性工程图块</th></tr></thead>
   <tbody>
-    <tr><td><strong>冷热源机房核心设备</strong></td><td style="text-align:center;">132</td><td style="text-align:center;">R2000 · 0 错</td><td>离心/磁悬浮冷机（含抽管检修区）、双螺杆冷机、风冷模块热泵、方形横流/圆形逆流/密闭冷却塔、卧式端吸/双吸中开/立式管道泵、板式换热器、低氮冷凝燃气锅炉、定压补水机组、DN200–DN1200 分集水器</td></tr>
-    <tr><td><strong>厂家原厂与国际图库</strong></td><td style="text-align:center;">98</td><td style="text-align:center;">R2000 · 0 错</td><td>36 份大金 Daikin 原厂实测主机/室内机平面与立面块（<code>eacreel/hhpro-hvac</code>）、13 份 DIN EN ISO 10628 暖通工艺符号、49 份开源水风系统管件符号</td></tr>
-    <tr><td><strong>末端设备与多联机</strong></td><td style="text-align:center;">60</td><td style="text-align:center;">R2000 · 0 错</td><td>FP-34~FP-238 卧式暗装/卡式风机盘管、5K~60K 多段组合式 AHU/PAU/ERV（含混合段、G4+F8 过滤器、表冷段、风机与消声段）、8–96HP 多联机室外机</td></tr>
-    <tr><td><strong>风口、风阀与水阀附件</strong></td><td style="text-align:center;">209</td><td style="text-align:center;">R2000 · 0 错</td><td>60 份方/圆/旋流/条缝/百叶/排烟口、52 份 70℃/280℃ 防火阀/VCD/VAV/消声器、97 份 DN20–DN300 闸阀/蝶阀/电动二三通阀/平衡阀/Y 型过滤器</td></tr>
-    <tr><td><strong>通风风机与洁净抗震</strong></td><td style="text-align:center;">80</td><td style="text-align:center;">R2000 · 0 错</td><td>36 份高温消防排烟风机/加压送风机、44 份柱型散热器、地暖分集水器、FFU/HEPA/层流天花及 GB 50981 抗震支吊架与 02S404 防水套管</td></tr>
-    <tr><td><strong>施工大样与多海拔焓湿图</strong></td><td style="text-align:center;">50</td><td style="text-align:center;">R2000 · 0 错</td><td>40 份完整分层施工详图（D01–D40，含图框与工艺说明）+ 10 份 0m–3650m 多海拔国标 135° 与 ASHRAE 全矢量 DXF 焓湿图</td></tr>
+    <tr><td><strong>开利原厂 (Carrier)</strong></td><td style="text-align:center;">23</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>开利官方 Portal 实测：30RB-060T 至 390T 风冷冷水机组平面/正立面（1,100–5,057 真实图元）及屋顶式空调机组 RTU</td></tr>
+    <tr><td><strong>东芝开利 (Toshiba)</strong></td><td style="text-align:center;">18</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>东芝开利官方实测：RAVUT / RAVBT / RAVCT / RAVKR / RAVAT 系列室内外机 2D CAD 平面与立面图</td></tr>
+    <tr><td><strong>大金原厂 (Daikin)</strong></td><td style="text-align:center;">36</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>大金实测 VRV 室外机、风管机、天花嵌入式室内机平面与立面图块</td></tr>
+    <tr><td><strong>Titus 暖通末端</strong></td><td style="text-align:center;">42</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>Titus 官方 2D Drawings：DESV/ESV 单风道 VAV 末端、动力型 VAV 箱、架空地板风口、线性条缝风口与散流器</td></tr>
+    <tr><td><strong>工艺符号与管件符号</strong></td><td style="text-align:center;">62</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>13 份 DIN EN ISO 10628 暖通工艺 P&amp;ID 国际标准符号 + 49 份水风管件开源图块</td></tr>
+    <tr><td><strong>国标机房/末端/风阀水阀/抗震</strong></td><td style="text-align:center;">481</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>168 份机房冷机/冷却塔/水泵/板换/锅炉/分集水器 + 113 份风口风阀 + 96 份水阀管件 + 60 份 FCU/AHU + 44 份采暖洁净抗震</td></tr>
+    <tr><td><strong>施工大样与多海拔焓湿图</strong></td><td style="text-align:center;">50</td><td style="text-align:center;">R2000 · 0错 · SVG</td><td>40 份完整分层国标施工详图（D01–D40）+ 10 份 0m–3650m 多海拔国标 135° 与 ASHRAE 全矢量 DXF 焓湿图</td></tr>
   </tbody>
 </table>
 
 <figure class="acad-fig">
-  <img src="{img_base}real_cad_02.png" alt="Real LibreCAD Plant Equipment Blocks">
-  <figcaption>图 {f_blocks}　真实桌面 CAD（LibreCAD 2.2）实机打开 GeekLab 扩充冷热源设备图块库（离心/螺杆/风冷冷机、方/圆冷却塔、端吸/双吸泵、板换、锅炉与 AHU 零错误加载验证）</figcaption>
+  <img src="{img_base}hub_v7_blocks.png" alt="GeekLab v7.0 Visual Manufacturer Block Gallery">
+  <figcaption>图 {f_blocks}　GeekLab v7.0 厂家实测视觉图库实拍界面（顶部 14 大分类标签 + 开利 Carrier 30RB 原厂冷水机组真实矢量 SVG 缩略图 + 一键插入 CAD）</figcaption>
 </figure>
 
-<!-- ==================== SECTION 4: DEEPSEEK BIDIRECTIONAL CAD PROTOCOL ==================== -->
-<h2>4　DeepSeek API 双向闭环 CAD 读图与自动画图协议</h2>
-<p>为响应暖通工程师利用国产顶尖大模型（DeepSeek V3 / R1）直接辅助制图的实际需求，系统在侧边拖窗内嵌了 <strong>Apple HIG 风格 DeepSeek 双向终端标签页</strong>，并在 AutoCAD 内部构建了 <code>src/core/24_deepseek_cad_agent.lsp</code> 模块，形成“自然语言输入 → 实时读取 CAD 图纸 → 工程参数核算 → 安全脚本落图 → 图元句柄回传 API 验证”的完整多轮双向闭环。</p>
+<!-- ==================== SECTION 4: HERMES AI AGENT, DEEPSEEK GUIDE & AUTHOR ==================== -->
+<h2>4　Hermes（海马斯）自主暖通 AI Agent、DeepSeek 指南与作者交流</h2>
+<p>参考 GitHub 开源现象级项目 <strong>Hermes Agent（<code>NousResearch/hermes-agent</code>）</strong> 的核心架构（多轮自主工具循环 + 本地持久化记忆 + 技能沉淀 + 安全防注入），GeekLab v7.0.0 在桌面中心内置了面向暖通全流程的 <strong>12 工具自主 AI Agent</strong>（表 4），并提供<strong>DeepSeek 官网 3 步极速开通与一键充值向导</strong>（一键直达 <code>platform.deepseek.com</code> 登录、<code>/top_up</code> 微信/支付宝充值与 <code>/api_keys</code> 创建密钥，并支持在线实时测试 <code>/models</code> 与 <code>/user/balance</code> 账户余额）。</p>
 
-<h3>4.1　双向通信机制与 5 工具结构化接口</h3>
-<p>用户既可在侧边终端直接对话（支持斜杠命令 <code>/key sk-...</code> 保存密钥至 <code>%APPDATA%\\GeekLabHVAC\\deepseek_config.json</code>、<code>/model deepseek-chat|deepseek-reasoner</code> 切换模型、<code>/scan</code> 立即读图、<code>/clear</code> 重置上下文），亦可在 AutoCAD 命令行直接键入 <code>DSDRAW</code> 接管命令行输入。表 4 给出了向 DeepSeek API 注册的 5 个标准函数调用（Function Calling）工具契约。</p>
-
-<p class="table-caption">表 4　DeepSeek API 双向闭环 CAD 代理 5 项结构化工具协议规范</p>
+<p class="table-caption">表 4　GeekLab v7.0 Hermes（海马斯）自主暖通 AI Agent 12 项核心工具协议</p>
 <table class="acad-table">
-  <thead><tr><th style="width:23%;">工具名称</th><th style="width:17%;">CAD 侧驱动命令</th><th>输入/输出数据契约与安全机制</th></tr></thead>
+  <thead><tr><th style="width:24%;">Hermes 工具名</th><th style="width:18%;">执行引擎</th><th>工程能力与安全边界</th></tr></thead>
   <tbody>
-    <tr><td class="mono">inspect_cad_drawing</td><td class="mono">HVAISCAN / DSREAD</td><td>静默遍历模型空间，输出 <code>%TEMP%\\geeklab_cad_ctx.json</code>（含图纸名、比例、坐标范围、最多 60 图层、各图元计数、120 条带坐标与 HANDLE 的文字、图块统计及 50 个闭合房间面积），通过 <code>.done</code> 原子信号回传给 DeepSeek API。</td></tr>
-    <tr><td class="mono">draw_cad_elements</td><td class="mono">HVAIRUN</td><td>将 DeepSeek 生成的 <code>line</code>/<code>rect</code>/<code>circle</code>/<code>poly</code>/<code>text</code>/<code>duct</code>（双线风管+中心线+标注）/<code>pipe</code>（供回水管）/<code>room</code>（闭合房间+自动面积标注）编译为严格转义的纯 AutoLISP 脚本，在单步 <code>UNDO</code> 事务中调用 <code>entmake</code> 落图，并将新建图元数量、坐标范围与实体句柄数组写回 <code>geeklab_cad_result.json</code> 反馈给 API。</td></tr>
-    <tr><td class="mono">insert_hvac_block</td><td class="mono">HVAIRUN + HVBLK</td><td>按中英文关键词（如“离心冷水机组 1400kW”“方形冷却塔 500T”“卧式端吸离心水泵”“daikin”）自动检索 629 份零错误 R2000 <code>block_index.csv</code> 并在指定坐标/比例/转角处安全插入，同时附加设备位号文字并回传确认结果。</td></tr>
-    <tr><td class="mono">run_hvac_command</td><td class="mono">WM_COPYDATA / KEYS</td><td>直接调用插件既有 227 项标准命令（如 <code>DTDB</code> 底图对比、<code>FJSB</code> 房间面积、<code>STJC</code> 智能审图、<code>PLDY</code> 批量 PDF），实现大模型与传统确定性工程算法的无缝协同。</td></tr>
-    <tr><td class="mono">hvac_engineering_calc</td><td class="mono">内置 Go 求解器</td><td>在落图前即时核算冷负荷（<code>Q = A·q</code>）、冷冻水流量与经济管径（<code>G = 0.86Q/Δt</code>）及矩形风管推荐截面，确保 AI 绘制尺寸严格符合设计规范。</td></tr>
+    <tr><td class="mono">scan_cad_drawing</td><td class="mono">HVAISCAN 接管</td><td>自动热加载插件并静默扫描当前 CAD 图纸图层、文字句柄、设备块与闭合房间面积回传 DeepSeek。</td></tr>
+    <tr><td class="mono">draw_cad_elements</td><td class="mono">HVAIRUN 单步UNDO</td><td>通过纯 <code>entmake</code> 原语在 CAD 中直接绘制双线风管、供回水管、房间、标注与图元，单次 <code>Ctrl+Z</code> 可完整撤销。</td></tr>
+    <tr><td class="mono">insert_hvac_block</td><td class="mono">712 原厂图库</td><td>按中英文关键词（开利 30RB / 东芝 / 大金 / Titus / 冷却塔 / 水泵）检索并直插零错 R2000 图块。</td></tr>
+    <tr><td class="mono">run_hvac_command</td><td class="mono">WM_COPYDATA</td><td>直接调度插件内置 227 项专业命令（<code>DTDB</code> / <code>FJSB</code> / <code>STJC</code> / <code>PLDY</code> 等）。</td></tr>
+    <tr><td class="mono">create_custom_cad_plugin</td><td class="mono">AutoLISP 校验器</td><td>一句话自动编写零 <code>vl-*</code> 纯标准 AutoLISP 插件，通过括号平衡与危险函数静态审计后自动注册至右侧「自定义 AI 插件」图标栏。</td></tr>
+    <tr><td class="mono">generate_excel_calc_sheet</td><td class="mono">OpenXML .xlsx</td><td>纯 Go 生成规范多列暖通计算工作簿，末尾自动写入真实 Excel <code>=SUM()</code> 动态公式（支持冷负荷、冷机水泵、风管阻力、设备表）。</td></tr>
+    <tr><td class="mono">generate_design_proposal / diagram</td><td class="mono">HTML/MD/SVG</td><td>一键生成可打印暖通设计方案书与 Apple 风格制冷机房/AHU/平面矢量原理图并在线预览下载。</td></tr>
+    <tr><td class="mono">save_memory / search_memory / save_skill</td><td class="mono">本地 MEMORY.md</td><td>自动将画过的图纸、计算参数、自定义插件与设计经验持久化存入本地并支持中英文检索与 API 密钥自动脱敏。</td></tr>
   </tbody>
 </table>
 
-<pre class="acad-code">快速上手 DeepSeek CAD 双向绘图（3 步配置）：
-  Step 1. 在左侧 Apple HIG 侧边终端输入：/key sk-你的DeepSeek密钥  （密钥仅存本机 %APPDATA%\\GeekLabHVAC\\deepseek_config.json）
-  Step 2. 可选切换模型：/model deepseek-chat（V3 快速绘图，默认） 或  /model deepseek-reasoner（R1 深度推理）
-  Step 3. 在终端直接输入需求，或在 CAD 命令行输入 DSDRAW：
-          &gt; 读取当前机房图纸，新建 18.5×11.5m 制冷机房并布置 2 台 1400kW 离心冷机、3 台端吸泵、DN250 供回总管与 800×400 送风管
-  撤销保护：每轮绘图自动包裹于单步 AutoCAD UNDO 编组内，按一次 Ctrl+Z 即可完整撤销。</pre>
+<pre class="acad-code">快速上手 DeepSeek API 与 Hermes 海马斯自主作业（3 步极速配置）：
+  Step 1. 启动【GeekLab 暖通社 v7.0】桌面中心 → 点击顶部「配置 DeepSeek / 官网充值」打开 3 步图文向导
+  Step 2. 点击「一键前往登录」→「一键前往充值（微信/支付宝）」→「获取 API Key」并粘贴保存，点击「测试连通并查余额」
+  Step 3. 在左侧 Hermes 终端直接输入需求，例如：
+          &gt; 帮我写一个把选中风口按房间统计总风量的纯 AutoLISP 插件并加入自定义工具箱
+          &gt; 强制接管当前 CAD 读图，布置 2 台开利 30RB 冷机并导出带合计公式的设备选型 Excel 表
+  作者交流与在线反馈：打开桌面中心【作者与反馈】页面可一键联网查新版、提交 GitHub 反馈，或扫码添加作者 彭工 微信！</pre>
 
 <figure class="acad-fig">
-  <img src="{img_base}real_cad_05.png" alt="DeepSeek Bidirectional CAD Drawing Live Capture">
-  <figcaption>图 {f_deepseek}　DeepSeek API 双向闭环 CAD 读图与自动画图实机验证截帧（实时工具调用树与真实桌面 CAD 加载的 212.8 m² 制冷机房图纸）</figcaption>
+  <img src="{img_base}hub_v7_author.png" alt="Author Peng Gong WeChat QR and Online Feedback">
+  <figcaption>图 {f_deepseek}　GeekLab 暖通社 v7.0 作者名片（彭工 Kairos · 广东广州 · 微信二维码）与在线一键反馈 / 便携 CAD 路径注册界面</figcaption>
 </figure>
 
 <!-- ==================== SECTION 5: REAL CAD BENCHMARKS ==================== -->
@@ -772,7 +774,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <!-- ==================== SECTION 6: WORKFLOWS ==================== -->
 <h2 class="page-break">6　十大核心模块实战工作流与全功能验证矩阵</h2>
-<p>插件围绕暖通设计师“接图 → 绘图 → 标注 → 图库 → 算量 → Excel 同步 → 专业计算 → 审图 → 出图 → AI 协同”的全生命周期划分为十大独立模块，各模块可按需自由组合（表 {t_mod_final}）。全部 25 个核心模块、227 项命令及本地工作站 API 均已纳入自动化回归验证套件，确保发布前核心算法、双编码兼容、629 图块零错审计与 Apple HIG 界面对比度全部达标。</p>
+<p>插件围绕暖通设计师“接图 → 绘图 → 标注 → 图库 → 算量 → Excel 同步 → 专业计算 → 审图 → 出图 → AI 协同”的全生命周期划分为十大独立模块，各模块可按需自由组合（表 {t_mod_final}）。全部 25 个核心模块、227 项命令（7 处跨注册表精确核对）、712 份图块（含 181 份原厂实测图与 LibreCAD 实机出图验证）、OpenXML Excel 公式及 Apple HIG 对比度均已通过 66 项全栈自动化回归测试。</p>
 
 <p class="table-caption">表 {t_mod_final}　GeekLab 暖通社十大核心功能模块定位与推荐工程工作流</p>
 <table class="acad-table">
@@ -804,7 +806,7 @@ def render_academic_pdf_html(groups, results, videos, charts, img_abs_dir: pathl
 
 <!-- ==================== SECTION 8: APPENDIX ALL 227 COMMANDS & REFERENCES ==================== -->
 <h2 class="page-break">8　附录：全部 {total_cmds} 项 CAD 命令索引与参考文献</h2>
-<p>本附录完整列出 GeekLab 暖通社 v6.0.0 全部十大模块共计 <strong>{total_cmds} 项独立 CAD 命令</strong>（另含主面板别名 <code>HVAC</code> 及内部回显命令 <code>HVAIECHO</code>，总计 229 个 AutoLISP 命令入口）。所有命令均可在 CAD 命令行直接键入，或通过 Claude 暗炭灰侧边拖窗中文/拼音模糊检索异步执行。</p>
+<p>本附录完整列出 GeekLab 暖通社 v7.0.0（作者：彭工）全部十大模块共计 <strong>{total_cmds} 项独立 CAD 命令</strong>（另含主面板别名 <code>HVAC</code> 及内部回显命令 <code>HVAIECHO</code>，总计 229 个 AutoLISP 命令入口）。所有命令均可在 CAD 命令行直接键入，或通过宽屏 Hermes 桌面中心彩色图标工作台 / 380px Apple HIG 侧边拖窗中文模糊检索异步执行。</p>
 
 {''.join(cmd_tables_final)}
 
@@ -928,7 +930,7 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeekLab 暖通社 v6.1.0 — Apple HIG 专业使用说明书与 227 命令检索</title>
+<title>GeekLab 暖通社 v7.0.0 — Hermes 暖通 AI Agent 桌面平台使用说明书（作者：彭工）</title>
 <style>
   /* Official Apple Design Skill / HIG Semantic Tokens (dickwu/apple-design-skill) */
   :root, html[data-theme="light"] {{
@@ -1129,64 +1131,71 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
         <span class="app-glyph" aria-hidden="true">GL</span>
         <div>
           <h1>GeekLab 暖通社</h1>
-          <p>v6.1.0 · Apple HIG 离线手册</p>
+          <p>v7.0.0 · Hermes AI 手册</p>
         </div>
       </div>
       <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">切换 Apple 深色外观</button>
     </div>
     <nav class="toc">
-      <a href="#sec-overview">01 版本概览与核心升级</a>
-      <a href="#sec-deepseek">02 DeepSeek 双向闭环画图</a>
-      <a href="#sec-blocks">03 629 份零错误 R2000 图库</a>
+      <a href="#sec-overview">01 版本概览与 .exe 安装启动</a>
+      <a href="#sec-deepseek">02 Hermes AI 与 DeepSeek 充值向导</a>
+      <a href="#sec-blocks">03 712 份原厂实测视觉图库</a>
       {video_toc_link}
-      <a href="#sec-studio">{n_studio} Apple HIG 联动图表工作站</a>
+      <a href="#sec-studio">{n_studio} Apple HIG 联动焓湿工作站</a>
       <a href="#sec-tests">{n_tests} 真实 CAD 图纸实测报告 (6)</a>
       <a href="#sec-commands">{n_cmds} 全部 {total_cmds} 项命令实时检索</a>
       <a href="#sec-charts">{n_charts} 国际权威参考图集 ({total_charts} 份)</a>
     </nav>
     <div class="side-meta">
-      <div>版本：<strong>v6.1.0</strong></div>
-      <div>UI：Apple HIG (WCAG ≥ 4.5:1)</div>
+      <div>版本：<strong>v7.0.0 (Hermes AI)</strong></div>
+      <div>作者：<strong>彭工 (Kairos · 广州)</strong></div>
       <div>核心：25 纯 AutoLISP / {total_cmds} 命令</div>
-      <div>图库：629 份 R2000 零错图块</div>
-      <div>AI：DeepSeek V3 / R1 双向闭环</div>
+      <div>图库：712 份 (含 181 原厂实测)</div>
+      <div>安装包：独立 <code>.exe</code> 多 CAD 扫描</div>
       <div>论文版：<code>使用说明书_专业完整版.pdf</code></div>
     </div>
   </aside>
 
   <main>
     <section id="sec-overview" class="sheet hero">
-      <span class="hero-kicker">GEEKLAB HVAC v6.1.0 · APPLE HIG DESIGN SYSTEM</span>
-      <h1>GeekLab 暖通社 — CAD 智能设计辅助插件专业使用说明书</h1>
-      <p class="lead">面向建筑设计院、工程公司、深化设计及独立暖通工程师的全版本开源 CAD 辅助设计系统。全面采用官方 Apple Human Interface Guidelines（Apple Design Skill）界面规范，集 25 个纯标准 AutoLISP 核心模块、Apple HIG 浅/深双外观联动拖窗、DeepSeek API 双向闭环读图画图、629 份零错 R2000 图库与 28 份国际权威图集于一体。</p>
+      <span class="hero-kicker">GEEKLAB HVAC v7.0.0 · HERMES AI AGENT · 作者：彭工</span>
+      <h1>GeekLab 暖通社 — Hermes 暖通 AI Agent 桌面平台使用说明书</h1>
+      <p class="lead">面向甲级设计院、机电工程公司、深化设计与独立暖通工程师的开源共创平台（作者：<strong>彭工</strong>）。集 <strong>Windows 独立 <code>.exe</code> 安装包（自动扫描本机全部 CAD 一键启动与强制接管）</strong>、<strong>Hermes（海马斯）12 工具自主 AI Agent（DeepSeek 官网登录充值向导 / 一句话自创 AutoLISP 插件 / 实时公式 Excel / 本地记忆库）</strong>、<strong>25 模块 {total_cmds} 项暖通命令</strong>、<strong>712 份原厂及国标零错 R2000 视觉图库</strong>与 <strong>28 份国际权威原版图集</strong>于一体。</p>
       <div class="kpi-grid">
+        <div class="kpi"><div class="num">Hermes AI</div><div class="lbl">12 工具自主代理 · 自创 CAD 插件</div></div>
+        <div class="kpi"><div class="num">712 份</div><div class="lbl">181 原厂实测 + 712 SVG 预览</div></div>
         <div class="kpi"><div class="num">25 / {total_cmds}</div><div class="lbl">纯 AutoLISP 模块 / 独立命令</div></div>
-        <div class="kpi"><div class="num">629 份</div><div class="lbl">ezdxf 零错 R2000 暖通图块</div></div>
-        <div class="kpi"><div class="num">Apple HIG</div><div class="lbl">Liquid Glass · WCAG ≥ 4.5:1</div></div>
-        <div class="kpi"><div class="num">DeepSeek</div><div class="lbl">双向读图 JSON + 单步 UNDO 落图</div></div>
+        <div class="kpi"><div class="num">独立 .exe</div><div class="lbl">扫描全部本机 CAD · 强制接管</div></div>
       </div>
+      <figure class="eng-fig">
+        <div class="dual-fig">
+          <img src="{img_base}hub_v7_light.png" alt="GeekLab v7.0 Hermes Hub Light Mode">
+          <img src="{img_base}hub_v7_dark.png" alt="GeekLab v7.0 Hermes Hub Dark Mode">
+        </div>
+        <figcaption>GeekLab v7.0 Hermes 宽屏双栏桌面中心（左：Apple HIG 浅色外观；右：Apple HIG 深色外观 — 左侧 AI 终端与 AI 快算 + 右侧彩色图标工具箱）</figcaption>
+      </figure>
     </section>
 
     <section id="sec-deepseek" class="sheet">
-      <h2>02 DeepSeek API 双向闭环 CAD 读图与自动画图 <span class="sec-no">DSDRAW · HVAISCAN · HVAIRUN</span></h2>
-      <p>在左侧 Apple HIG 侧边拖窗的 <strong>DeepSeek AI 终端</strong> 中直接输入 <code>/key sk-你的DeepSeek密钥</code> 即可启用 DeepSeek V3（<code>deepseek-chat</code>）或 R1（<code>deepseek-reasoner</code>）。插件通过 5 项结构化工具让 DeepSeek 实时读取当前 CAD 图纸内容（图层、实体计数、文字坐标与句柄、图块、闭合房间面积），先核算水量/管径/风管尺寸，再在单步 UNDO 中调用 <code>entmake</code> 绘图与 629 图库插块，并将真实创建的实体句柄回传给 DeepSeek 验证。</p>
-      <pre>终端快捷命令：
-  /key sk-你的密钥                 — 保存 DeepSeek API Key 至本机 %APPDATA%\\GeekLabHVAC\\deepseek_config.json
-  /model deepseek-chat            — 切换 DeepSeek-V3（快速绘图）或 /model deepseek-reasoner（R1 深度推理）
-  /scan                           — 立即执行 HVAISCAN 扫描当前 CAD 图纸并展示统计
+      <h2>02 Hermes（海马斯）自主 AI Agent 与 DeepSeek 官方充值向导 <span class="sec-no">HERMES · DSDRAW · HVAISCAN · HVAIRUN</span></h2>
+      <p>打开桌面中心点击顶部<strong>「配置 DeepSeek / 官网充值」</strong>，按 3 步图文向导一键跳转 DeepSeek 开放平台（<code>platform.deepseek.com</code> 登录 → <code>/top_up</code> 微信/支付宝充值 → <code>/api_keys</code> 获取密钥），保存并一键测试连通与账户余额后，Hermes 即可强制接管当前 AutoCAD / 中望 / 浩辰 CAD：<strong>自动读图核算 → 单步 UNDO 落图插块 → 一句话编写纯 AutoLISP 自定义插件挂入右侧图标栏 → 导出带 <code>=SUM()</code> 公式的 Excel 计算表 / 设计方案 / 矢量原理图 → 存入本地 <code>MEMORY.md</code> 随时搜索复用</strong>。</p>
+      <pre>Hermes 海马斯终端快捷指令：
+  /scan                           — 强制接管并扫描当前 CAD 图纸（图层、文字句柄、设备块、闭合房间）
+  /memory &lt;关键词&gt;                — 本地全文检索海马斯持久化记忆库（历史图纸、计算表、自定义插件）
+  /doctor                         — 一键运行全栈环境体检（本机 CAD、DeepSeek 连通、712 图库、记忆与插件）
   DSDRAW（在 CAD 命令行直接输入）  — 直接接管 AutoCAD 命令行输入自然语言，自动驱动读图+落图闭环</pre>
       <figure class="eng-fig">
-        <img src="{img_base}real_cad_05.png" alt="DeepSeek 双向画图实机界面">
-        <figcaption>真实桌面 CAD 双向闭环实测：自动读回水泵房并绘制 212.8 m² 制冷机房与管网</figcaption>
+        <img src="{img_base}hub_v7_author.png" alt="作者彭工微信二维码与在线反馈">
+        <figcaption>作者 彭工 (Kairos · 广东广州) 微信二维码名片、联网查新版与在线一键问题反馈界面（扫码加彭工微信交流学习）</figcaption>
       </figure>
     </section>
 
     <section id="sec-blocks" class="sheet">
-      <h2>03 629 份零错误 AutoCAD R2000 暖通设备图库 <span class="sec-no">HVBLK · BKSS · BKGL</span></h2>
-      <p>彻底根治旧版因 R12 缺失 <code>LTYPE</code> 表引发的 <code>未定义的线型 DASHED</code> 插入失败问题。全部 629 份 DXF 均通过 <code>ezdxf.audit() == 0</code> 校验并在 LibreCAD 实机打开验证，新增离心/螺杆/风冷冷机（带抽管检修区）、方/圆/密闭冷却塔、卧式端吸/双吸中开/立式管道水泵、板换、低氮燃气锅炉、膨胀定压机组及 98 份大金 Daikin 原厂与 DIN EN ISO 10628 实测 CAD 图块。</p>
+      <h2>03 712 份原厂实测与国标零错 AutoCAD R2000 视觉图库 <span class="sec-no">181 FACTORY BLOCKS · 712 SVG</span></h2>
+      <p>v7.0 直接采集并审计转换了 <strong>181 份国际一线品牌原厂及标准图纸</strong>（23 份<strong>开利 Carrier 30RB 冷水机组 &amp; RTU</strong>、18 份<strong>东芝开利 Toshiba-Carrier</strong>、36 份<strong>大金 Daikin</strong>、42 份<strong>Titus VAV 末端与风口</strong>、13 份 DIN EN ISO 10628 工艺符号及 49 份管件符号），连同国标机房冷机/冷却塔/水泵/板换/锅炉/详图共计 <strong>712 份零错误 R2000 DXF</strong>，全部生成真实矢量 SVG 缩略图，告别盲猜纯文字下拉列表！</p>
       <figure class="eng-fig">
-        <img src="{img_base}real_cad_02.png" alt="629 份 R2000 机房图块实机加载">
-        <figcaption>真实桌面 CAD 加载扩充冷热源设备图块库（离心/螺杆/风冷冷机、方/圆冷却塔、端吸/双吸泵、板换、锅炉与 AHU）</figcaption>
+        <img src="{img_base}hub_v7_blocks.png" alt="712 份原厂与国标视觉图库">
+        <figcaption>GeekLab v7.0 厂家视觉图库实拍：14 大分类标签 + 开利 Carrier 30RB 原厂冷水机组真实矢量 SVG 缩略图 + 一键插入 CAD</figcaption>
       </figure>
     </section>
 
@@ -1200,7 +1209,7 @@ def render_offline_html(groups, results, videos, charts, *, asset_prefix: str = 
           <img src="{img_base}studio_v6_light.png" alt="Apple HIG Studio Light">
           <img src="{img_base}studio_v6_dark.png" alt="Apple HIG Studio Dark">
         </div>
-        <figcaption>GeekLab v6.1 Apple HIG 联动工作站双外观实景（左：Apple 浅色外观；右：Apple 深色外观）</figcaption>
+        <figcaption>GeekLab v7.0 Apple HIG 联动式焓湿图与压焓图工作站双外观实景（左：Apple 浅色外观；右：Apple 深色外观）</figcaption>
       </figure>
     </section>
 

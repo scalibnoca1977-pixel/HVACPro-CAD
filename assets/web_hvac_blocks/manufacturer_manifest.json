@@ -1,0 +1,666 @@
+[
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-060T 风冷冷水机组(平面)",
+    "file": "carrier_chillers/carrier_30RB060-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB060-P, 4531图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-060T 风冷冷水机组(正立面)",
+    "file": "carrier_chillers/carrier_30RB060-F.dxf",
+    "desc": "Carrier原厂实测DXF(30RB060-F, 1107图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-090T 风冷冷水机组(平面)",
+    "file": "carrier_chillers/carrier_30RB090-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB090-P, 4793图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-090T 风冷冷水机组(正立面)",
+    "file": "carrier_chillers/carrier_30RB090-F.dxf",
+    "desc": "Carrier原厂实测DXF(30RB090-F, 1255图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-120T 风冷冷水机组(平面)",
+    "file": "carrier_chillers/carrier_30RB120-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB120-P, 5057图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-120T 风冷冷水机组(正立面)",
+    "file": "carrier_chillers/carrier_30RB120-F.dxf",
+    "desc": "Carrier原厂实测DXF(30RB120-F, 1659图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-150T 风冷冷水机组(平面)",
+    "file": "carrier_chillers/carrier_30RB150-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB150-P, 5166图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-150T 风冷冷水机组(正立面)",
+    "file": "carrier_chillers/carrier_30RB150-F.dxf",
+    "desc": "Carrier原厂实测DXF(30RB150-F, 1711图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-210T 风冷螺杆冷机(平面)",
+    "file": "carrier_chillers/carrier_30RB210-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB210-P, 4325图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-210T 风冷螺杆冷机(正立面)",
+    "file": "carrier_chillers/carrier_30RB210-F.dxf",
+    "desc": "Carrier原厂实测DXF(30RB210-F, 1622图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-275T 风冷螺杆冷机(平面)",
+    "file": "carrier_chillers/carrier_30RB275-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB275-P, 4484图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-300T 大型风冷冷机(平面)",
+    "file": "carrier_chillers/carrier_30RB300-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB300-P, 4520图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "冷水机组",
+    "name": "开利 Carrier 30RB-390T 大型风冷冷机(平面)",
+    "file": "carrier_chillers/carrier_30RB390-P.dxf",
+    "desc": "Carrier原厂实测DXF(30RB390-P, 8458图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMB60-BA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmb60-ba.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1224图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMB70-BA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmb70-ba.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1308图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMB80-BA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmb80-ba.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1234图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMB90-BA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmb90-ba.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1236图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP60-FA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp60-fa.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1307图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP60-TA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp60-ta.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1681图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP67-LA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp67-la.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1319图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP70-FA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp70-fa.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1124图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP78-TA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp78-ta.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1763图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "开利 Carrier",
+    "category": "空调机组AHU",
+    "name": "开利 Carrier 屋顶式空调机组 RTU-TMP80-FA(平面)",
+    "file": "carrier_chillers/carrier_rtu_tmp80-fa.dxf",
+    "desc": "Carrier原厂屋顶式空调机DXF(1144图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 天花四面出风嵌入式室内机 RAV-SP180UT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP180UT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(937图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 天花四面出风嵌入式室内机 RAV-SP240UT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP240UT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(946图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 天花四面出风嵌入式室内机 RAV-SP300UT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP300UT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(922图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 天花四面出风嵌入式室内机 RAV-SP360UT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP360UT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(922图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 天花四面出风嵌入式室内机 RAV-SP420UT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP420UT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(922图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 暗装风管式室内机 RAV-SP181BT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP181BT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(1144图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 暗装风管式室内机 RAV-SP241BT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP241BT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(1448图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 暗装风管式室内机 RAV-SP301, 361, 421BT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP301_361_421BT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(1446图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 吊顶明装室内机 RAV-SP180CT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP180CT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(778图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 吊顶明装室内机 RAV-SP240CT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP240CT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(813图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 吊顶明装室内机 RAV-SP300, 360, 420CT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP300_360_420CT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(810图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 壁挂式室内机 RAV-SP180KRT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP180KRT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(978图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 壁挂式室内机 RAV-SP240KRT-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP240KRT-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(980图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 商用热泵室外主机 RAV-SP180AT2-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP180AT2-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(1298图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 商用热泵室外主机 RAV-SP240AT2-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP240AT2-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(3027图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 商用热泵室外主机 RAV-SP300AT2-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP300AT2-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(7165图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 商用热泵室外主机 RAV-SP360AT2-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP360AT2-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(7165图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "东芝开利 Toshiba",
+    "category": "多联机VRV",
+    "name": "东芝开利 商用热泵室外主机 RAV-SP420AT2-UL",
+    "file": "toshiba_carrier_vrf/toshiba_RAV-SP420AT2-UL.dxf",
+    "desc": "Toshiba-Carrier原厂DXF(7165图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_EDV_SIZE04",
+    "file": "titus_terminals_vav/titus_STD_EDV_SIZE04.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(35图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 FLP_SIZE_02_8IN_INLET",
+    "file": "titus_terminals_vav/titus_FLP_SIZE_02_8IN_INLET.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(79图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 LHK_SIZE3-4_9IN_INLET",
+    "file": "titus_terminals_vav/titus_LHK_SIZE3-4_9IN_INLET.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(360图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_MDV_Size04",
+    "file": "titus_terminals_vav/titus_STD_MDV_Size04.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(359图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 PFC_W_ELEC_HT_SZ10-14",
+    "file": "titus_terminals_vav/titus_PFC_W_ELEC_HT_SZ10-14.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(485图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 TQP_SIZE_2-3_6in_INLET",
+    "file": "titus_terminals_vav/titus_TQP_SIZE_2-3_6in_INLET.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(90图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_EDV_SIZE05",
+    "file": "titus_terminals_vav/titus_STD_EDV_SIZE05.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(35图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 FLP_SIZE_02_8IN_INLET_W_ELEC_HT",
+    "file": "titus_terminals_vav/titus_FLP_SIZE_02_8IN_INLET_W_ELEC_HT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(91图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 LHK_SIZE3-4_9IN_INLET_W_ELEC_HEAT",
+    "file": "titus_terminals_vav/titus_LHK_SIZE3-4_9IN_INLET_W_ELEC_HEAT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(343图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_MDV_Size05",
+    "file": "titus_terminals_vav/titus_STD_MDV_Size05.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(296图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 PFC_W_ELEC_HT_SZ16",
+    "file": "titus_terminals_vav/titus_PFC_W_ELEC_HT_SZ16.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(485图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 TQP_SIZE_2-3_6in_INLET_W_ELEC_HT",
+    "file": "titus_terminals_vav/titus_TQP_SIZE_2-3_6in_INLET_W_ELEC_HT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(114图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_EDV_SIZE06",
+    "file": "titus_terminals_vav/titus_STD_EDV_SIZE06.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(35图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 FLP_SIZE_02_8IN_INLET_W_WTR_COIL",
+    "file": "titus_terminals_vav/titus_FLP_SIZE_02_8IN_INLET_W_WTR_COIL.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(89图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 LHK_SIZE3-4_9IN_INLET_W_WATER COIL",
+    "file": "titus_terminals_vav/titus_LHK_SIZE3-4_9IN_INLET_W_WATER_COIL.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(378图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_MDV_Size06",
+    "file": "titus_terminals_vav/titus_STD_MDV_Size06.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(328图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 PFC_W_WTR_COIL_SZ10-14",
+    "file": "titus_terminals_vav/titus_PFC_W_WTR_COIL_SZ10-14.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(231图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 TQP_SIZE_2-3_6in_INLET_W_WTR_COIL",
+    "file": "titus_terminals_vav/titus_TQP_SIZE_2-3_6in_INLET_W_WTR_COIL.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(125图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_EDV_SIZE07",
+    "file": "titus_terminals_vav/titus_STD_EDV_SIZE07.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(35图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 动力型VAV变风量末端箱 FLP_SIZE_04",
+    "file": "titus_terminals_vav/titus_FLP_SIZE_04.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(43图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 架空地板下送风末端机组 LHK_SIZE4_10IN_INLET",
+    "file": "titus_terminals_vav/titus_LHK_SIZE4_10IN_INLET.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(360图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus VAV变风量末端箱 STD_MDV_Size07",
+    "file": "titus_terminals_vav/titus_STD_MDV_Size07.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(322图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 4",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_4.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(535图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 00_ML-TZ-NT",
+    "file": "titus_terminals_vav/titus_00_ML-TZ-NT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(2238图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 7",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_7.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(430图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 01_ML-TZ-LT",
+    "file": "titus_terminals_vav/titus_01_ML-TZ-LT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(2292图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 11",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_11.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(418图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 FL-10-1-77-HT w PLENUM",
+    "file": "titus_terminals_vav/titus_FL-10-1-77-HT_w_PLENUM.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(643图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 ML-37 2-SLOT 2B w Plenum",
+    "file": "titus_terminals_vav/titus_ML-37_2-SLOT_2B_w_Plenum.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(1130图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 12",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_12.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(426图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 FL-10-11 HT with H2 Clips",
+    "file": "titus_terminals_vav/titus_FL-10-11_HT_with_H2_Clips.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(238图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 ML-37, 2-4 SLOT, 15",
+    "file": "titus_terminals_vav/titus_ML-37_2-4_SLOT_15.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(2863图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 13",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_13.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(428图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 FL-10-11 HT",
+    "file": "titus_terminals_vav/titus_FL-10-11_HT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(208图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 ML-37, 4 SLOT, 3",
+    "file": "titus_terminals_vav/titus_ML-37_4_SLOT_3.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(1721图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT-480 TYPE 14",
+    "file": "titus_terminals_vav/titus_CT-480_TYPE_14.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(426图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 FL-10-11 JT",
+    "file": "titus_terminals_vav/titus_FL-10-11_JT.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(255图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 ML-38, 1 SLOT, 2B",
+    "file": "titus_terminals_vav/titus_ML-38_1_SLOT_2B.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(608图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT480, TYPE 6, 2 IN",
+    "file": "titus_terminals_vav/titus_CT480_TYPE_6_2_IN.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(168图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 FL-10-11-JT-2CRB",
+    "file": "titus_terminals_vav/titus_FL-10-11-JT-2CRB.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(406图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 建筑条缝送风口 ML-38, 3 SLOT, 22",
+    "file": "titus_terminals_vav/titus_ML-38_3_SLOT_22.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(709图元)",
+    "status": "native_clean"
+  },
+  {
+    "brand": "Titus 末端",
+    "category": "风口与末端",
+    "name": "Titus 线性条缝风口/散流器 CT480, TYPE 11, 2 IN",
+    "file": "titus_terminals_vav/titus_CT480_TYPE_11_2_IN.dxf",
+    "desc": "Titus原厂2D CAD实测DXF(146图元)",
+    "status": "native_clean"
+  }
+]

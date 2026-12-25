@@ -55,8 +55,8 @@ func DefaultPanelState() PanelState {
 		ShowFavorites: true,
 		FloatX:        40,
 		FloatY:        140,
-		Width:         312,
-		Height:        740,
+		Width:         380,
+		Height:        760,
 	}
 }
 
@@ -82,11 +82,11 @@ func ComputeDockedRect(cad Rect, workArea Rect, st PanelState, dpiScale float64)
 	s := func(px int32) int32 { return int32(float64(px)*dpiScale + 0.5) }
 
 	w := st.Width
-	if w < s(210) {
-		w = s(256)
+	if w < s(240) {
+		w = s(380)
 	}
-	if w > s(460) {
-		w = s(460)
+	if w > s(680) {
+		w = s(680)
 	}
 	if st.Collapsed {
 		w = s(30)
@@ -176,8 +176,8 @@ func LoadPanelState(path string) PanelState {
 	if parsed.SendMode != SendAuto && parsed.SendMode != SendKeystrokes {
 		parsed.SendMode = SendAuto
 	}
-	if parsed.Width < 220 || parsed.Width > 640 {
-		parsed.Width = 312
+	if parsed.Width < 240 || parsed.Width > 760 {
+		parsed.Width = 380
 	}
 	if parsed.Height < 360 || parsed.Height > 1800 {
 		parsed.Height = 720

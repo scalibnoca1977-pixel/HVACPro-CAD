@@ -162,7 +162,7 @@ func DefaultCatalog() []CategoryGroup {
 		{
 			ID: "blocks", Name: "04 智能图块与共享图库", Expanded: false,
 			Commands: []CommandItem{
-				{Code: "HVBLK", Title: "629份R2000零错图库", Desc: "分类筛选/忽略大小写检索并一键插入629份冷机/冷却塔/水泵/大金原厂/详图/焓湿图", Keywords: "tuku block library chiller pump tower daikin"},
+				{Code: "HVBLK", Title: "712份原厂与国标图库", Desc: "矢量预览/分类筛选/一键插入712份开利/东芝/Titus/大金原厂及冷机水泵冷却塔图块", Keywords: "tuku block library chiller pump tower carrier toshiba titus daikin"},
 				{Code: "BKGL", Title: "个人/企业/社区共享图库", Desc: "接入并管理个人、企业、厂家与GeekLab社区共享DXF图库", Keywords: "gongxiang qiye changjia"},
 				{Code: "BKSC", Title: "常用图块收藏夹", Desc: "收藏高频图块或外部DXF实现一键快速调取插入", Keywords: "shoucang favorite"},
 				{Code: "BKSX", Title: "图块属性(ATTRIB)批改", Desc: "批量修改多个属性图块的型号/功率/厂家/日期等属性标签", Keywords: "shuxing attrib edit"},
@@ -312,7 +312,7 @@ func DefaultCatalog() []CategoryGroup {
 				{Code: "HVMENU", Title: "加载顶部菜单与左侧工具栏", Desc: "打开顶部【GeekLab暖通社】经典菜单与左侧竖向工具栏", Keywords: "caidan menu"},
 				{Code: "HVENC", Title: "UTF-8/GBK双编码切换", Desc: "诊断当前CAD编码环境并支持手动切换UTF-8或GBK", Keywords: "bianma encoding"},
 				{Code: "HVRELOAD", Title: "热重载全部25个插件模块", Desc: "免重启CAD即时热重载所有核心LISP模块", Keywords: "chongzai reload"},
-				{Code: "HVDIAG", Title: "运行环境与路径一键自检", Desc: "核查25模块、侧边拖窗、DeepSeek接口、工作站、358城库与629图块路径", Keywords: "zijian diag check"},
+				{Code: "HVDIAG", Title: "运行环境与路径一键自检", Desc: "核查25模块、侧边拖窗、Hermes桌面中心、DeepSeek接口、358城库与712图块路径", Keywords: "zijian diag check"},
 				{Code: "HVHELP", Title: "打开离线使用说明书", Desc: "打开论文级PDF/离线网页说明书、实机CAD视频教程与227项命令检索", Keywords: "bangzhu shuoming help"},
 			},
 		},

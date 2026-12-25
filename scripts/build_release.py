@@ -122,7 +122,71 @@ def build_go_studio(studio_out: pathlib.Path) -> None:
     (studio_out / "launch_studio.bat").write_bytes(bat_content.encode("ascii"))
 
 
-def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_videos: bool = False) -> None:
+def build_go_hub(hub_out: pathlib.Path, root_out: pathlib.Path) -> None:
+    hub_src = REPO_ROOT / "hub"
+    hub_out.mkdir(parents=True, exist_ok=True)
+    for arch, exe_name in [("amd64", "GeekLab_HVAC_Hub_x64.exe"), ("386", "GeekLab_HVAC_Hub_x86.exe")]:
+        env = os.environ.copy()
+        env["GOOS"] = "windows"
+        env["GOARCH"] = arch
+        env["CGO_ENABLED"] = "0"
+        target = hub_out / exe_name
+        print(f"[build_release] Cross-compiling GeekLab v7.0 Hermes Desktop Hub ({arch}) -> {exe_name}")
+        subprocess.run(
+            ["go", "build", "-ldflags", "-H=windowsgui -s -w", "-o", str(target), "."],
+            cwd=str(hub_src),
+            env=env,
+            check=True,
+        )
+    # Also place an unmistakable 1-click launcher EXE in the release root for portable ZIP users
+    shutil.copy2(hub_out / "GeekLab_HVAC_Hub_x64.exe", root_out / "启动GeekLab暖通社_Hermes桌面中心.exe")
+    bat_content = (
+        "@echo off\r\n"
+        "if \"%PROCESSOR_ARCHITECTURE%\"==\"AMD64\" (\r\n"
+        "  start \"\" \"%~dp0GeekLab_HVAC_Hub_x64.exe\" %*\r\n"
+        ") else if defined PROCESSOR_ARCHITEW6432 (\r\n"
+        "  start \"\" \"%~dp0GeekLab_HVAC_Hub_x64.exe\" %*\r\n"
+        ") else (\r\n"
+        "  start \"\" \"%~dp0GeekLab_HVAC_Hub_x86.exe\" %*\r\n"
+        ")\r\n"
+    )
+    (hub_out / "launch_hub.bat").write_bytes(bat_content.encode("ascii"))
+
+
+def build_nsis_installer(release_dir: pathlib.Path, out_exe: pathlib.Path) -> None:
+    nsi = REPO_ROOT / "installer/GeekLab_v7_Setup.nsi"
+    if not nsi.exists():
+        raise RuntimeError(f"缺少 NSIS 安装脚本: {nsi}")
+    if shutil.which("makensis") is None:
+        raise RuntimeError("系统未安装 makensis (NSIS)，无法打包 Windows .exe 安装程序")
+    out_exe.parent.mkdir(parents=True, exist_ok=True)
+    print(f"[build_release] Compiling NSIS Unicode Windows Setup Installer -> {out_exe}")
+    subprocess.run(
+        [
+            "makensis",
+            "-V2",
+            f"-DRELEASE_DIR={release_dir.resolve()}",
+            f"-DOUT_EXE={out_exe.resolve()}",
+            str(nsi),
+        ],
+        check=True,
+    )
+    raw = out_exe.read_bytes()
+    if len(raw) < 1024 * 1024 or raw[:2] != b"MZ":
+        raise RuntimeError(f"NSIS 安装包校验失败 (非有效 PE 头或体积异常): {out_exe}")
+    pe_off = int.from_bytes(raw[0x3C:0x40], "little")
+    if raw[pe_off : pe_off + 4] != b"PE\x00\x00":
+        raise RuntimeError(f"NSIS 安装包 PE 签名异常: {out_exe}")
+    mb = len(raw) / (1024 * 1024)
+    print(f"[build_release] Windows 独立安装包 .exe 构建并校验通过: {out_exe} ({mb:.2f} MB, MZ+PE valid)")
+
+
+def build_release(
+    out_dir: pathlib.Path,
+    skip_charts: bool = False,
+    include_videos: bool = False,
+    build_exe: pathlib.Path | None = None,
+) -> None:
     if out_dir.exists():
         shutil.rmtree(out_dir)
 
@@ -188,10 +252,13 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_vide
     # 7. Cross-compile Native Windows x64 & x86 Persistent Dockable CAD Side Panel + AI Agent
     build_go_panel(contents / "panel")
 
+    # 7b. Cross-compile Native Windows x64 & x86 GeekLab v7.0 Hermes Desktop Hub (Multi-CAD Scanner + AI Agent)
+    build_go_hub(contents / "hub", out_dir)
+
     # 8. Cross-compile Native Windows x64 & x86 Go Psychrometric & HVAC Workstation
     build_go_studio(contents / "studio")
 
-    # 9. Generate 463 Valid AutoCAD DXF Blocks, 40 Full Details & 10 Multi-Altitude Psychro DXF Charts
+    # 9. Generate 712 Valid AutoCAD R2000 DXF Blocks (incl. 181 Official Carrier/Toshiba/Titus/Daikin/DIN10628) + SVG Previews
     subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts/generate_dxf_library.py"), "--out", str(contents / "library")],
         check=True,
@@ -199,14 +266,19 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_vide
     for sub in ("personal", "enterprise", "community", "vendors"):
         (contents / "library/user_blocks" / sub).mkdir(parents=True, exist_ok=True)
     (contents / "library/user_blocks/README.txt").write_text(
-        "GeekLab 暖通社 共享图库目录\n"
+        "GeekLab 暖通社 共享图库目录 (作者: 彭工)\n"
         "- personal/   : 个人常用自定义图块 (.dxf / .dwg)\n"
         "- enterprise/ : 设计院/工程公司企业标准图库\n"
         "- community/  : GeekLab 暖通社社区共创图块与节点\n"
         "- vendors/    : 厂家标准设备图库与安装大样\n"
-        "在 CAD 内运行 BKGL 或 BKSC 即可随时浏览、收藏与插入！\n",
+        "在 CAD 内运行 BKGL / HVBLK 或在 Hermes 桌面中心【厂家图库】即可随时浏览与插入！\n",
         encoding="utf-8",
     )
+
+    # 9b. Copy Author Peng Gong WeChat QR into release root
+    qr_src = REPO_ROOT / "assets/author_wechat_penggong.jpg"
+    if qr_src.exists():
+        shutil.copy2(qr_src, out_dir / "作者彭工微信二维码.jpg")
 
     # 10. Copy 28 Curated International Authoritative Reference Charts & Manuals (NO crude self-drawn PNGs!)
     if not skip_charts:
@@ -215,7 +287,7 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_vide
             raise RuntimeError(f"缺少国际权威参考图集目录: {auth_src}")
         shutil.copytree(auth_src, out_dir / "专业参考图纸与权威图集")
 
-    # 11. Copy 8 Real Open-Source CAD Test Drawings (.dxf) + 3 Real Measured CSV Outputs
+    # 11. Copy 12 Real Open-Source CAD Test Drawings (.dxf) + 3 Real Measured CSV Outputs
     real_dwg_out = out_dir / "实测CAD图纸样本"
     real_dwg_out.mkdir(parents=True, exist_ok=True)
     for dxf in sorted((REPO_ROOT / "assets/real_test_drawings").glob("*.dxf")):
@@ -263,21 +335,31 @@ def build_release(out_dir: pathlib.Path, skip_charts: bool = False, include_vide
     subprocess.run(manual_cmd, check=True)
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v6.1.0 (Apple HIG) 构建完成: {out_dir}")
+    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 (Hermes AI + Apple HIG · 作者：彭工) 构建完成: {out_dir}")
     print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 227 项独立命令 + HVAC/HVAIECHO)")
-    print("  - Apple HIG 浅/深双外观拖窗 + DeepSeek 双向代理: HVACDockPanel_x64.exe / x86.exe (GUI)")
+    print("  - Hermes 海马斯宽屏桌面中心 (全本机CAD扫描/自创插件/Excel/反馈): GeekLab_HVAC_Hub_x64.exe / x86.exe")
+    print("  - Apple HIG 浅/深双外观拖窗 (宽380px): HVACDockPanel_x64.exe / x86.exe (GUI)")
     print("  - Apple HIG 联动式焓湿图与压焓图工作站 (一键直插 CAD): HVACPro_Studio_x64.exe / x86.exe")
-    print(f"  - 629 零错 R2000 图库 / 28 权威图集 / 12 实测真图 / 论文级 PDF 已就绪 (包含视频={include_videos})")
+    print(f"  - 712 份原厂与国标 R2000 图库 (含181原厂 + 712 SVG预览) / 28 权威图集 / 论文级 PDF 已就绪 (包含视频={include_videos})")
     print(f"  - 交付目录总大小 (未压缩): {tot_mb:.2f} MB")
+
+    if build_exe is not None:
+        build_nsis_installer(out_dir, build_exe)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v6.1.0 release folder")
+    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 release folder & optional Windows Setup .exe")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
     parser.add_argument("--skip-charts", action="store_true", help="Skip authoritative reference charts for fast CI")
     parser.add_argument("--include-videos", action="store_true", help="Include offline MP4 tutorial videos")
+    parser.add_argument("--build-exe", type=pathlib.Path, default=None, help="Also compile standalone NSIS Windows Setup .exe to this path")
     args = parser.parse_args()
-    build_release(args.out.resolve(), skip_charts=args.skip_charts, include_videos=args.include_videos)
+    build_release(
+        args.out.resolve(),
+        skip_charts=args.skip_charts,
+        include_videos=args.include_videos,
+        build_exe=args.build_exe.resolve() if args.build_exe else None,
+    )
     return 0
 
 

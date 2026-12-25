@@ -180,6 +180,29 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
                     f"{theme_name} [{desc}] ({fg} on {bg}) contrast={ratio:.2f}:1 < 4.5:1 WCAG AA",
                 )
 
+        # Also check Hub (hub/static/index.html) Apple HIG Light & Dark CSS tokens
+        hub_html = (REPO_ROOT / "hub/static/index.html").read_text(encoding="utf-8")
+        h_light = _extract_theme_vars(hub_html, r':root,\s*html\[data-theme="light"\]')
+        h_dark = _extract_theme_vars(hub_html, r'html\[data-theme="dark"\]')
+        self.assertTrue(h_light and h_dark, "Failed to parse Apple HIG tokens from hub/static/index.html")
+        for theme_name, tv in (("Hub Light", h_light), ("Hub Dark", h_dark)):
+            for desc, fg, bg in (
+                ("label on bg-grouped", tv["--label"], tv["--bg-grouped"]),
+                ("label on bg-cell", tv["--label"], tv["--bg-cell"]),
+                ("label-2 on bg-grouped", tv["--label-2"], tv["--bg-grouped"]),
+                ("label-2 on bg-cell", tv["--label-2"], tv["--bg-cell"]),
+                ("white on accent-fill", "#FFFFFF", tv["--accent-fill"]),
+                ("accent-text on bg-cell", tv["--accent-text"], tv["--bg-cell"]),
+                ("green-text on bg-cell", tv["--green-text"], tv["--bg-cell"]),
+                ("white on red-fill", "#FFFFFF", tv["--red-fill"]),
+            ):
+                ratio = _contrast_ratio(fg, bg)
+                self.assertGreaterEqual(
+                    ratio,
+                    4.5,
+                    f"{theme_name} [{desc}] ({fg} on {bg}) contrast={ratio:.2f}:1 < 4.5:1 WCAG AA",
+                )
+
         # Also check scripts/build_manuals.py Apple HIG Light & Dark CSS tokens
         manual_py = (REPO_ROOT / "scripts/build_manuals.py").read_text(encoding="utf-8")
         m_light = _extract_theme_vars(manual_py, r':root,\s*html\[data-theme="light"\]')
@@ -344,7 +367,132 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
                     proc.stderr.close()
 
     # ------------------------------------------------------------------
-    # 3. 6-Way 227-Command Cross-Registry Parity Audit
+    # 2b. Live Hermes Desktop Hub + Headless Chrome E2E + OpenXML XLSX
+    # ------------------------------------------------------------------
+    def test_02b_hub_js_syntax_headless_chrome_and_live_xlsx_audit(self) -> None:
+        import io
+        import zipfile
+
+        hub_html = (REPO_ROOT / "hub/static/index.html").read_text(encoding="utf-8")
+        scripts = re.findall(r"<script[^>]*>(.*?)</script>", hub_html, re.S)
+        self.assertGreater(len(scripts), 0, "Expected inline <script> in Hub index.html")
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, "node not found on PATH")
+
+        rel_dir = _resolve_release_dir()
+        cat_path = rel_dir / "HVACPro.bundle/Contents/library/block_catalog.json"
+
+        with tempfile.TemporaryDirectory(prefix="hvac_v7_hub_e2e_") as tmpd:
+            tmp_dir = pathlib.Path(tmpd)
+            for idx, sc in enumerate(scripts):
+                js_file = tmp_dir / f"hub_script_{idx}.js"
+                js_file.write_text(sc, encoding="utf-8")
+                chk = subprocess.run([node_bin, "--check", str(js_file)], capture_output=True, text=True)
+                self.assertEqual(chk.returncode, 0, f"Hub JS syntax error:\n{chk.stderr}")
+
+            hub_bin = tmp_dir / "hub_linux"
+            bld = subprocess.run(
+                ["go", "build", "-o", str(hub_bin), "."],
+                cwd=str(REPO_ROOT / "hub"),
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(bld.returncode, 0, f"Failed to build Linux hub:\n{bld.stderr}")
+
+            port = _pick_free_port()
+            env = os.environ.copy()
+            env["HOME"] = str(tmp_dir)
+            if cat_path.exists():
+                env["GEEKLAB_BLOCK_CATALOG"] = str(cat_path)
+            proc = subprocess.Popen(
+                [str(hub_bin), "-port", str(port), "-no-window"],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                base_url = f"http://127.0.0.1:{port}"
+                boot = None
+                for _ in range(40):
+                    try:
+                        with urllib.request.urlopen(base_url + "/api/bootstrap", timeout=1.0) as resp:
+                            if resp.status == 200:
+                                boot = json.loads(resp.read().decode("utf-8"))
+                                break
+                    except Exception:
+                        time.sleep(0.1)
+                self.assertIsNotNone(boot, "Live Hermes Hub server failed to start")
+                self.assertEqual(len(boot["commands"]), 227)
+                if cat_path.exists():
+                    self.assertGreaterEqual(boot["block_total"], 710)
+
+                # Live OpenXML .xlsx generation with real =SUM() formula verification
+                sheets = boot["calc_sheets"]
+                self.assertGreaterEqual(len(sheets), 4)
+                req = urllib.request.Request(
+                    base_url + "/api/calc-sheets/export-xlsx",
+                    data=json.dumps(sheets[0]).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    xlsx_raw = resp.read()
+                with zipfile.ZipFile(io.BytesIO(xlsx_raw), "r") as zf:
+                    names = set(zf.namelist())
+                    self.assertIn("xl/worksheets/sheet1.xml", names)
+                    self.assertIn("[Content_Types].xml", names)
+                    sheet_xml = zf.read("xl/worksheets/sheet1.xml").decode("utf-8")
+                    ET.fromstring(sheet_xml)
+                    self.assertIn("<f>SUM(", sheet_xml, "Exported .xlsx missing live Excel =SUM() formula")
+
+                # Headless Chrome DOM & zero JS console errors across Light, Dark, Blocks & Author tabs
+                chrome_bin = shutil.which("google-chrome") or shutil.which("chromium")
+                self.assertIsNotNone(chrome_bin, "Headless Chrome not found")
+                checks = [
+                    ("light", "/?theme=light", ['data-theme="light"', "227 项", "Hermes"]),
+                    ("dark", "/?theme=dark", ['data-theme="dark"', "227 项", "DeepSeek"]),
+                    ("blocks", "/?theme=light&tab=blocks", ["开利", "<svg", "插入 CAD"]),
+                    ("author", "/?theme=light&tab=author", ["彭工", "author_wechat.jpg", "GitHub"]),
+                ]
+                for label, path_q, must_have in checks:
+                    res = subprocess.run(
+                        [
+                            chrome_bin,
+                            "--headless=new",
+                            "--no-sandbox",
+                            "--disable-gpu",
+                            "--enable-logging=stderr",
+                            "--v=0",
+                            "--virtual-time-budget=3000",
+                            "--dump-dom",
+                            base_url + path_q,
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=35,
+                    )
+                    self.assertEqual(res.returncode, 0, f"Chrome failed on Hub {label}:\n{res.stderr}")
+                    dom = res.stdout
+                    for tok in must_have:
+                        if label == "blocks" and not cat_path.exists() and tok == "开利":
+                            continue
+                        self.assertIn(tok, dom, f"Hub live DOM ({label}) missing expected token {tok!r}")
+                    for bad in ("Uncaught ", "TypeError:", "ReferenceError:", "SyntaxError:", "CONSOLE ERROR"):
+                        self.assertNotIn(bad, res.stderr, f"Hub Chrome JS error ({bad}) on {label}:\n{res.stderr}")
+            finally:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                if proc.stdout:
+                    proc.stdout.close()
+                if proc.stderr:
+                    proc.stderr.close()
+
+    # ------------------------------------------------------------------
+    # 3. 7-Way 227-Command Cross-Registry Parity Audit (incl. Hermes Hub)
     # ------------------------------------------------------------------
     def test_03_six_way_227_command_parity_audit(self) -> None:
         # 1. LISP source definitions
@@ -367,18 +515,23 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
         panel_cmds = {m.upper() for m in re.findall(r'Code:\s*"([A-Za-z0-9_]+)"', panel_txt)}
         self.assertEqual(panel_cmds, core_227, f"panel/catalog.go mismatch: diff={panel_cmds ^ core_227}")
 
-        # 4. HVACPro.mnu
+        # 4. hub/catalog_data.go (Hermes Desktop Hub)
+        hub_txt = (REPO_ROOT / "hub/catalog_data.go").read_text(encoding="utf-8")
+        hub_cmds = {m.upper() for m in re.findall(r'Code:\s*"([A-Za-z0-9_]+)"', hub_txt)}
+        self.assertEqual(hub_cmds, core_227, f"hub/catalog_data.go mismatch: diff={hub_cmds ^ core_227}")
+
+        # 5. HVACPro.mnu
         mnu_txt = (SRC_DIR / "menu/HVACPro.mnu").read_text(encoding="utf-8")
         mnu_cmds = {m.upper() for m in re.findall(r"\^C\^C([A-Za-z0-9_]+);", mnu_txt)}
         self.assertEqual(mnu_cmds - lisp_cmds, set(), f"Undefined commands in MNU: {mnu_cmds - lisp_cmds}")
         self.assertTrue(core_227.issubset(mnu_cmds), f"Missing commands in MNU: {core_227 - mnu_cmds}")
 
-        # 5. PackageContents.xml
+        # 6. PackageContents.xml
         xml_root = ET.parse(SRC_DIR / "bundle/PackageContents.xml").getroot()
         xml_cmds = {e.attrib["Global"].upper() for e in xml_root.findall(".//Command")}
         self.assertEqual(xml_cmds, lisp_cmds, f"PackageContents.xml mismatch: diff={xml_cmds ^ lisp_cmds}")
 
-        # 6. docs/快捷键速查表.txt
+        # 7. docs/快捷键速查表.txt
         shortcut_txt = (REPO_ROOT / "docs/快捷键速查表.txt").read_text(encoding="utf-8")
         shortcut_tokens = {m.upper() for m in re.findall(r"\b([A-Z][A-Z0-9]{1,})\b", shortcut_txt)}
         missing_in_shortcut = core_227 - shortcut_tokens
@@ -453,7 +606,7 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
         idx_file = rel_dir / "HVACPro.bundle/Contents/library/utf8/block_index.csv"
         if idx_file.exists():
             lines = [ln for ln in idx_file.read_text(encoding="utf-8").splitlines() if ln.strip()][1:]
-            self.assertGreaterEqual(len(lines), 620)
+            self.assertGreaterEqual(len(lines), 710)
             lib_root = rel_dir / "HVACPro.bundle/Contents/library"
             missing_files = []
             for ln in lines:
@@ -464,10 +617,10 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
                         missing_files.append(cols[2])
             self.assertEqual(missing_files, [], f"block_index.csv has broken DXF paths: {missing_files[:5]}")
 
-            # Actually execute LISP hvac:ai-find-block-rel against the real 629-block CSV index!
+            # Actually execute LISP hvac:ai-find-block-rel against the real 712-block CSV index!
             root_str = (rel_dir / "HVACPro.bundle/Contents").as_posix() + "/"
             self.env.run(f'(setq *hvac-root* "{root_str}" *hvac-encoding* "utf8")')
-            for kw in ("冷水机组", "冷却塔", "daikin", "din10628"):
+            for kw in ("冷水机组", "冷却塔", "30rb", "toshiba", "titus", "daikin", "din10628"):
                 found = self.env.run(f'(hvac:ai-find-block-rel "{kw}")')
                 self.assertIsNotNone(found, f"hvac:ai-find-block-rel failed to locate keyword {kw!r}")
                 self.assertTrue((lib_root / found).exists(), f"Resolved block path does not exist: {found}")
@@ -590,11 +743,20 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
 
         if lib_dir.exists():
             plant_dxfs = sorted((lib_dir / "blocks/plant").glob("*.dxf"))
+            carrier_dxfs = sorted((lib_dir / "blocks/web_sourced").glob("*carrier*.dxf"))
+            toshiba_dxfs = sorted((lib_dir / "blocks/web_sourced").glob("*toshiba*.dxf"))
+            titus_dxfs = sorted((lib_dir / "blocks/web_sourced").glob("*titus*.dxf"))
             daikin_dxfs = sorted((lib_dir / "blocks/web_sourced").glob("*daikin*.dxf"))
             din_dxfs = sorted((lib_dir / "blocks/web_sourced").glob("*din10628*.dxf"))
             psychro_dxfs = sorted((lib_dir / "psychro_charts").glob("*.dxf"))
             if plant_dxfs:
                 sample_dxfs.append(("plant_chiller", plant_dxfs[0]))
+            if carrier_dxfs:
+                sample_dxfs.append(("carrier_30rb_chiller", carrier_dxfs[0]))
+            if toshiba_dxfs:
+                sample_dxfs.append(("toshiba_carrier_vrf", toshiba_dxfs[0]))
+            if titus_dxfs:
+                sample_dxfs.append(("titus_vav_terminal", titus_dxfs[0]))
             if daikin_dxfs:
                 sample_dxfs.append(("daikin_vrv", daikin_dxfs[0]))
             if din_dxfs:

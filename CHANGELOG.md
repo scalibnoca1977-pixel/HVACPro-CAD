@@ -1,5 +1,32 @@
 # 更新日志 (CHANGELOG)
 
+## [v7.0.0] - 2026-12-25 — 重大版本更新：Hermes（海马斯）自主暖通 AI Agent 桌面平台、独立 Windows `.exe` 安装包、AI 自创插件与 712 份原厂实测视觉图库（作者：彭工）
+
+### 1. 独立 Windows `.exe` 安装包 & 全本机 CAD 自动扫描与强制接管
+- 新增 NSIS Unicode 免管理员权限独立安装包 **`GeekLab_HVAC_v7.0.0_Setup.exe`**（`installer/GeekLab_v7_Setup.nsi`，中文向导、自动挂载 `HVACPro.bundle`、创建桌面与开始菜单快捷方式、安装完成自动拉起桌面中心）。
+- 新增纯 Go 静态编译的宽屏双栏桌面平台 **`GeekLab_HVAC_Hub_x64.exe` / `x86.exe`**（`hub/`）：通过 Windows 注册表、盘符路径与运行窗口实时枚举本机全部 **AutoCAD 2004–2027+、LT 2024+、中望 CAD、浩辰 CAD、BricsCAD**，支持手动添加便携版路径、一键带启动脚本打开任意 CAD，并通过 `WM_COPYDATA` 自动热加载 `HVACPro.lsp` 强制接管当前 CAD 执行读图与画图。
+
+### 2. Hermes（海马斯）12 工具自主 AI Agent & DeepSeek 官方 3 步登录充值向导
+- 参考 GitHub 开源项目 `NousResearch/hermes-agent`，在 `hub/hermes_agent.go`、`hub/hermes_memory.go`、`hub/plugin_gen.go`、`hub/xlsx_gen.go`、`hub/diagram_gen.go` 中构建完整暖通自主 Agent：
+  - **DeepSeek 官方 3 步开通与一键充值向导**：一键跳转 `platform.deepseek.com` 登录、`/top_up` 微信/支付宝充值、`/api_keys` 创建密钥，内置 `/models` + `/user/balance` 连通与余额实时测试。
+  - **AI 一句话自创 CAD 插件**：自动生成纯标准 AutoLISP（零 `vl-*`）并经括号平衡与安全黑名单静态校验后自动挂入右侧「自定义 AI 插件」图标工具箱，同时支持 `GeekLab.Tool/1` 声明式配方与手动创建。
+  - **带实时 `=SUM()` 公式的真 OpenXML `.xlsx` 计算表**：内建 4 套可配置暖通工程计算模板，支持页面在线编辑实时合计、一键画入 CAD 表格与导出真实 `.xlsx` 工作簿。
+  - **设计方案书 & 矢量原理图 + 海马斯本地持久记忆库**：自动将画过的图纸、计算表、自定义插件、方案与原理图存入本地 `MEMORY.md` / `USER.md` / `skills/*.md`，支持中英文关键词检索与 API 密钥自动脱敏。
+
+### 3. 宽屏 Apple HIG 彩色图标工作台 + 380px 加宽侧边拖窗
+- 全新 `1420×880` 可拖动双栏界面（`hub/static/index.html` + ISC 授权 Lucide 矢量图标精灵 `hub/static/icons.svg`）：左侧 Hermes AI 终端 + 可折叠 AI 快算抽屉；右侧 6 大 Apple 分段页签，彻底摒弃 12345 纯文字列表，采用 3×2 暖通彩色快绘磁贴与分组彩色图标卡片。
+- 原生 Win32 侧边拖窗（`panel/state.go` + `panel/ui_windows.go`）默认宽度加宽至 **`380px`**（可拉伸至 `680px`），底部新增 **「Hermes 中心」** 一键直达按钮；CAD 内输入 `DSCFG` 亦可一键拉起宽屏桌面中心。
+
+### 4. 712 份原厂实测与国标零错 R2000 视觉图库（+83 份真实厂家 2D DXF + 全量 SVG 预览）
+- 新增 `scripts/fetch_manufacturer_blocks.py`，直接从 **开利 Carrier 商用官网**（23 份 `30RB-060T~390T` 风冷冷机与 RTU）、**东芝开利 Toshiba-Carrier**（18 份 `RAVUT/RAVBT/RAVCT/RAVKR/RAVAT`）与 **Titus 暖通末端官网**（42 份 VAV 变风量末端、动力箱、地板送风与条缝风口）采集并清理审计 **83 份真实原厂 2D DXF**。
+- 叠加既有大金原厂（36）、DIN EN ISO 10628（13）、管件符号（49）与国标机房/末端/详图，总库达 **712 份零错 R2000 DXF**（含 **181 份原厂/标准图纸**），并自动生成 **712/712 真实矢量 SVG 缩略图**（`block_catalog.json`）支持按厂家分类视觉预览与一键直插 CAD。
+
+### 5. 作者名片（彭工）与联网在线一键反馈
+- 嵌入作者 **彭工（Kairos · 广东广州 · GeekLab 暖通社）** 微信二维码于桌面中心【作者与反馈】页面、离线手册、论文级 PDF 及发行包根目录，提供联网检查 GitHub 最新版、一键提交 GitHub Issue 与导出脱敏诊断报告。
+- 全栈自动化验证升级至 **66 项 100% 通过**（Go 23 项 + Python 43 项，含 7 处 227 命令核对、无头 Chrome 零报错实测、OpenXML `.xlsx` 公式验证及真实 LibreCAD 渲染开利/东芝/Titus 原厂图纸）。
+
+---
+
 ## [v6.1.0] - 2026-12-25 — Apple 官方 HIG UI 全面重构、新一轮全栈功能验证与 ISO 216 图幅识别修复（精简无视频版）
 
 ### 1. 引入 GitHub Apple Design Skill 官方 HIG 设计系统（全端 UI 统一升级）

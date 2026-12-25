@@ -6,7 +6,9 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -17,7 +19,7 @@ import (
 
 const (
 	panelWindowClass = "GeekLabHVACPanelClass"
-	panelWindowTitle = "GeekLab 暖通社 v6.1"
+	panelWindowTitle = "GeekLab 暖通社 v7.0"
 
 	idSearchEdit = 1001
 	idTimerSync  = 2001
@@ -308,6 +310,7 @@ const (
 	hitToggleFav
 	hitCategory
 	hitCommand
+	hitFooterHub
 	hitFooterStudio
 	hitFooterSet
 	hitFooterHelp
@@ -1042,15 +1045,16 @@ func (a *panelApp) buildLayout(hdc uintptr, cw, ch int32) {
 		a.thumbRect = Rect{}
 	}
 
-	// Footer quick-action row (3 buttons)
+	// Footer quick-action row (4 buttons: Hermes Hub, Linked Studio, 712 Blocks, Manual)
 	fTop := ch - footerH + a.s(5)
 	fBtnH := a.s(24)
 	fGap := a.s(4)
-	fW := (cw - a.s(12) - fGap*2) / 3
+	fW := (cw - a.s(12) - fGap*3) / 4
 	a.hits = append(a.hits,
-		hitRegion{rect: Rect{a.s(6), fTop, a.s(6) + fW, fTop + fBtnH}, kind: hitFooterStudio, cmdCode: "HXSTUDIO", tip: "打开视觉联动焓湿图/压焓图工作站 (支持一键插回 CAD)"},
-		hitRegion{rect: Rect{a.s(6) + fW + fGap, fTop, a.s(6) + fW*2 + fGap, fTop + fBtnH}, kind: hitFooterSet, cmdCode: "HVBLK", tip: "打开 629 份零错误 R2000 暖通共享图库 (HVBLK)"},
-		hitRegion{rect: Rect{a.s(6) + (fW+fGap)*2, fTop, cw - a.s(6), fTop + fBtnH}, kind: hitFooterHelp, cmdCode: "HVHELP", tip: "打开离线使用说明书与实机 CAD 视频教程 (HVHELP)"},
+		hitRegion{rect: Rect{a.s(6), fTop, a.s(6) + fW, fTop + fBtnH}, kind: hitFooterHub, cmdCode: "DSCFG", tip: "打开 GeekLab v7.0 Hermes 宽屏 AI 桌面中心（自定义插件/712原厂图库/Excel/反馈）"},
+		hitRegion{rect: Rect{a.s(6) + (fW + fGap), fTop, a.s(6) + fW*2 + fGap, fTop + fBtnH}, kind: hitFooterStudio, cmdCode: "HXSTUDIO", tip: "打开视觉联动焓湿图/压焓图工作站 (支持一键插回 CAD)"},
+		hitRegion{rect: Rect{a.s(6) + (fW+fGap)*2, fTop, a.s(6) + fW*3 + fGap*2, fTop + fBtnH}, kind: hitFooterSet, cmdCode: "HVBLK", tip: "打开 712 份原厂与国标 R2000 暖通共享图库 (HVBLK)"},
+		hitRegion{rect: Rect{a.s(6) + (fW+fGap)*3, fTop, cw - a.s(6), fTop + fBtnH}, kind: hitFooterHelp, cmdCode: "HVHELP", tip: "打开离线使用说明书与作者彭工微信交流 (HVHELP)"},
 	)
 }
 
@@ -1169,13 +1173,13 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	stripH := a.s(26)
 	footerH := a.s(54)
 
-	// 1. Apple HIG Translucent-Style Titlebar (crisp label, subtle v6.1 capsule, circular hover buttons)
+	// 1. Apple HIG Translucent-Style Titlebar (crisp label, subtle v7.0 capsule, circular hover buttons)
 	fillSolidRect(memDC, Rect{0, 0, cw, titleH}, pal.titleBg)
 	drawDot(memDC, a.s(14), titleH/2, a.s(4), pal.accent)
 	drawTextRect(memDC, "GeekLab 暖通社", Rect{a.s(24), 0, cw - a.s(106), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 	verRc := Rect{cw - a.s(98), a.s(8), cw - a.s(62), titleH - a.s(8)}
 	drawRoundBox(memDC, verRc, pal.segTrack, pal.hairline, a.s(9))
-	drawTextRect(memDC, "v6.1", verRc, a.fontCode, pal.muted, dtCenter|dtVCenter|dtSingleLine)
+	drawTextRect(memDC, "v7.0", verRc, a.fontCode, pal.muted, dtCenter|dtVCenter|dtSingleLine)
 
 	for idx, h := range a.hits {
 		if h.kind == hitCollapse || h.kind == hitClose {
@@ -1532,10 +1536,12 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	for idx, h := range a.hits {
 		var lbl string
 		switch h.kind {
+		case hitFooterHub:
+			lbl = "Hermes 中心"
 		case hitFooterStudio:
-			lbl = "联动图表站"
+			lbl = "焓湿工作站"
 		case hitFooterSet:
-			lbl = "629 图块库"
+			lbl = "712 原厂库"
 		case hitFooterHelp:
 			lbl = "说明书"
 		default:
@@ -1544,7 +1550,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		bg := pal.btnBg
 		bd := pal.hairline
 		fg := pal.text
-		if h.kind == hitFooterStudio {
+		if h.kind == hitFooterHub {
 			bg = pal.btnActive
 			bd = pal.btnActive
 			fg = pal.accentText
@@ -1739,9 +1745,46 @@ func (a *panelApp) handleClick(idx int) {
 		}
 		a.scrollY = 0
 		a.triggerCommand(cmd)
+	case hitFooterHub:
+		if a.launchHermesHub() {
+			a.statusText = "已启动 GeekLab v7.0 Hermes 宽屏 AI 桌面中心"
+			a.invalidate()
+		} else {
+			a.triggerCommand(h.cmdCode)
+		}
 	case hitCommand, hitFooterStudio, hitFooterSet, hitFooterHelp:
 		a.triggerCommand(h.cmdCode)
 	}
+}
+
+func (a *panelApp) launchHermesHub() bool {
+	exe, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	contentsDir := filepath.Dir(filepath.Dir(exe))
+	cands := []string{}
+	if runtime.GOARCH == "386" {
+		cands = append(cands,
+			filepath.Join(contentsDir, "hub", "GeekLab_HVAC_Hub_x86.exe"),
+			filepath.Join(contentsDir, "hub", "GeekLab_HVAC_Hub_x64.exe"),
+		)
+	} else {
+		cands = append(cands,
+			filepath.Join(contentsDir, "hub", "GeekLab_HVAC_Hub_x64.exe"),
+			filepath.Join(contentsDir, "hub", "GeekLab_HVAC_Hub_x86.exe"),
+		)
+	}
+	for _, p := range cands {
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			cmd := exec.Command(p)
+			cmd.Dir = filepath.Dir(p)
+			if err := cmd.Start(); err == nil {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func wndProc(hwnd uintptr, msg uint32, wparam, lparam uintptr) uintptr {

@@ -54,6 +54,15 @@ class TestV6EnterpriseAssets(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"Go panel tests failed:\n{proc.stdout}\n{proc.stderr}")
 
+    def test_go_hub_unit_tests_pass(self) -> None:
+        proc = subprocess.run(
+            ["go", "test", "-count=1", "-v", "./..."],
+            cwd=str(REPO_ROOT / "hub"),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, f"Go hub tests failed:\n{proc.stdout}\n{proc.stderr}")
+
     def test_go_studio_unit_tests_pass(self) -> None:
         proc = subprocess.run(
             ["go", "test", "-count=1", "-v", "./..."],
@@ -81,6 +90,20 @@ class TestV6EnterpriseAssets(unittest.TestCase):
             self.assertEqual(subsys, 2, f"{exe_name} expected WINDOWS_GUI subsystem (2), got {subsys}")
             self.assertGreater(p.stat().st_size, 4 * 1024 * 1024, f"{exe_name} unexpectedly small")
 
+        for p in (
+            contents / "hub" / "GeekLab_HVAC_Hub_x64.exe",
+            contents / "hub" / "GeekLab_HVAC_Hub_x86.exe",
+            rel_dir / "启动GeekLab暖通社_Hermes桌面中心.exe",
+        ):
+            self.assertTrue(p.exists(), f"Missing Hermes Desktop Hub binary: {p}")
+            subsys = _read_pe_subsystem(p)
+            self.assertEqual(subsys, 2, f"{p.name} expected WINDOWS_GUI subsystem (2), got {subsys}")
+            self.assertGreater(p.stat().st_size, 5 * 1024 * 1024, f"{p.name} unexpectedly small")
+
+        qr_p = rel_dir / "作者彭工微信二维码.jpg"
+        self.assertTrue(qr_p.exists(), f"Missing author WeChat QR in release root: {qr_p}")
+        self.assertTrue(qr_p.read_bytes().startswith(b"\xff\xd8\xff"), "Author QR is not a valid JPEG")
+
     def test_v6_palette_launchers_and_dual_cities_csv(self) -> None:
         rel_dir = _resolve_release_dir()
         if not rel_dir.exists():
@@ -104,6 +127,7 @@ class TestV6EnterpriseAssets(unittest.TestCase):
         self.assertEqual(len(utf8_c.splitlines()), len(gbk_c.splitlines()))
 
     def test_dxf_library_integrity_and_dual_index(self) -> None:
+        import json as _json
         import ezdxf
 
         rel_dir = _resolve_release_dir()
@@ -111,8 +135,8 @@ class TestV6EnterpriseAssets(unittest.TestCase):
             self.skipTest("Release folder not yet built")
         lib_dir = rel_dir / "HVACPro.bundle/Contents/library"
         dxf_files = sorted(lib_dir.rglob("*.dxf"))
-        self.assertGreaterEqual(len(dxf_files), 620, f"Expected >=620 R2000 DXF files, got {len(dxf_files)}")
-        # Audit ALL plant blocks, ALL web_sourced blocks, ALL psychro_charts, ALL details, plus sample of others!
+        self.assertGreaterEqual(len(dxf_files), 710, f"Expected >=710 R2000 DXF files, got {len(dxf_files)}")
+        # Audit ALL plant blocks, ALL official manufacturer/web_sourced blocks (Carrier/Toshiba/Titus/Daikin/DIN10628), ALL psychro_charts, ALL details!
         to_audit = (
             list((lib_dir / "blocks/plant").glob("*.dxf"))
             + list((lib_dir / "blocks/web_sourced").glob("*.dxf"))
@@ -134,8 +158,17 @@ class TestV6EnterpriseAssets(unittest.TestCase):
 
         utf8_idx = (lib_dir / "utf8/block_index.csv").read_text(encoding="utf-8")
         gbk_idx = (lib_dir / "gbk/block_index.csv").read_bytes().decode("gbk")
-        self.assertGreaterEqual(len(utf8_idx.splitlines()), 620)
+        self.assertGreaterEqual(len(utf8_idx.splitlines()), 710)
         self.assertEqual(len(utf8_idx.splitlines()), len(gbk_idx.splitlines()))
+
+        cat_p = lib_dir / "block_catalog.json"
+        self.assertTrue(cat_p.exists(), f"Missing visual SVG block catalog: {cat_p}")
+        cat_items = _json.loads(cat_p.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(cat_items), 710)
+        svg_ok = sum(1 for it in cat_items if "<svg" in it.get("svg", ""))
+        self.assertEqual(svg_ok, len(cat_items), f"Some block_catalog entries missing SVG previews: {svg_ok}/{len(cat_items)}")
+        mfg_cnt = sum(1 for it in cat_items if it.get("is_mfg"))
+        self.assertGreaterEqual(mfg_cnt, 180, f"Expected >=180 real manufacturer/std blocks, got {mfg_cnt}")
 
     def test_sqlite_engineering_database_integrity(self) -> None:
         rel_dir = _resolve_release_dir()
@@ -205,7 +238,7 @@ class TestV6EnterpriseAssets(unittest.TestCase):
             self.assertIn("<video controls", html_txt)
         else:
             self.assertNotIn("<video", html_txt, "Lean release without videos must not render <video> tags")
-        for tok in ("Apple HIG", "--accent-fill", "--bg-grouped", "backdrop-filter", "DSDRAW", "629", "studio_v6_light.png", "studio_v6_dark.png"):
+        for tok in ("Apple HIG", "--accent-fill", "--bg-grouped", "backdrop-filter", "DSDRAW", "Hermes", "彭工", "712", "hub_v7_light.png", "hub_v7_blocks.png", "studio_v6_light.png"):
             self.assertIn(tok, html_txt, f"Apple HIG offline HTML manual missing token {tok!r}")
         self.assertNotIn("#0284c7", html_txt, "Legacy tech-blue fill leaked into HTML manual")
 

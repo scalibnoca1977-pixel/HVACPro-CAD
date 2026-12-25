@@ -462,7 +462,7 @@
     )
     (progn
       (princ (strcat "\n[HVHELP] GeekLab 暖通社 v" *hvac-version* " 共内置 227 项暖通专业功能:"))
-      (princ "\n  HVPANEL 呼出侧边拖窗 | DSDRAW DeepSeek直接画图 | HXSTUDIO 联动工作站 | HVBLK 浏览629零错图库")
+      (princ "\n  DSCFG 启动宽屏Hermes AI中心 | HVPANEL 呼出侧边拖窗 | HXSTUDIO 联动工作站 | HVBLK 浏览712原厂图库")
     )
   )
   (princ)

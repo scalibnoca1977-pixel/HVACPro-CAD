@@ -13,15 +13,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import math
 import pathlib
+import shutil
 import sys
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-
-
-import shutil
 import ezdxf
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 # ---------------------------------------------------------------------------
@@ -1124,7 +1124,8 @@ def generate_library(lib_dir: pathlib.Path) -> None:
         draw_equip_block(blocks_dir / "heating_clean" / fname, "SEISMIC", 600, 450, f"KZ-{blk_cnt:02d}")
         index_rows.append(("采暖洁净与抗震", kz_name, f"blocks/heating_clean/{fname}", f"GB 50981 / 02S404 节点图块"))
 
-    # Cat H: Real Open-Source Manufacturer & DIN/ISO/LibreCAD HVAC Blocks (98 audited R2000 DXFs)
+    # Cat H: Real Official Manufacturer & International Standard HVAC DXF Blocks
+    # (Carrier, Toshiba-Carrier, Titus, Daikin, DIN EN ISO 10628, LibreCAD Hydronics = 181 real factory DXFs!)
     web_src_root = REPO_ROOT / "assets" / "web_hvac_blocks"
     din_zh = {
         "DIN10628_ANGLE_VALVE": "DIN10628 角阀标准P&ID符号",
@@ -1141,12 +1142,22 @@ def generate_library(lib_dir: pathlib.Path) -> None:
         "DIN10628_SAFETY_VALVE": "DIN10628 弹簧安全泄压阀符号",
         "DIN10628_THREE_WAY_VALVE": "DIN10628 三通合流调节阀符号",
     }
+    mfg_manifest_map: dict[str, dict] = {}
+    mfg_manifest_path = web_src_root / "manufacturer_manifest.json"
+    if mfg_manifest_path.exists():
+        for rec in json.loads(mfg_manifest_path.read_text(encoding="utf-8")):
+            mfg_manifest_map[rec["file"]] = rec
+
+    catalog_meta: dict[str, tuple[str, bool]] = {}  # rel_path -> (brand, is_manufacturer)
     web_cnt = 0
     if web_src_root.exists():
-        for sub_name, cat_label, prefix_desc in [
-            ("daikin_hvac", "厂家实测与国际图库", "大金Daikin原厂实测暖通主机/末端CAD图块"),
-            ("iso_din10628_pid", "厂家实测与国际图库", "DIN EN ISO 10628 暖通工艺P&ID标准图块"),
-            ("librecad_hydronics", "厂家实测与国际图库", "开源水系统与风系统暖通符号图块"),
+        for sub_name, default_cat, default_brand, prefix_desc in [
+            ("carrier_chillers", "开利Carrier原厂冷机与AHU", "开利 Carrier", "Carrier原厂实测2D CAD图纸"),
+            ("toshiba_carrier_vrf", "东芝开利原厂多联机VRV", "东芝开利 Toshiba", "Toshiba-Carrier原厂多联机室内外机DXF"),
+            ("titus_terminals_vav", "Titus原厂VAV与风口末端", "Titus 末端", "Titus原厂VAV变风量箱与建筑风口DXF"),
+            ("daikin_hvac", "大金Daikin原厂多联机与末端", "大金 Daikin", "大金Daikin原厂实测暖通主机/末端CAD图块"),
+            ("iso_din10628_pid", "DIN10628工艺P&ID标准符号", "DIN EN ISO 10628", "DIN EN ISO 10628 暖通工艺P&ID标准图块"),
+            ("librecad_hydronics", "开源水风管件标准符号", "开源水风管件", "开源水系统与风系统暖通符号图块"),
         ]:
             sub_dir = web_src_root / sub_name
             if not sub_dir.exists():
@@ -1158,15 +1169,33 @@ def generate_library(lib_dir: pathlib.Path) -> None:
                 blk_cnt += 1
                 web_cnt += 1
                 stem = src_dxf.stem
-                if sub_name == "daikin_hvac":
+                rel_key = f"{sub_name}/{src_dxf.name}"
+                rel_out = f"blocks/web_sourced/{sub_name}/{src_dxf.name}"
+                if rel_key in mfg_manifest_map:
+                    rec = mfg_manifest_map[rel_key]
+                    bname = rec["name"]
+                    cat_label = default_cat
+                    desc_txt = rec.get("desc", prefix_desc)
+                    brand = rec.get("brand", default_brand)
+                elif sub_name == "daikin_hvac":
                     view_zh = "平面图" if stem.endswith("_top") else ("正立面图" if stem.endswith("_front") else "视图")
                     model_id = stem.replace("_top", "").replace("_front", "")
                     bname = f"大金Daikin原厂机组 {model_id} ({view_zh})"
+                    cat_label = default_cat
+                    desc_txt = f"{prefix_desc} ({stem})"
+                    brand = default_brand
                 elif sub_name == "iso_din10628_pid":
                     bname = din_zh.get(stem, f"ISO/DIN 暖通符号 {stem}")
+                    cat_label = default_cat
+                    desc_txt = f"{prefix_desc} ({stem})"
+                    brand = default_brand
                 else:
                     bname = f"开源水风管件标准符号 {stem}"
-                index_rows.append((cat_label, bname, f"blocks/web_sourced/{sub_name}/{src_dxf.name}", f"{prefix_desc} ({stem})"))
+                    cat_label = default_cat
+                    desc_txt = f"{prefix_desc} ({stem})"
+                    brand = default_brand
+                index_rows.append((cat_label, bname, rel_out, desc_txt))
+                catalog_meta[rel_out] = (brand, True)
 
     # 3. Generate 40 Full Multi-Layer Annotated Construction Detail DXF Drawings
     for stem, title, boxes, notes in DETAIL_SPECS:
@@ -1181,18 +1210,178 @@ def generate_library(lib_dir: pathlib.Path) -> None:
         p.parent.mkdir(parents=True, exist_ok=True)
         lines = [",".join(header)]
         for row in index_rows:
-            # Sanitize commas so pure AutoLISP CSV split works cleanly
             clean = [c.replace(",", "/") for c in row]
             lines.append(",".join(clean))
         text = "\r\n".join(lines) + "\r\n"
         p.write_bytes(text.encode(enc_name, errors="replace"))
-    # Also write root UTF-8 copy
     (lib_dir / "block_index.csv").write_bytes((lib_dir / "utf8/block_index.csv").read_bytes())
+
+    # 5. Generate real vector SVG preview thumbnails + block_catalog.json for Visual Block Gallery!
+    def render_dxf_svg_thumb(dxf_file: pathlib.Path, max_primitives: int = 180) -> tuple[str, int]:
+        try:
+            doc = ezdxf.readfile(str(dxf_file))
+        except Exception:
+            return "", 0
+        segs: list[tuple[float, float, float, float]] = []
+        circs: list[tuple[float, float, float]] = []
+
+        def collect_entity(e, ox=0.0, oy=0.0, sx=1.0, sy=1.0, depth=0):
+            tp = e.dxftype()
+            if tp == "LINE":
+                p1, p2 = e.dxf.start, e.dxf.end
+                segs.append((ox + p1.x * sx, oy + p1.y * sy, ox + p2.x * sx, oy + p2.y * sy))
+            elif tp == "LWPOLYLINE":
+                pts = list(e.get_points())
+                for k in range(len(pts) - 1):
+                    segs.append((ox + pts[k][0] * sx, oy + pts[k][1] * sy, ox + pts[k + 1][0] * sx, oy + pts[k + 1][1] * sy))
+                if e.closed and len(pts) >= 3:
+                    segs.append((ox + pts[-1][0] * sx, oy + pts[-1][1] * sy, ox + pts[0][0] * sx, oy + pts[0][1] * sy))
+            elif tp == "POLYLINE":
+                verts = [v.dxf.location for v in e.vertices]
+                for k in range(len(verts) - 1):
+                    segs.append((ox + verts[k].x * sx, oy + verts[k].y * sy, ox + verts[k + 1].x * sx, oy + verts[k + 1].y * sy))
+                if e.is_closed and len(verts) >= 3:
+                    segs.append((ox + verts[-1].x * sx, oy + verts[-1].y * sy, ox + verts[0].x * sx, oy + verts[0][1] * sy))
+            elif tp == "CIRCLE":
+                c = e.dxf.center
+                r = abs(float(e.dxf.radius) * max(abs(sx), abs(sy)))
+                if r > 1e-6:
+                    circs.append((ox + c.x * sx, oy + c.y * sy, r))
+            elif tp == "ARC":
+                c = e.dxf.center
+                r = abs(float(e.dxf.radius) * max(abs(sx), abs(sy)))
+                sa = math.radians(float(e.dxf.start_angle))
+                ea = math.radians(float(e.dxf.end_angle))
+                if ea <= sa:
+                    ea += 2 * math.pi
+                steps = 8
+                for k in range(steps):
+                    a0 = sa + (ea - sa) * k / steps
+                    a1 = sa + (ea - sa) * (k + 1) / steps
+                    segs.append((
+                        ox + c.x * sx + r * math.cos(a0), oy + c.y * sy + r * math.sin(a0),
+                        ox + c.x * sx + r * math.cos(a1), oy + c.y * sy + r * math.sin(a1),
+                    ))
+            elif tp == "INSERT" and depth < 1:
+                blk = doc.blocks.get(e.dxf.name)
+                if blk:
+                    ins = e.dxf.insert
+                    bx = float(getattr(e.dxf, "xscale", 1.0))
+                    by = float(getattr(e.dxf, "yscale", 1.0))
+                    for sub in blk:
+                        collect_entity(sub, ox + ins.x * sx, oy + ins.y * sy, sx * bx, sy * by, depth + 1)
+
+        msp = doc.modelspace()
+        ent_total = 0
+        for e in msp:
+            ent_total += 1
+            collect_entity(e)
+
+        if not segs and not circs:
+            return "", ent_total
+
+        xs: list[float] = []
+        ys: list[float] = []
+        for x1, y1, x2, y2 in segs:
+            xs.extend((x1, x2))
+            ys.extend((y1, y2))
+        for cx, cy, r in circs:
+            xs.extend((cx - r, cx + r))
+            ys.extend((cy - r, cy + r))
+
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        w = max(1e-6, max_x - min_x)
+        h = max(1e-6, max_y - min_y)
+        vb_w, vb_h, pad = 120.0, 84.0, 8.0
+        scale = min((vb_w - 2 * pad) / w, (vb_h - 2 * pad) / h)
+        tx = (vb_w - w * scale) * 0.5 - min_x * scale
+        ty = (vb_h - h * scale) * 0.5 - min_y * scale
+
+        def mx(x: float) -> float:
+            return round(x * scale + tx, 1)
+
+        def my(y: float) -> float:
+            return round(vb_h - (y * scale + ty), 1)
+
+        # Downsample evenly if DXF has thousands of segments so SVG stays crisp & lightweight
+        if len(segs) > max_primitives:
+            step = len(segs) / float(max_primitives)
+            segs = [segs[int(i * step)] for i in range(max_primitives)]
+        if len(circs) > 40:
+            step = len(circs) / 40.0
+            circs = [circs[int(i * step)] for i in range(40)]
+
+        d_parts = [f"M{mx(x1)},{my(y1)}L{mx(x2)},{my(y2)}" for x1, y1, x2, y2 in segs]
+        svg_elems = []
+        if d_parts:
+            svg_elems.append(f'<path d="{"".join(d_parts)}"/>')
+        for cx, cy, r in circs:
+            rr = max(0.8, round(r * scale, 1))
+            svg_elems.append(f'<circle cx="{mx(cx)}" cy="{my(cy)}" r="{rr}"/>')
+        svg = (
+            '<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" '
+            'fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">'
+            + "".join(svg_elems)
+            + "</svg>"
+        )
+        return svg, ent_total
+
+    catalog_entries = []
+    for idx_i, (cat, bname, rel_p, desc) in enumerate(index_rows, 1):
+        dxf_p = lib_dir / rel_p
+        svg_thumb, ent_cnt = render_dxf_svg_thumb(dxf_p)
+        brand, is_mfg = catalog_meta.get(rel_p, ("国标设计院", False))
+        # Assign clean UI group tag for easy visual category filtering
+        ui_group = "机房主机"
+        if is_mfg:
+            if "Carrier" in brand and "Toshiba" not in brand:
+                ui_group = "开利原厂"
+            elif "Toshiba" in brand:
+                ui_group = "东芝开利"
+            elif "Daikin" in brand:
+                ui_group = "大金原厂"
+            elif "Titus" in brand:
+                ui_group = "Titus末端"
+            elif "DIN" in brand:
+                ui_group = "工艺符号"
+            else:
+                ui_group = "管件符号"
+        elif "风口" in cat or "风阀" in cat:
+            ui_group = "风口风阀"
+        elif "末端" in cat or "多联机" in cat:
+            ui_group = "空调末端"
+        elif "水系统" in cat or "阀" in cat:
+            ui_group = "水阀管件"
+        elif "大样" in cat:
+            ui_group = "国标大样"
+        elif "焓湿" in cat:
+            ui_group = "矢量焓湿图"
+        elif "抗震" in cat or "洁净" in cat or "采暖" in cat:
+            ui_group = "采暖抗震"
+
+        catalog_entries.append({
+            "id": f"BLK-{idx_i:04d}",
+            "category": cat,
+            "ui_group": ui_group,
+            "brand": brand,
+            "is_mfg": is_mfg,
+            "name": bname,
+            "rel_path": rel_p,
+            "desc": desc,
+            "entities": ent_cnt,
+            "svg": svg_thumb,
+        })
+
+    (lib_dir / "block_catalog.json").write_text(
+        json.dumps(catalog_entries, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     total_files = len(list(lib_dir.rglob("*.dxf")))
     total_mb = sum(f.stat().st_size for f in lib_dir.rglob("*.*")) / (1024 * 1024)
     print(f"[generate_dxf_library] Generated {total_files} valid AutoCAD R2000 DXF files ({total_mb:.2f} MB) -> {lib_dir}")
-    print(f"  - Psychro DXF charts: {len(chart_specs)} | Blocks: {blk_cnt} (incl. {web_cnt} web-sourced) | Full Details: {len(DETAIL_SPECS)} | Index rows: {len(index_rows)}")
+    print(f"  - Psychro DXF charts: {len(chart_specs)} | Blocks: {blk_cnt} (incl. {web_cnt} official manufacturer/std) | Full Details: {len(DETAIL_SPECS)} | SVG catalog: {len(catalog_entries)}")
 
 
 def main() -> int:
