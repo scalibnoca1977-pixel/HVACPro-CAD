@@ -1,9 +1,9 @@
 @echo off
-title GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 (作者: 彭工) - 全版本一键安装程序
+title GeekLab 暖通社 CAD智能设计辅助插件 v8.0.0 (作者: 彭工) - 全版本一键安装程序
 echo ====================================================================
-echo   GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 (作者: 彭工) - 全版本一键安装程序
+echo   GeekLab 暖通社 CAD智能设计辅助插件 v8.0.0 (作者: 彭工) - 全版本一键安装程序
 echo   支持: AutoCAD 2004-2027+ / AutoCAD LT 2024+ / 中望CAD / 浩辰CAD
-echo   包含: 十大核心模块227项命令 + Apple HIG 浅/深色侧边拖窗 + Hermes海马斯AI中心 + 712原厂与国标零错图库 + 联动工作站
+echo   包含: 十大核心模块227项命令 + Apple HIG 浅/深色侧边拖窗 + Claude Code海马斯AI中心 + 712原厂与国标零错图库 + 联动工作站
 echo ====================================================================
 echo.
 
@@ -44,7 +44,7 @@ echo.
 echo [3/3] 安装完成！使用说明如下:
 echo   1. AutoCAD 2012-2027+ / AutoCAD LT 2024+:
 echo      重启 CAD 后自动加载【常驻侧边拖窗面板】、左侧工具栏与顶部【GeekLab暖通社】菜单！
-echo      推荐直接双击根目录【启动GeekLab暖通社_Hermes桌面中心.exe】扫描本机CAD并按3步向导配置DeepSeek！
+echo      推荐直接双击根目录【启动GeekLab暖通社_Claude Code桌面中心.exe】扫描本机CAD并按3步向导配置DeepSeek！
 echo   2. AutoCAD 2004-2011 / 中望CAD / 浩辰CAD:
 echo      打开 CAD 后将本目录里的【拖入CAD安装.lsp】拖入绘图区即可完成配置！
 echo   3. 可选原生工具选项板 (CTRL+3):

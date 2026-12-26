@@ -1,6 +1,6 @@
 ;;; ============================================================================
 ;;; GeekLab HVAC Community CAD Plugin - Universal Entry Loader (Pure 7-bit ASCII)
-;;; Release: v7.0.0 (Hermes AI Agent, Apple HIG Hub, 10 Modules, 227 Commands)
+;;; Release: v8.0.0 (Claude Code Runtime + DeepSeek Expert KB, Apple HIG Hub, 10 Modules, 227 Commands)
 ;;; Author: Peng Gong (Kairos) - GeekLab HVAC Open Community
 ;;; Compatible with: AutoCAD 2004-2027+, AutoCAD LT 2024+, ZWCAD, GstarCAD, BricsCAD
 ;;; Automatically selects UTF-8 (LISPSYS > 0) or GBK/CP936 (ANSI CAD) modules,
@@ -268,7 +268,7 @@
   (setq *hvac-root* root)
   (setq enc (hvac:detect-encoding))
   (setq *hvac-encoding* enc)
-  (setq *hvac-version* "7.0.0")
+  (setq *hvac-version* "8.0.0")
   (setq modules
     (list
       "00_compat.lsp"

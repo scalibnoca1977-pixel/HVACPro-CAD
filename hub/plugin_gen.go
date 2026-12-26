@@ -47,6 +47,12 @@ func (pm *PluginManager) load() {
 	}
 }
 
+func (pm *PluginManager) Reload() {
+	pm.mu.Lock()
+	defer pm.mu.Unlock()
+	pm.load()
+}
+
 func (pm *PluginManager) saveLocked() {
 	if raw, err := json.MarshalIndent(pm.tools, "", "  "); err == nil {
 		_ = os.WriteFile(filepath.Join(pm.baseDir, "custom_tools.json"), raw, 0o644)

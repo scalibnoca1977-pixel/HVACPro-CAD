@@ -19,7 +19,7 @@ import (
 
 const (
 	panelWindowClass = "GeekLabHVACPanelClass"
-	panelWindowTitle = "GeekLab 暖通社 v7.0"
+	panelWindowTitle = "GeekLab 暖通社 v8.0"
 
 	idSearchEdit = 1001
 	idTimerSync  = 2001
@@ -1045,13 +1045,13 @@ func (a *panelApp) buildLayout(hdc uintptr, cw, ch int32) {
 		a.thumbRect = Rect{}
 	}
 
-	// Footer quick-action row (4 buttons: Hermes Hub, Linked Studio, 712 Blocks, Manual)
+	// Footer quick-action row (4 buttons: Claude Code Hub, Linked Studio, 712 Blocks, Manual)
 	fTop := ch - footerH + a.s(5)
 	fBtnH := a.s(24)
 	fGap := a.s(4)
 	fW := (cw - a.s(12) - fGap*3) / 4
 	a.hits = append(a.hits,
-		hitRegion{rect: Rect{a.s(6), fTop, a.s(6) + fW, fTop + fBtnH}, kind: hitFooterHub, cmdCode: "DSCFG", tip: "打开 GeekLab v7.0 Hermes 宽屏 AI 桌面中心（自定义插件/712原厂图库/Excel/反馈）"},
+		hitRegion{rect: Rect{a.s(6), fTop, a.s(6) + fW, fTop + fBtnH}, kind: hitFooterHub, cmdCode: "DSCFG", tip: "打开 GeekLab v8.0 Claude Code 宽屏桌面中心（MCP/DeepSeek专家库/712原厂图库/Excel/反馈）"},
 		hitRegion{rect: Rect{a.s(6) + (fW + fGap), fTop, a.s(6) + fW*2 + fGap, fTop + fBtnH}, kind: hitFooterStudio, cmdCode: "HXSTUDIO", tip: "打开视觉联动焓湿图/压焓图工作站 (支持一键插回 CAD)"},
 		hitRegion{rect: Rect{a.s(6) + (fW+fGap)*2, fTop, a.s(6) + fW*3 + fGap*2, fTop + fBtnH}, kind: hitFooterSet, cmdCode: "HVBLK", tip: "打开 712 份原厂与国标 R2000 暖通共享图库 (HVBLK)"},
 		hitRegion{rect: Rect{a.s(6) + (fW+fGap)*3, fTop, cw - a.s(6), fTop + fBtnH}, kind: hitFooterHelp, cmdCode: "HVHELP", tip: "打开离线使用说明书与作者彭工微信交流 (HVHELP)"},
@@ -1173,13 +1173,13 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 	stripH := a.s(26)
 	footerH := a.s(54)
 
-	// 1. Apple HIG Translucent-Style Titlebar (crisp label, subtle v7.0 capsule, circular hover buttons)
+	// 1. Apple HIG Translucent-Style Titlebar (crisp label, subtle v8.0 capsule, circular hover buttons)
 	fillSolidRect(memDC, Rect{0, 0, cw, titleH}, pal.titleBg)
 	drawDot(memDC, a.s(14), titleH/2, a.s(4), pal.accent)
 	drawTextRect(memDC, "GeekLab 暖通社", Rect{a.s(24), 0, cw - a.s(106), titleH}, a.fontTitle, pal.titleFg, dtLeft|dtVCenter|dtSingleLine|dtEndEllipsis)
 	verRc := Rect{cw - a.s(98), a.s(8), cw - a.s(62), titleH - a.s(8)}
 	drawRoundBox(memDC, verRc, pal.segTrack, pal.hairline, a.s(9))
-	drawTextRect(memDC, "v7.0", verRc, a.fontCode, pal.muted, dtCenter|dtVCenter|dtSingleLine)
+	drawTextRect(memDC, "v8.0", verRc, a.fontCode, pal.muted, dtCenter|dtVCenter|dtSingleLine)
 
 	for idx, h := range a.hits {
 		if h.kind == hitCollapse || h.kind == hitClose {
@@ -1537,7 +1537,7 @@ func (a *panelApp) paint(hdc uintptr, cw, ch int32) {
 		var lbl string
 		switch h.kind {
 		case hitFooterHub:
-			lbl = "Hermes 中心"
+			lbl = "Claude 中心"
 		case hitFooterStudio:
 			lbl = "焓湿工作站"
 		case hitFooterSet:
@@ -1747,7 +1747,7 @@ func (a *panelApp) handleClick(idx int) {
 		a.triggerCommand(cmd)
 	case hitFooterHub:
 		if a.launchHermesHub() {
-			a.statusText = "已启动 GeekLab v7.0 Hermes 宽屏 AI 桌面中心"
+			a.statusText = "已启动 GeekLab v8.0 Claude Code 宽屏桌面中心"
 			a.invalidate()
 		} else {
 			a.triggerCommand(h.cmdCode)

@@ -1,5 +1,25 @@
 # 更新日志 (CHANGELOG)
 
+## [v8.0.0] - 2026-12-26 — 重大底层架构升级：Claude Code 底层执行引擎（CLI + JSON-RPC 2.0 MCP + Messages API）× DeepSeek API 暖通专家知识库双脑协同（作者：彭工）
+
+### 1. Claude Code 作为底层执行引擎操作 CAD（真实 CLI + MCP Stdio + Messages API）
+- 新增 **`hub/mcp_server.go`**：将桌面中心二进制升级为标准 **JSON-RPC 2.0 MCP Stdio 服务器**（`GeekLab_HVAC_Hub_x64.exe --mcp-server`），完整实现 `initialize` / `ping` / `tools/list` / `tools/call` / `resources/list` / `resources/read`，暴露 **14 项标准 MCP 工具**（含 `ask_deepseek_expert`、`query_hvac_gb_codes`、`cad_list_installations`、`cad_scan_drawing`、`cad_draw_elements`、`cad_insert_manufacturer_block`、`cad_run_command`、`cad_create_lisp_plugin`、`hvac_engineering_calc`、`hvac_export_excel`、`hvac_generate_diagram`、`hvac_generate_proposal`、`memory_search`、`memory_save`）及 4 类工程资源。
+- 新增 **`hub/claude_code_runtime.go`**：实现三级平滑接管的 Claude Code 底层运行时：
+  1. **真实本机 Claude Code CLI**：支持 `claude -p --output-format stream-json --verbose --mcp-config mcp_geeklab_cad.json --strict-mcp-config --permission-mode <mode> [--resume <sid>]`，提供 Windows 一键安装命令（`irm https://claude.ai/install.ps1 | iex`）与 `claude mcp add` 一键全局注册；
+  2. **原生 Anthropic Messages API (`/v1/messages`, `anthropic-version: 2023-06-01`)**：支持 `claude-sonnet-4-6` / `claude-opus-4-6` / `claude-opus-5-6` 及国内兼容中转 `ANTHROPIC_BASE_URL`，完整执行 `tool_use` / `tool_result` 循环与 `Plan`（只读规划）/ `Act`（自动落图）权限边界；
+  3. **零配置内建 Claude Code 逻辑编排器**：按 `TodoWrite 规划 → 扫描当前 CAD → 咨询 DeepSeek 专家 → 落图/写插件/导 Excel` 完整逻辑离线可用。
+- 新增项目级原生 Claude Code 工作区配置（仓库与发行包双同步）：`CLAUDE.md`、`.mcp.json`、`.claude/settings.json`、`.claude/skills/hvac-cad-engineer/SKILL.md` 及 `.claude/commands/{chiller-plant,duct-layout,gb-audit}.md`。
+
+### 2. DeepSeek API 专注担任中国暖通专家知识库（供 Claude Code 随时提问）
+- 新增 **`hub/deepseek_expert.go`（`DeepSeekExpertKB`）**：将 DeepSeek API 明确为「国家注册暖通工程师专家知识库」角色，默认选用 **`deepseek-reasoner`（DeepSeek-R1）** 或 `deepseek-chat`（V3），完整捕获并展示 R1 深度推理链（`reasoning_content`）与专家结论。
+- 内置 **8 大中国暖通国家标准速查与自动 RAG 注入库**（`GB 50736-2012`、`GB 55015-2021`、`GB 50243-2016`、`GB 51251-2017`、`GB 50981-2014`、`GB/T 50114-2010`、`GB 50073` 及空调水系统水力规范），全部 Claude↔DeepSeek 问诊记录持久化写入 `expert_kb/consultations.json` 与 `EXPERT_KB.md`，并保留 DeepSeek 开放平台 3 步登录充值向导与实时余额测试。
+
+### 3. 宽屏 Apple HIG 双脑控制台、独立 `.exe` 安装包与全栈 69 项自动化实测
+- 升级 `hub/static/index.html` 与 `panel/ui_windows.go`：顶部新增 **「Claude Code 引擎」** 配置与一键注册 MCP 弹窗，左侧终端原生渲染 Claude Code `TodoWrite` 任务清单、彩色轨迹胶囊与可展开 DeepSeek-R1 专家问答卡片，右侧【专家库与记忆】页签新增直问专家栏、问答档案与 8 大国标速查网格；同步更新 `installer/GeekLab_v8_Setup.nsi`、论文级 PDF 与离线 Apple HIG 说明书。
+- 全栈自动化回归测试扩展至 **69 项 100% 通过**（Go 26 项 + Python 43 项，新增实时 JSON-RPC 2.0 MCP Stdio 协议与子进程验证、Anthropic Messages API 协同 DeepSeek-R1 多轮闭环、模拟 Claude Code CLI `stream-json` 解析及 5 视角无头 Chrome 零报错实测）。
+
+---
+
 ## [v7.0.0] - 2026-12-25 — 重大版本更新：Hermes（海马斯）自主暖通 AI Agent 桌面平台、独立 Windows `.exe` 安装包、AI 自创插件与 712 份原厂实测视觉图库（作者：彭工）
 
 ### 1. 独立 Windows `.exe` 安装包 & 全本机 CAD 自动扫描与强制接管

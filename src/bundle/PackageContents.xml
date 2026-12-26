@@ -4,14 +4,14 @@
   AutodeskProduct="AutoCAD"
   ProductType="Application"
   Name="GeekLab 暖通社 CAD智能设计辅助插件"
-  Description="GeekLab 暖通社 v7.0.0（作者：彭工）— Hermes（海马斯）自主暖通 AI Agent 宽屏桌面平台，采用 Apple 官方 HIG 界面规范，集成 DeepSeek 官方开通与一键充值向导、AI 自动生成 CAD 插件、强制接管 CAD 读图画图、海马斯本地记忆库、227 项十大模块暖通命令、实时公式 Excel 计算表与 712 份原厂及国标零错 R2000 图库（含 181 份开利/东芝开利/大金/Titus 原厂实测图纸）"
-  AppVersion="7.0.0"
+  Description="GeekLab 暖通社 v8.0.0（作者：彭工）— Claude Code 底层执行引擎 × DeepSeek API 暖通专家库双脑协同 CAD 平台，内置标准 JSON-RPC 2.0 MCP 服务器（14 项 CAD/专家工具）、CLAUDE.md/.claude/skills 规范、DeepSeek 官网登录与充值向导、AI 自创 CAD 插件、227 项十大模块命令、实时公式 Excel 计算表与 712 份原厂及国标零错 R2000 图库（含 181 份开利/东芝开利/大金/Titus 原厂实测图纸）"
+  AppVersion="8.0.0"
   Author="彭工 (Kairos) · GeekLab 暖通社"
-  FriendlyVersion="7.0.0"
+  FriendlyVersion="8.0.0"
   SupportedLocales="Chs|Enu"
   OnlineDocumentation="https://github.com/scalibnoca1977-pixel/HVACPro-CAD"
   UpgradeCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E1001}"
-  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E7000}">
+  ProductCode="{8E3A5C91-4B2F-4D7E-9A1C-6F2B8D4E8000}">
 
   <CompanyDetails
     Name="GeekLab 暖通社 (作者：彭工)"
@@ -20,13 +20,13 @@
 
   <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
 
-  <Components Description="GeekLab 暖通社 v7.0.0 纯标准 AutoLISP 核心、Hermes 自主 AI Agent 与 Apple HIG 桌面中心 (全版本兼容)">
+  <Components Description="GeekLab 暖通社 v8.0.0 纯标准 AutoLISP 核心、Claude Code MCP 底层引擎与 DeepSeek 暖通专家库 (全版本兼容)">
     <RuntimeRequirements OS="Win32|Win64|macOS" Platform="AutoCAD*" SeriesMin="R18.2" />
     <ComponentEntry
       AppName="GeekLab 暖通社"
-      Version="7.0.0"
+      Version="8.0.0"
       ModuleName="./Contents/HVACPro.lsp"
-      AppDescription="GeekLab 暖通社全版本双编码引导器、25个核心模块(227项命令)、Hermes DeepSeek 双向CAD代理与 Apple HIG 桌面中心"
+      AppDescription="GeekLab 暖通社全版本双编码引导器、25个核心模块(227项命令)、Claude Code MCP 底层引擎与 DeepSeek 暖通专家库"
       LoadOnAutoCADStartup="True"
       LoadOnCommandInvocation="True"
       PerDocument="True">

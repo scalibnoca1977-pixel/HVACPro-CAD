@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "geeklab-cad": {
+      "type": "stdio",
+      "command": "HVACPro.bundle/Contents/hub/GeekLab_HVAC_Hub_x64.exe",
+      "args": ["--mcp-server"]
+    }
+  }
+}

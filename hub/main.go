@@ -22,7 +22,7 @@ import (
 var hubStaticFS embed.FS
 
 const (
-	HubVersion    = "7.0.0"
+	HubVersion    = "8.0.0"
 	AuthorName    = "彭工 (Kairos)"
 	AuthorCity    = "广东 广州"
 	RepoOwner     = "scalibnoca1977-pixel"
@@ -38,6 +38,9 @@ type HubApp struct {
 	plugins      *PluginManager
 	cad          CADBridge
 	agent        *HermesAgent
+	expert       *DeepSeekExpertKB
+	mcp          *MCPServer
+	claude       *ClaudeCodeRuntime
 	blocks       []BlockCatalogItem
 	blocksLoaded bool
 }
@@ -55,6 +58,7 @@ func NewHubApp(dataDir, bundleDir string, bridge CADBridge) *HubApp {
 	}
 	mem := NewHermesStore(filepath.Join(dataDir, "hermes"))
 	pm := NewPluginManager(filepath.Join(dataDir, "custom_plugins"))
+	dsCfgPath := filepath.Join(dataDir, "deepseek_config.json")
 	app := &HubApp{
 		dataDir:   dataDir,
 		bundleDir: bundleDir,
@@ -62,7 +66,10 @@ func NewHubApp(dataDir, bundleDir string, bridge CADBridge) *HubApp {
 		plugins:   pm,
 		cad:       bridge,
 	}
-	app.agent = NewHermesAgent(filepath.Join(dataDir, "deepseek_config.json"), mem, pm, bridge, app.GetBlocks)
+	app.agent = NewHermesAgent(dsCfgPath, mem, pm, bridge, app.GetBlocks)
+	app.expert = NewDeepSeekExpertKB(dataDir, dsCfgPath, mem)
+	app.mcp = NewMCPServer(app)
+	app.claude = NewClaudeCodeRuntime(app, dataDir)
 	return app
 }
 
@@ -149,27 +156,36 @@ func newHubMux(app *HubApp) *http.ServeMux {
 			groups[b.UIGroup]++
 		}
 		writeJSON(w, map[string]interface{}{
-			"version":      HubVersion,
-			"author":       AuthorName,
-			"author_city":  AuthorCity,
-			"repo_url":     GitHubRepoURL,
-			"os":           runtime.GOOS,
-			"arch":         runtime.GOARCH,
-			"cads":         app.cad.ScanInstalledCADs(),
-			"deepseek":     app.agent.ConfigView(),
-			"commands":     HubCatalog,
-			"custom_tools": app.plugins.List(),
-			"calc_sheets":  DefaultCalcSheets(),
-			"memories":     app.memory.SearchMemory("", "", 60),
-			"skills":       app.memory.ListSkills(),
-			"block_total":  len(blocks),
-			"mfg_total":    mfgCnt,
-			"block_groups": groups,
+			"version":         HubVersion,
+			"author":          AuthorName,
+			"author_city":     AuthorCity,
+			"repo_url":        GitHubRepoURL,
+			"os":              runtime.GOOS,
+			"arch":            runtime.GOARCH,
+			"cads":            app.cad.ScanInstalledCADs(),
+			"claude":          app.claude.ConfigView(),
+			"deepseek":        app.expert.ConfigView(),
+			"expert_consults": app.expert.ListConsultations("", 30),
+			"gb_codes":        BuiltinGBHVACKnowledge,
+			"mcp_tools":       app.mcp.ToolDefinitions(),
+			"commands":        HubCatalog,
+			"custom_tools":    app.plugins.List(),
+			"calc_sheets":     DefaultCalcSheets(),
+			"memories":        app.memory.SearchMemory("", "", 60),
+			"skills":          app.memory.ListSkills(),
+			"block_total":     len(blocks),
+			"mfg_total":       mfgCnt,
+			"block_groups":    groups,
 			"deepseek_urls": map[string]string{
 				"login":    "https://platform.deepseek.com/",
 				"api_keys": "https://platform.deepseek.com/api_keys",
 				"top_up":   "https://platform.deepseek.com/top_up",
 				"usage":    "https://platform.deepseek.com/usage",
+			},
+			"claude_urls": map[string]string{
+				"docs":    "https://code.claude.com/docs/en/quickstart",
+				"console": "https://console.anthropic.com/",
+				"mcp":     "https://code.claude.com/docs/en/mcp",
 			},
 		})
 	})
@@ -208,7 +224,62 @@ func newHubMux(app *HubApp) *http.ServeMux {
 		writeJSON(w, map[string]interface{}{"ok": true, "message": msg})
 	})
 
-	// 3. DeepSeek Official Onboarding, Key Storage, Live Test & External URL Jump
+	// 3. Claude Code Underlying Runtime Configuration, CLI Detection, MCP Registration & Chat
+	mux.HandleFunc("/api/claude/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			var req struct {
+				RuntimeMode         string `json:"runtime_mode"`
+				CLIBinary           string `json:"cli_binary"`
+				AnthropicAPIKey     string `json:"anthropic_api_key"`
+				AnthropicBaseURL    string `json:"anthropic_base_url"`
+				AnthropicModel      string `json:"anthropic_model"`
+				PermissionMode      string `json:"permission_mode"`
+				AutoConsultDeepSeek *bool  `json:"auto_consult_deepseek"`
+				ClearKey            bool   `json:"clear_key"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			view, err := app.claude.UpdateConfig(
+				req.RuntimeMode, req.CLIBinary, req.AnthropicAPIKey,
+				req.AnthropicBaseURL, req.AnthropicModel, req.PermissionMode,
+				req.AutoConsultDeepSeek, req.ClearKey,
+			)
+			if err != nil {
+				writeJSON(w, map[string]interface{}{"ok": false, "error": err.Error()})
+				return
+			}
+			writeJSON(w, map[string]interface{}{"ok": true, "config": view})
+			return
+		}
+		app.claude.RefreshCLIDetection()
+		writeJSON(w, app.claude.ConfigView())
+	})
+	mux.HandleFunc("/api/claude/test", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, app.claude.TestAnthropicConnection())
+	})
+	mux.HandleFunc("/api/claude/register-mcp", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, app.claude.RegisterGlobalMCP())
+	})
+	mux.HandleFunc("/api/claude/chat", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Prompt     string `json:"prompt"`
+			TargetHWND uint64 `json:"target_hwnd"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		writeJSON(w, app.claude.ExecuteTurn(req.Prompt, req.TargetHWND))
+	})
+	mux.HandleFunc("/api/claude/clear", func(w http.ResponseWriter, r *http.Request) {
+		app.claude.ClearSession()
+		app.agent.ClearHistory()
+		writeJSON(w, map[string]interface{}{"ok": true})
+	})
+
+	// 3b. DeepSeek API HVAC Expert Knowledge Base (专家库角色，供 Claude Code 提问)
 	mux.HandleFunc("/api/deepseek/config", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
 			var req struct {
@@ -221,7 +292,9 @@ func newHubMux(app *HubApp) *http.ServeMux {
 				http.Error(w, err.Error(), http.StatusBadRequest)
 				return
 			}
-			view, err := app.agent.UpdateConfig(req.APIKey, req.BaseURL, req.Model, req.ClearKey)
+			view, err := app.expert.UpdateConfig(req.APIKey, req.BaseURL, req.Model, req.ClearKey)
+			_, _ = app.agent.UpdateConfig(req.APIKey, req.BaseURL, req.Model, req.ClearKey)
+			app.claude.EnsureClaudeWorkspace()
 			if err != nil {
 				writeJSON(w, map[string]interface{}{"ok": false, "error": err.Error()})
 				return
@@ -229,10 +302,35 @@ func newHubMux(app *HubApp) *http.ServeMux {
 			writeJSON(w, map[string]interface{}{"ok": true, "config": view})
 			return
 		}
-		writeJSON(w, app.agent.ConfigView())
+		writeJSON(w, app.expert.ConfigView())
 	})
 	mux.HandleFunc("/api/deepseek/test", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, app.agent.TestConnection())
+		writeJSON(w, app.expert.TestConnection())
+	})
+	mux.HandleFunc("/api/expert/ask", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Topic          string `json:"topic"`
+			Question       string `json:"question"`
+			DrawingContext string `json:"drawing_context"`
+			Model          string `json:"model"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		consult := app.expert.Ask(req.Topic, req.Question, req.DrawingContext, req.Model)
+		writeJSON(w, map[string]interface{}{"ok": true, "consultation": consult})
+	})
+	mux.HandleFunc("/api/expert/history", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query().Get("q")
+		writeJSON(w, map[string]interface{}{
+			"items":    app.expert.ListConsultations(q, 50),
+			"gb_codes": SearchGBCodes(q, 8),
+		})
+	})
+	mux.HandleFunc("/api/expert/codes", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query().Get("q")
+		writeJSON(w, map[string]interface{}{"codes": SearchGBCodes(q, 12)})
 	})
 	mux.HandleFunc("/api/open-url", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
@@ -250,7 +348,7 @@ func newHubMux(app *HubApp) *http.ServeMux {
 		writeJSON(w, map[string]interface{}{"ok": true, "url": req.URL})
 	})
 
-	// 4. Hermes Autonomous AI Agent Chat & History
+	// 4. Legacy Hermes Chat Route (preserved for API compatibility)
 	mux.HandleFunc("/api/hermes/chat", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Prompt     string `json:"prompt"`
@@ -264,6 +362,7 @@ func newHubMux(app *HubApp) *http.ServeMux {
 	})
 	mux.HandleFunc("/api/hermes/clear", func(w http.ResponseWriter, r *http.Request) {
 		app.agent.ClearHistory()
+		app.claude.ClearSession()
 		writeJSON(w, map[string]interface{}{"ok": true})
 	})
 
@@ -561,17 +660,19 @@ func newHubMux(app *HubApp) *http.ServeMux {
 	})
 	mux.HandleFunc("/api/feedback/export-diag", func(w http.ResponseWriter, r *http.Request) {
 		diag := map[string]interface{}{
-			"product":      "GeekLab 暖通社 CAD 智能设计辅助插件",
-			"version":      HubVersion,
-			"author":       AuthorName,
-			"os":           runtime.GOOS,
-			"arch":         runtime.GOARCH,
-			"timestamp":    time.Now().Format(time.RFC3339),
-			"cads":         app.cad.ScanInstalledCADs(),
-			"deepseek":     app.agent.ConfigView(), // Never contains raw API key!
-			"custom_tools": len(app.plugins.List()),
-			"memories":     len(app.memory.SearchMemory("", "", 500)),
-			"blocks":       len(app.GetBlocks()),
+			"product":         "GeekLab 暖通社 CAD 智能设计辅助插件",
+			"version":         HubVersion,
+			"author":          AuthorName,
+			"os":              runtime.GOOS,
+			"arch":            runtime.GOARCH,
+			"timestamp":       time.Now().Format(time.RFC3339),
+			"cads":            app.cad.ScanInstalledCADs(),
+			"claude_code":     app.claude.ConfigView(), // Never contains raw API key!
+			"deepseek_expert": app.expert.ConfigView(), // Never contains raw API key!
+			"expert_consults": len(app.expert.ListConsultations("", 500)),
+			"custom_tools":    len(app.plugins.List()),
+			"memories":        len(app.memory.SearchMemory("", "", 500)),
+			"blocks":          len(app.GetBlocks()),
 		}
 		raw, _ := json.MarshalIndent(diag, "", "  ")
 		fname := fmt.Sprintf("GeekLab_Diag_%s.json", time.Now().Format("20060102_150405"))
@@ -598,7 +699,13 @@ func newHubMux(app *HubApp) *http.ServeMux {
 func main() {
 	portFlag := flag.Int("port", 0, "HTTP port (0 = auto pick free localhost port)")
 	noWindow := flag.Bool("no-window", false, "Do not auto-open native desktop app window")
+	mcpServer := flag.Bool("mcp-server", false, "Run headless JSON-RPC 2.0 MCP stdio server for Claude Code CLI")
 	flag.Parse()
+
+	if *mcpServer {
+		RunMCPServerStdio()
+		return
+	}
 
 	app := NewHubApp("", "", nil)
 	mux := newHubMux(app)
@@ -610,7 +717,7 @@ func main() {
 	}
 	url := fmt.Sprintf("http://%s/", ln.Addr().String())
 	fmt.Println("================================================================")
-	fmt.Printf("  GeekLab 暖通社 v%s — Hermes 暖通 AI Agent 桌面平台 (作者: %s)\n", HubVersion, AuthorName)
+	fmt.Printf("  GeekLab 暖通社 v%s — Claude Code 底层 CAD 平台 × DeepSeek 专家库 (作者: %s)\n", HubVersion, AuthorName)
 	fmt.Printf("  本地应用地址: %s\n", url)
 	fmt.Println("================================================================")
 	if !*noWindow {

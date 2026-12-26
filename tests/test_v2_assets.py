@@ -93,12 +93,20 @@ class TestV6EnterpriseAssets(unittest.TestCase):
         for p in (
             contents / "hub" / "GeekLab_HVAC_Hub_x64.exe",
             contents / "hub" / "GeekLab_HVAC_Hub_x86.exe",
-            rel_dir / "启动GeekLab暖通社_Hermes桌面中心.exe",
+            rel_dir / "启动GeekLab暖通社_ClaudeCode桌面中心.exe",
         ):
-            self.assertTrue(p.exists(), f"Missing Hermes Desktop Hub binary: {p}")
+            self.assertTrue(p.exists(), f"Missing Claude Code Desktop Hub binary: {p}")
             subsys = _read_pe_subsystem(p)
             self.assertEqual(subsys, 2, f"{p.name} expected WINDOWS_GUI subsystem (2), got {subsys}")
             self.assertGreater(p.stat().st_size, 5 * 1024 * 1024, f"{p.name} unexpectedly small")
+
+        for cc_file in (
+            rel_dir / "CLAUDE.md",
+            rel_dir / ".mcp.json",
+            rel_dir / ".claude/settings.json",
+            rel_dir / ".claude/skills/hvac-cad-engineer/SKILL.md",
+        ):
+            self.assertTrue(cc_file.exists(), f"Missing bundled Claude Code workspace file: {cc_file}")
 
         qr_p = rel_dir / "作者彭工微信二维码.jpg"
         self.assertTrue(qr_p.exists(), f"Missing author WeChat QR in release root: {qr_p}")
@@ -238,7 +246,7 @@ class TestV6EnterpriseAssets(unittest.TestCase):
             self.assertIn("<video controls", html_txt)
         else:
             self.assertNotIn("<video", html_txt, "Lean release without videos must not render <video> tags")
-        for tok in ("Apple HIG", "--accent-fill", "--bg-grouped", "backdrop-filter", "DSDRAW", "Hermes", "彭工", "712", "hub_v7_light.png", "hub_v7_blocks.png", "studio_v6_light.png"):
+        for tok in ("Apple HIG", "--accent-fill", "--bg-grouped", "backdrop-filter", "DSDRAW", "Claude Code", "DeepSeek", "MCP", "彭工", "712", "hub_v8_light.png", "hub_v8_expert.png", "hub_v8_blocks.png", "studio_v6_light.png"):
             self.assertIn(tok, html_txt, f"Apple HIG offline HTML manual missing token {tok!r}")
         self.assertNotIn("#0284c7", html_txt, "Legacy tech-blue fill leaked into HTML manual")
 

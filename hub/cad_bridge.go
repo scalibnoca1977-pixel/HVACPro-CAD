@@ -20,13 +20,13 @@ type CADBridge interface {
 }
 
 func defaultDataDir() string {
+	if app := os.Getenv("GEEKLAB_DATA_DIR"); app != "" {
+		return app
+	}
 	if runtime.GOOS == "windows" {
 		if app := os.Getenv("APPDATA"); app != "" {
 			return filepath.Join(app, "GeekLabHVAC")
 		}
-	}
-	if app := os.Getenv("GEEKLAB_DATA_DIR"); app != "" {
-		return app
 	}
 	home, _ := os.UserHomeDir()
 	if home == "" {

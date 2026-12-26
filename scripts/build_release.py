@@ -131,7 +131,7 @@ def build_go_hub(hub_out: pathlib.Path, root_out: pathlib.Path) -> None:
         env["GOARCH"] = arch
         env["CGO_ENABLED"] = "0"
         target = hub_out / exe_name
-        print(f"[build_release] Cross-compiling GeekLab v7.0 Hermes Desktop Hub ({arch}) -> {exe_name}")
+        print(f"[build_release] Cross-compiling GeekLab v8.0 Claude Code × DeepSeek Desktop Hub ({arch}) -> {exe_name}")
         subprocess.run(
             ["go", "build", "-ldflags", "-H=windowsgui -s -w", "-o", str(target), "."],
             cwd=str(hub_src),
@@ -139,7 +139,7 @@ def build_go_hub(hub_out: pathlib.Path, root_out: pathlib.Path) -> None:
             check=True,
         )
     # Also place an unmistakable 1-click launcher EXE in the release root for portable ZIP users
-    shutil.copy2(hub_out / "GeekLab_HVAC_Hub_x64.exe", root_out / "启动GeekLab暖通社_Hermes桌面中心.exe")
+    shutil.copy2(hub_out / "GeekLab_HVAC_Hub_x64.exe", root_out / "启动GeekLab暖通社_ClaudeCode桌面中心.exe")
     bat_content = (
         "@echo off\r\n"
         "if \"%PROCESSOR_ARCHITECTURE%\"==\"AMD64\" (\r\n"
@@ -154,7 +154,7 @@ def build_go_hub(hub_out: pathlib.Path, root_out: pathlib.Path) -> None:
 
 
 def build_nsis_installer(release_dir: pathlib.Path, out_exe: pathlib.Path) -> None:
-    nsi = REPO_ROOT / "installer/GeekLab_v7_Setup.nsi"
+    nsi = REPO_ROOT / "installer/GeekLab_v8_Setup.nsi"
     if not nsi.exists():
         raise RuntimeError(f"缺少 NSIS 安装脚本: {nsi}")
     if shutil.which("makensis") is None:
@@ -275,10 +275,17 @@ def build_release(
         encoding="utf-8",
     )
 
-    # 9b. Copy Author Peng Gong WeChat QR into release root
+    # 9b. Copy Author Peng Gong WeChat QR + Claude Code Native Workspace (CLAUDE.md, .mcp.json, .claude/)
     qr_src = REPO_ROOT / "assets/author_wechat_penggong.jpg"
     if qr_src.exists():
         shutil.copy2(qr_src, out_dir / "作者彭工微信二维码.jpg")
+    for cc_name in ("CLAUDE.md", ".mcp.json"):
+        src_cc = REPO_ROOT / cc_name
+        if src_cc.exists():
+            shutil.copy2(src_cc, out_dir / cc_name)
+    dot_claude_src = REPO_ROOT / ".claude"
+    if dot_claude_src.exists():
+        shutil.copytree(dot_claude_src, out_dir / ".claude")
 
     # 10. Copy 28 Curated International Authoritative Reference Charts & Manuals (NO crude self-drawn PNGs!)
     if not skip_charts:
@@ -335,9 +342,10 @@ def build_release(
     subprocess.run(manual_cmd, check=True)
 
     tot_mb = sum(p.stat().st_size for p in out_dir.rglob("*") if p.is_file()) / (1024 * 1024)
-    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 (Hermes AI + Apple HIG · 作者：彭工) 构建完成: {out_dir}")
+    print(f"[build_release] GeekLab 暖通社 CAD智能设计辅助插件 v8.0.0 (Claude Code 底层 × DeepSeek 专家库 · 作者：彭工) 构建完成: {out_dir}")
     print(f"  - 核心 LISP 模块数: {len(core_files)} (UTF-8 & GBK 双编码, 227 项独立命令 + HVAC/HVAIECHO)")
-    print("  - Hermes 海马斯宽屏桌面中心 (全本机CAD扫描/自创插件/Excel/反馈): GeekLab_HVAC_Hub_x64.exe / x86.exe")
+    print("  - Claude Code 底层宽屏桌面中心 + MCP 服务器 (--mcp-server): GeekLab_HVAC_Hub_x64.exe / x86.exe")
+    print("  - Claude Code 原生工作区配置: CLAUDE.md + .mcp.json + .claude/skills + .claude/commands")
     print("  - Apple HIG 浅/深双外观拖窗 (宽380px): HVACDockPanel_x64.exe / x86.exe (GUI)")
     print("  - Apple HIG 联动式焓湿图与压焓图工作站 (一键直插 CAD): HVACPro_Studio_x64.exe / x86.exe")
     print(f"  - 712 份原厂与国标 R2000 图库 (含181原厂 + 712 SVG预览) / 28 权威图集 / 论文级 PDF 已就绪 (包含视频={include_videos})")
@@ -348,7 +356,7 @@ def build_release(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v7.0.0 release folder & optional Windows Setup .exe")
+    parser = argparse.ArgumentParser(description="Build GeekLab 暖通社 CAD智能设计辅助插件 v8.0.0 release folder & optional Windows Setup .exe")
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help="Output directory")
     parser.add_argument("--skip-charts", action="store_true", help="Skip authoritative reference charts for fast CI")
     parser.add_argument("--include-videos", action="store_true", help="Include offline MP4 tutorial videos")

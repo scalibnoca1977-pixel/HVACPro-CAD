@@ -137,7 +137,7 @@ class TestDclMenuAndBundle(unittest.TestCase):
         root = tree.getroot()
         self.assertEqual(root.tag, "ApplicationPackage")
         self.assertEqual(root.attrib.get("Name"), "GeekLab 暖通社 CAD智能设计辅助插件")
-        self.assertEqual(root.attrib.get("AppVersion"), "7.0.0")
+        self.assertEqual(root.attrib.get("AppVersion"), "8.0.0")
         self.assertIn("彭工", root.attrib.get("Author", ""))
         reqs = root.findall(".//RuntimeRequirements")
         self.assertGreaterEqual(len(reqs), 2)

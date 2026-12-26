@@ -3,12 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GeekLab 暖通社 v7.0 — Hermes 暖通 AI Agent 桌面平台 (作者：彭工)</title>
+<title>GeekLab 暖通社 v8.0 — Claude Code 底层 × DeepSeek 专家库 CAD 平台 (作者：彭工)</title>
 <style>
 /* ============================================================================
-   GeekLab 暖通社 v7.0 — Official Apple HIG Design System (WCAG 2.1 AA >= 4.5:1)
-   Two-layer architecture: Liquid Glass ONLY on top bar / chrome,
-   solid grouped inset cards (#FFFFFF / #1C1C1E) for all content.
+   GeekLab 暖通社 v8.0 — Official Apple HIG Design System (WCAG 2.1 AA >= 4.5:1)
+   Dual-Brain Architecture: Claude Code Underlying Runtime + DeepSeek Expert KB.
    ============================================================================ */
 :root, html[data-theme="light"] {
   --bg-grouped: #F2F2F7;
@@ -236,7 +235,36 @@ button:active { transform: scale(0.97); }
   font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
   background: var(--green-bg); color: var(--green-text);
 }
+.trace-pill.plan { background: var(--purple-bg); color: var(--purple-text); }
+.trace-pill.expert { background: var(--orange-bg); color: var(--orange-text); }
 .trace-pill.fail { background: var(--pink-bg); color: var(--pink-text); }
+.todo-box {
+  width: 100%; padding: 9px 12px; border-radius: 12px;
+  background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 4px; font-size: 12px;
+}
+.todo-box .todo-hd { font-weight: 700; color: var(--purple-text); font-size: 11.5px; }
+.todo-item { display: flex; align-items: center; gap: 6px; color: var(--label); }
+.todo-item.done { color: var(--label-2); }
+.expert-card {
+  width: 100%; border-radius: 13px; border: 1px solid var(--separator);
+  background: var(--bg-cell); overflow: hidden; font-size: 12px;
+}
+.expert-card summary {
+  cursor: pointer; padding: 8px 12px; font-weight: 700;
+  background: var(--orange-bg); color: var(--orange-text);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.expert-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; white-space: pre-wrap; }
+.expert-reason {
+  padding: 7px 10px; border-radius: 8px; background: var(--bg-sub);
+  border-left: 3px solid var(--orange-text); color: var(--label-2); font-size: 11.5px;
+}
+.gb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gb-card {
+  padding: 10px 12px; border-radius: 13px; background: var(--bg-sub); border: 1px solid var(--separator);
+  display: flex; flex-direction: column; gap: 5px;
+}
 .artifact-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .artifact-card {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px;
@@ -468,8 +496,8 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
         <circle cx="31.6" cy="10.5" r="2.5" fill="#FFFFFF"/>
       </svg>
       <div>
-        <div class="brand-title">GeekLab 暖通社 <span class="pill-badge">v7.0 Hermes AI</span></div>
-        <div class="brand-sub">作者：彭工 · 全版本 CAD 智能设计平台</div>
+        <div class="brand-title">GeekLab 暖通社 <span class="pill-badge">v8.0 Claude Code</span></div>
+        <div class="brand-sub">作者：彭工 · Claude Code 底层 × DeepSeek 暖通专家库</div>
       </div>
     </div>
 
@@ -478,15 +506,19 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
       <span id="cadDot" class="dot"></span>
       <select id="cadSelect" aria-label="选择本机 CAD 版本"><option value="">正在扫描本机 CAD...</option></select>
       <button class="btn btn-tinted btn-sm" id="btnLaunchCad" title="启动选中的 CAD 并自动挂载插件">一键启动</button>
-      <button class="btn btn-gray btn-sm" id="btnScanCad" title="扫描并强制接管当前运行中的 CAD">接管读图</button>
+      <button class="btn btn-gray btn-sm" id="btnScanCad" title="由 Claude Code 强制接管并扫描当前运行中的 CAD">接管读图</button>
       <button class="btn btn-gray btn-sm" id="btnRefreshCad" title="重新扫描电脑中所有 CAD">刷新</button>
     </div>
 
     <div class="spacer"></div>
 
-    <button class="btn btn-tinted" id="btnDeepSeekModal">
+    <button class="btn btn-tinted" id="btnClaudeModal" title="配置底层 Claude Code CLI / MCP 服务器 / Anthropic API">
+      <svg class="ico" viewBox="0 0 24 24"><use href="#i-Sparkles"/></svg>
+      <span id="claudeStatusText">Claude Code 引擎</span>
+    </button>
+    <button class="btn btn-tinted" id="btnDeepSeekModal" title="配置 DeepSeek 暖通专家知识库 API 与官网充值">
       <svg class="ico" viewBox="0 0 24 24"><use href="#i-KeyRound"/></svg>
-      <span id="dsStatusText">配置 DeepSeek / 充值</span>
+      <span id="dsStatusText">DeepSeek 专家库</span>
     </button>
     <button class="btn btn-gray" id="btnOpenStudio" title="打开联动式 Apple HIG 焓湿图与压焓图工作站">
       <svg class="ico" viewBox="0 0 24 24"><use href="#i-Calculator"/></svg> 焓湿图
@@ -498,15 +530,16 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
 
   <!-- DUAL-PANE SPLIT WORKSPACE -->
   <div class="workspace">
-    <!-- LEFT PANE: HERMES (海马斯) AI AGENT TERMINAL + SIDE QUICK CALC -->
+    <!-- LEFT PANE: CLAUDE CODE UNDERLYING CAD RUNTIME TERMINAL + SIDE QUICK CALC -->
     <section class="pane-left" id="paneLeft">
       <div class="pane-hd">
-        <span class="hermes-mark">☤</span>
-        <h2>Hermes 海马斯暖通 AI 终端</h2>
-        <span class="pill-badge" id="hermesModeBadge">本地演示引擎</span>
+        <span class="hermes-mark">✳</span>
+        <h2>Claude Code CAD 底层终端</h2>
+        <span class="pill-badge" id="claudeEngineBadge">Claude Code · MCP</span>
+        <button class="btn btn-gray btn-sm" id="btnPermToggle" title="切换 Claude Code 权限模式：Act 直接画图 / Plan 只读规划">Act 绘图</button>
         <div class="spacer"></div>
         <button class="btn btn-gray btn-sm" id="btnToggleQuickCalc">
-          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Calculator"/></svg> AI快算
+          <svg class="ico" viewBox="0 0 24 24"><use href="#i-Calculator"/></svg> 快算
         </button>
         <button class="btn btn-gray btn-sm" id="btnClearChat">清空</button>
       </div>
@@ -522,54 +555,53 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
           <input id="qcVal1" type="number" value="1400" style="width:92px" placeholder="冷量/风量/面积">
           <input id="qcVal2" type="text" value="办公室" style="width:82px" placeholder="温差/风速/房间">
           <button class="btn btn-prominent btn-sm" id="btnRunQuickCalc">计算</button>
-          <button class="btn btn-tinted btn-sm" id="btnSendCalcToAI">发给 AI 落图</button>
+          <button class="btn btn-tinted btn-sm" id="btnSendCalcToAI">交由 Claude Code 落图</button>
         </div>
         <div class="qc-result" id="qcResult">1400 kW 冷机 → 冷冻水 240.8 m³/h (推荐 DN200) · 冷却水 301.0 m³/h (DN250)</div>
       </div>
 
-      <!-- Quick Hermes Action Chips -->
+      <!-- Quick Claude Code × DeepSeek Expert Action Chips -->
       <div class="chip-bar">
-        <button class="chip" data-prompt="帮我生成一个统计选中风口风量总和的纯 AutoLISP CAD 插件，并加入右侧自定义工具箱">✨ 生成自定义插件</button>
-        <button class="chip" data-prompt="生成一张 2800kW 制冷机房一次泵变流量系统原理图并保存到海马斯记忆">🏭 制冷机房原理图</button>
-        <button class="chip" data-prompt="帮我导出制冷机房主机与水泵选型 Excel 计算表格（带合计公式）">📊 生成 Excel 计算表</button>
-        <button class="chip" data-prompt="生成一份商业办公楼暖通空调系统设计方案书并归档">📄 生成设计方案</button>
-        <button class="chip" data-prompt="/scan">🔍 强制接管扫描 CAD</button>
-        <button class="chip" data-prompt="/doctor">🩺 环境体检</button>
+        <button class="chip" data-prompt="/expert GB 55015 与 GB 50736 对 2800kW 制冷机房水泵流速、冷机COP及管径选型的强条要求有哪些？">🎓 问 DeepSeek 暖通专家</button>
+        <button class="chip" data-prompt="请先规划任务清单并咨询 DeepSeek 暖通专家核算 2800kW 制冷机房方案，然后生成原理图、导出选型 Excel 并归档记忆">🏭 专家咨询+制冷机房落图</button>
+        <button class="chip" data-prompt="帮我生成一个统计选中风口风量总和的纯 AutoLISP CAD 插件，并加入右侧自定义工具箱">✨ Claude 编写 CAD 插件</button>
+        <button class="chip" data-prompt="帮我导出制冷机房主机与水泵选型 Excel 计算表格（带 =SUM() 实时公式）">📊 导出 Excel 计算表</button>
+        <button class="chip" data-prompt="/scan">🔍 MCP 扫描 CAD</button>
+        <button class="chip" data-prompt="/mcp">🔌 MCP 工具清单</button>
+        <button class="chip" data-prompt="/doctor">🩺 双脑体检</button>
       </div>
 
-      <!-- Hermes Conversation Feed -->
+      <!-- Claude Code Conversation Feed -->
       <div class="chat-feed" id="chatFeed">
         <div class="msg ai">
-          <div class="bubble"><b>☤ 欢迎使用 GeekLab 暖通社 v7.0 · Hermes（海马斯）自主暖通 AI Agent</b>（作者：彭工）
+          <div class="bubble"><b>✳ 欢迎使用 GeekLab 暖通社 v8.0 · Claude Code 底层 × DeepSeek 暖通专家库</b>（作者：彭工）
 
-接入 <b>DeepSeek API</b> 后，我可以直接<b>强制接管您的 AutoCAD / 中望 / 浩辰 CAD</b>，完成全流程自主作业：
-• <b>读图 + 强制画图</b>：扫描当前图纸 → 按国标核算冷量/风速/管径 → 直接落图与插入开利/大金/Titus 原厂图块（单步 Ctrl+Z 可撤销）
-• <b>自创 CAD 插件</b>：一句话为您编写纯标准 AutoLISP 插件并自动挂入右侧「自定义 AI 插件」图标栏
-• <b>一键出表 / 出方案 / 出矢量图</b>：生成带 <code>=SUM()</code> 实时公式的 <code>.xlsx</code> 计算表、可打印设计方案书与工程原理图
-• <b>海马斯持久化记忆</b>：自动将画过的图纸、参数与流程存入本地 <code>MEMORY.md</code>，随时按关键词本地搜索复用
+v8.0 全面升级为<b>「双脑协同」工程架构</b>，严格分工执行：
+• <b>Claude Code 作为底层执行引擎操作 CAD</b>：通过标准 <b>JSON-RPC 2.0 MCP 服务器</b>（14 个 CAD/暖通工具 + 4 类资源）与 <code>CLAUDE.md</code> / <code>.claude/skills</code> 规范，按 <code>TodoWrite 任务规划 → 扫描当前图纸 → 咨询专家 → 落图/插块/写插件/出表（单步 Ctrl+Z 可撤销）</code> 完整运行逻辑自动作业；支持本机 <b>Claude Code CLI</b>、<b>Anthropic Messages API</b> 及离线内建编排器三级平滑接管。
+• <b>DeepSeek API 担任暖通专业专家库（供 Claude Code 提问）</b>：每当涉及中国国标（GB 50736 / GB 55015 / GB 51251 / GB 50243）、冷热负荷指标、风速管径或选型校核时，Claude Code 主动调用 <code>ask_deepseek_expert</code> 向 <b>DeepSeek-R1 / V3</b> 提问，并将专家推理链与国标结论持久化归档至右侧「专家库与记忆」。
 
-👉 点击顶部<b>「配置 DeepSeek / 充值」</b>可查看 3 步图文向导并一键跳转 DeepSeek 官网登录/充值；未填密钥前也可直接点击上方快捷按钮体验本地引擎！</div>
+👉 点击顶部<b>「Claude Code 引擎」</b>可一键安装 CLI 或注册全局 MCP；点击<b>「DeepSeek 专家库」</b>可查看 3 步官网充值向导并配置专家密钥！</div>
         </div>
       </div>
 
       <!-- Floating Pill Composer -->
       <div class="composer-wrap">
         <div class="composer-box">
-          <textarea id="chatInput" rows="1" placeholder="输入暖通任务（例：布置 2×3 散流器、导出冷负荷 Excel，或 /memory 搜历史）"></textarea>
-          <button class="send-circle" id="btnSendChat" title="发送给 Hermes AI (Enter)">
+          <textarea id="chatInput" rows="1" placeholder="向 Claude Code 下达 CAD 任务（如：先问 DeepSeek 风速规范再在机房布置双线风管，或输入 /expert /scan /plan /mcp）"></textarea>
+          <button class="send-circle" id="btnSendChat" title="发送给 Claude Code 引擎 (Enter)">
             <svg class="ico" viewBox="0 0 24 24"><use href="#i-ArrowUp"/></svg>
           </button>
         </div>
-        <div class="composer-foot">
-          <span>快捷：<code>/scan</code> 读图 · <code>/memory</code> 记忆 · <code>/doctor</code> 体检 · <code>/clear</code></span>
-          <span id="cadTargetBadge">未检测到运行中 CAD</span>
+        <div class="composer-foot" style="gap:8px;white-space:nowrap">
+          <span style="overflow:hidden;text-overflow:ellipsis"><code>/expert</code> · <code>/plan</code> · <code>/act</code> · <code>/scan</code> · <code>/mcp</code> · <code>/doctor</code></span>
+          <span id="cadTargetBadge" style="flex:0 0 auto">未检测到运行中 CAD</span>
         </div>
       </div>
     </section>
 
     <div class="splitter" id="dragSplitter" title="拖动调整左右分栏宽度"></div>
 
-    <!-- RIGHT PANE: VISUAL ICON TOOLBOX + CUSTOM PLUGINS + 712 BLOCK GALLERY + CALC + MEMORY + AUTHOR -->
+    <!-- RIGHT PANE: VISUAL ICON TOOLBOX + CUSTOM PLUGINS + 712 BLOCK GALLERY + CALC + EXPERT KB & MEMORY + AUTHOR -->
     <section class="pane-right" id="paneRight">
       <div class="right-tabs-wrap">
         <nav class="apple-seg" role="tablist" id="rightTabs">
@@ -577,7 +609,7 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
           <button role="tab" data-tab="custom" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Puzzle"/></svg> 自定义AI插件</button>
           <button role="tab" data-tab="blocks" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Boxes"/></svg> 厂家图库</button>
           <button role="tab" data-tab="calc" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Sheet"/></svg> 计算与表格</button>
-          <button role="tab" data-tab="memory" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-History"/></svg> 海马斯记忆</button>
+          <button role="tab" data-tab="memory" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-History"/></svg> 专家库与记忆</button>
           <button role="tab" data-tab="author" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><use href="#i-Wifi"/></svg> 作者与反馈</button>
         </nav>
       </div>
@@ -632,13 +664,13 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
       <div class="tab-body" id="tab-custom">
         <div class="forge-banner">
           <div class="sec-hd">
-            <h3><svg class="ico" viewBox="0 0 24 24"><use href="#i-Sparkles"/></svg> Hermes AI 插件工坊（自动写 AutoLISP 并生成图标）</h3>
+            <h3><svg class="ico" viewBox="0 0 24 24"><use href="#i-Sparkles"/></svg> Claude Code 插件工坊（自动写 AutoLISP 并生成图标）</h3>
             <button class="btn btn-gray btn-sm" id="btnOpenManualToolModal">+ 手动新建</button>
           </div>
-          <div class="brand-sub">用一句话描述你想要的暖通小工具，DeepSeek 自动编写纯标准 AutoLISP（零 vl-* 全版本兼容），经安全校验后自动挂入下方图标面板！</div>
+          <div class="brand-sub">用一句话描述你想要的暖通小工具，Claude Code 先向 DeepSeek 专家库确认规范参数，再自动编写纯标准 AutoLISP（零 vl-* 全版本兼容）并安全校验挂入下方图标面板！</div>
           <div class="forge-row">
             <input id="forgePrompt" placeholder="例如：写一个把选中所有圆形风管半径加倍并改图层为 H-DUCT-PY 的 CAD 插件...">
-            <button class="btn btn-prominent" id="btnForgePlugin">✨ AI 生成插件</button>
+            <button class="btn btn-prominent" id="btnForgePlugin">✨ Claude 生成插件</button>
           </div>
         </div>
 
@@ -680,25 +712,52 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
         </div>
       </div>
 
-      <!-- TAB 5: HERMES LOCAL PERSISTENT MEMORY & SELF-EVOLVING SKILLS -->
+      <!-- TAB 5: DEEPSEEK HVAC EXPERT KB + GB CODES + PERSISTENT MEMORY & SKILLS -->
       <div class="tab-body" id="tab-memory">
+        <!-- Direct Ask DeepSeek HVAC Expert Knowledge Base -->
+        <div class="forge-banner">
+          <div class="sec-hd">
+            <h3>🎓 DeepSeek 暖通专家知识库（供 Claude Code 随时提问）</h3>
+            <span class="pill-badge" id="expertRoleBadge">DeepSeek-R1 / GB 国标</span>
+          </div>
+          <div class="brand-sub">Claude Code 在操作 CAD 前会通过 MCP 工具 <code>ask_deepseek_expert</code> 自动向 DeepSeek 暖通专家咨询国标与工程参数；您也可在此直接向专家库提问并检索历史问答。</div>
+          <div class="forge-row">
+            <input id="directExpertInput" placeholder="直接向 DeepSeek 暖通专家库提问（如：地下车库排烟风速与防火阀设置规范 GB 51251）...">
+            <button class="btn btn-prominent" id="btnAskExpertDirect">提问专家</button>
+          </div>
+          <div id="directExpertPreview" style="display:none"></div>
+        </div>
+
+        <div class="sec-hd">
+          <h3>Claude Code ↔ DeepSeek 专家问答归档 (EXPERT_KB.md)</h3>
+          <span class="brand-sub" id="expertCountLabel">0 条专家记录</span>
+        </div>
+        <div id="expertHistoryList" style="display:flex;flex-direction:column;gap:8px"></div>
+
+        <div class="sec-hd" style="margin-top:4px">
+          <h3>内置中国暖通国标速查库 (GB 50736 / 55015 / 51251 / 50243)</h3>
+          <span class="brand-sub">离线可用 · 自动注入 DeepSeek 专家上下文</span>
+        </div>
+        <div class="gb-grid" id="gbCodeGrid"></div>
+
+        <div class="sec-hd" style="margin-top:6px"><h3>本地持久化工程记忆库 (MEMORY.md)</h3><span class="brand-sub" id="memCountLabel">0 条记录</span></div>
         <div class="search-box">
           <svg class="ico" viewBox="0 0 24 24"><use href="#i-Search"/></svg>
-          <input id="memSearch" placeholder="本地检索海马斯记忆库（输入项目名、设备、图纸、计算表或插件关键词）...">
+          <input id="memSearch" placeholder="检索专家问答与本地记忆（输入项目名、国标、图纸、计算表或插件关键词）...">
           <button class="btn btn-gray btn-sm" id="btnRefreshMemory">刷新</button>
         </div>
         <div class="pill-row" id="memKindPills">
           <button class="f-pill active" data-mkind="all">全部记忆</button>
+          <button class="f-pill" data-mkind="expert">专家咨询</button>
           <button class="f-pill" data-mkind="drawing">CAD 图纸</button>
           <button class="f-pill" data-mkind="calc">计算表格</button>
           <button class="f-pill" data-mkind="plugin">AI 插件</button>
           <button class="f-pill" data-mkind="proposal">设计方案</button>
           <button class="f-pill" data-mkind="diagram">矢量原理图</button>
         </div>
-        <div class="sec-hd"><h3>本地持久化记忆库 (MEMORY.md)</h3><span class="brand-sub" id="memCountLabel">0 条记录</span></div>
         <div id="memoryList" style="display:flex;flex-direction:column;gap:8px"></div>
 
-        <div class="sec-hd" style="margin-top:8px"><h3>Hermes 自进化工程技能库 (skills/*.md)</h3><span class="brand-sub">参考 NousResearch/hermes-agent</span></div>
+        <div class="sec-hd" style="margin-top:6px"><h3>Claude Code 工程技能库 (.claude/skills + skills/*.md)</h3><span class="brand-sub">可复用 SOP 规范</span></div>
         <div id="skillsList" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
 
@@ -712,7 +771,7 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
             </div>
             <h2 style="margin:0;font-size:20px">作者：彭工 (Kairos)</h2>
             <p style="margin:0;font-size:13px;line-height:1.7;color:var(--label-2)">
-              <b>GeekLab 暖通社</b> 创始人，致力于用 AI Agent 与开源工具重塑中国暖通设计师的日常工作流。
+              <b>GeekLab 暖通社</b> 创始人，致力于用 <b>Claude Code 底层自动化 + DeepSeek 暖通专家库</b> 与开源工具重塑中国暖通设计师的日常工作流。
               无论您在使用插件中遇到任何问题、希望补充某家厂家的原厂 CAD 图块、还是想一起探讨暖通设计与 AI 自动化开发，都欢迎直接扫码添加彭工微信交流学习！
             </p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
@@ -720,7 +779,7 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
               <button class="btn btn-gray" id="btnOpenGithub">🌐 访问开源仓库 GitHub</button>
               <button class="btn btn-gray" id="btnExportDiag">📦 导出脱敏诊断报告</button>
             </div>
-            <div id="versionStatus" class="brand-sub">当前版本：v7.0.0 (Apple HIG + Hermes AI)</div>
+            <div id="versionStatus" class="brand-sub">当前版本：v8.0.0 (Claude Code 底层 × DeepSeek 暖通专家库)</div>
           </div>
           <div class="qr-box">
             <img src="/author_wechat.jpg" alt="彭工微信二维码">
@@ -759,13 +818,103 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
   </div>
 </div>
 
-<!-- DEEPSEEK OFFICIAL 3-STEP ONBOARDING & RECHARGE MODAL -->
+<!-- CLAUDE CODE UNDERLYING RUNTIME & MCP SERVER MODAL -->
+<dialog class="apple-modal" id="claudeModal">
+  <div class="modal-hd">
+    <h3>✳ Claude Code 底层执行引擎与 MCP 服务器配置</h3>
+    <button class="btn btn-gray btn-sm" id="btnCloseClaudeModal">关闭</button>
+  </div>
+  <div class="modal-bd">
+    <div class="step-card">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <span class="step-num">1</span>
+        <div style="min-width:0">
+          <b>方式一：本机 Claude Code CLI（推荐 · 完整 Agent 能力）</b>
+          <div class="brand-sub" id="claudeCliStatusDesc">检测状态：正在扫描本机 claude CLI...</div>
+          <code style="font-size:11px;display:inline-block;margin-top:4px;padding:3px 7px;border-radius:6px;background:var(--fill-2)">irm https://claude.ai/install.ps1 | iex</code>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex:0 0 auto">
+        <button class="btn btn-tinted btn-sm" id="btnCopyClaudeInstall">📋 复制安装命令</button>
+        <button class="btn btn-gray btn-sm" data-openurl="https://code.claude.com/docs/en/quickstart">📖 官方文档</button>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="step-num">2</span>
+        <div>
+          <b>一键注册全局 MCP 服务器（geeklab-cad）</b>
+          <div class="brand-sub">让您在任何终端输入 <code>claude</code> 时，都能直接调用本插件 14 项 CAD 绘图工具 + DeepSeek 专家库！</div>
+        </div>
+      </div>
+      <button class="btn btn-prominent btn-sm" id="btnRegisterGlobalMCP">🔌 一键注册 MCP</button>
+    </div>
+
+    <div class="form-card" style="padding:12px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label style="font-size:12px;font-weight:700">底层调度模式</label>
+          <select id="ccModeSelect">
+            <option value="auto">auto（自动：CLI → API → 内建编排）</option>
+            <option value="claude_cli">claude_cli（优先调用本机 Claude Code CLI）</option>
+            <option value="anthropic_api">anthropic_api（直连 Anthropic Messages API）</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700">执行权限模式 (Permission Mode)</label>
+          <select id="ccPermSelect">
+            <option value="acceptEdits">acceptEdits（Act · 自动落图/写插件，单步UNDO）</option>
+            <option value="plan">plan（只读规划 + 咨询专家，不修改图纸）</option>
+            <option value="bypassPermissions">bypassPermissions（无人值守全自动批处理）</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="font-size:12px;font-weight:700;margin-top:4px">方式二：Anthropic API Key（可选，支持国内兼容中转站）</label>
+      <input id="ccKeyInput" type="password" autocomplete="off" placeholder="sk-ant-xxxxxxxxxxxxxxxx（留空则优先用本机 CLI 或内建编排器）">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+        <div>
+          <label style="font-size:12px;font-weight:700">Claude 底层模型</label>
+          <select id="ccModelSelect">
+            <option value="claude-sonnet-4-6">claude-sonnet-4-6（推荐 · 速度与精度均衡）</option>
+            <option value="claude-opus-4-6">claude-opus-4-6（大型复杂机房/多图协同）</option>
+            <option value="claude-opus-5-6">claude-opus-5-6（旗舰推理）</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700">Anthropic Base URL（支持中转）</label>
+          <input id="ccBaseInput" value="https://api.anthropic.com">
+        </div>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-top:4px;cursor:pointer">
+        <input id="ccAutoExpert" type="checkbox" checked style="width:auto">
+        <span>强制启用「双脑协同」：Claude Code 落图前自动调用 DeepSeek 专家库校核国标参数</span>
+      </label>
+
+      <div id="ccTestOutput" class="brand-sub" style="margin-top:2px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+        <button class="btn btn-gray btn-sm" id="btnClearClaudeKey">清除 API Key</button>
+        <button class="btn btn-tinted btn-sm" id="btnTestClaude">⚡ 测试 Claude 引擎</button>
+        <button class="btn btn-prominent btn-sm" id="btnSaveClaude">保存引擎设置</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- DEEPSEEK OFFICIAL 3-STEP ONBOARDING & RECHARGE MODAL (HVAC EXPERT KB ROLE) -->
 <dialog class="apple-modal" id="deepseekModal">
   <div class="modal-hd">
-    <h3>🔑 DeepSeek API 官方极速开通与充值向导</h3>
+    <h3>🎓 DeepSeek 暖通专家知识库 API 开通与充值向导</h3>
     <button class="btn btn-gray btn-sm" id="btnCloseDsModal">关闭</button>
   </div>
   <div class="modal-bd">
+    <div class="brand-sub" style="padding:8px 10px;border-radius:10px;background:var(--orange-bg);color:var(--orange-text);font-weight:600">
+      角色分工：DeepSeek 在本系统中作为「中国暖通注册工程师专家库」，专供底层 Claude Code 通过 <code>ask_deepseek_expert</code> 提问国标规范、冷热负荷与选型校核！
+    </div>
+
     <div class="step-card">
       <div style="display:flex;align-items:center;gap:10px">
         <span class="step-num">1</span>
@@ -777,7 +926,7 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
     <div class="step-card">
       <div style="display:flex;align-items:center;gap:10px">
         <span class="step-num">2</span>
-        <div><b>账户余额充值（支持微信 / 支付宝）</b><div class="brand-sub">极低成本：充值 10 元约含数百万 Token，够画数百套方案</div></div>
+        <div><b>账户余额充值（支持微信 / 支付宝）</b><div class="brand-sub">极低成本：充值 10 元可支撑 Claude Code 向专家提问数千次</div></div>
       </div>
       <button class="btn btn-prominent btn-sm" data-openurl="https://platform.deepseek.com/top_up">💳 一键前往充值</button>
     </div>
@@ -795,10 +944,10 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
       <input id="dsKeyInput" type="password" autocomplete="off" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
         <div>
-          <label style="font-size:12px;font-weight:700">推理模型</label>
+          <label style="font-size:12px;font-weight:700">专家推理模型</label>
           <select id="dsModelSelect">
-            <option value="deepseek-chat">deepseek-chat（推荐 · 极速绘图）</option>
-            <option value="deepseek-reasoner">deepseek-reasoner（深度工程推理）</option>
+            <option value="deepseek-reasoner">deepseek-reasoner（推荐 · R1 深度专家推理链）</option>
+            <option value="deepseek-chat">deepseek-chat（V3 极速专家问答）</option>
           </select>
         </div>
         <div>
@@ -810,7 +959,7 @@ dialog.apple-modal::backdrop { background: rgba(0, 0, 0, 0.42); backdrop-filter:
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
         <button class="btn btn-gray btn-sm" id="btnClearDsKey">清除密钥</button>
         <button class="btn btn-tinted btn-sm" id="btnTestDsKey">⚡ 测试连通并查余额</button>
-        <button class="btn btn-prominent btn-sm" id="btnSaveDsKey">保存并启用 Hermes</button>
+        <button class="btn btn-prominent btn-sm" id="btnSaveDsKey">保存并启用专家库</button>
       </div>
     </div>
   </div>
@@ -846,11 +995,15 @@ const STATE = {
   cads: [],
   memories: [],
   skills: [],
+  expertConsults: [],
+  gbCodes: [],
+  mcpTools: [],
   blockGroups: {},
   activeZone: 0,
   activeBlockGroup: "全部",
   mfgOnly: false,
   activeMemKind: "all",
+  claude: {},
   deepseek: {},
   theme: "light",
 };
@@ -859,6 +1012,12 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const ico = (name) => `<svg class="ico" viewBox="0 0 24 24"><use href="#i-${esc(name || "Sparkles")}"/></svg>`;
+
+function fmtRichText(txt) {
+  return esc(txt)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
 
 function toast(msg) {
   const el = $("#toast");
@@ -905,8 +1064,8 @@ function renderCADs() {
   const liveCad = list.find((c) => c.running);
   $("#cadDot").classList.toggle("live", !!liveCad);
   $("#cadTargetBadge").textContent = liveCad
-    ? `🟢 已接管目标: ${liveCad.name} (${liveCad.window_title.slice(0, 26)})`
-    : (list.length ? `⚪ 已识别 ${list.length} 个本机 CAD（点击顶部一键启动）` : "⚪ 未检测到本机 CAD（可在「作者与反馈」添加路径）");
+    ? `🟢 已接管: ${liveCad.name}`
+    : (list.length ? `⚪ 已识别 ${list.length} 个本机 CAD` : "⚪ 未检测到本机 CAD");
 
   if (!list.length) {
     sel.innerHTML = `<option value="">未自动检测到 CAD · 点右下手动添加</option>`;
@@ -918,16 +1077,53 @@ function renderCADs() {
   }).join("");
 }
 
-/* ---------- DeepSeek Status ---------- */
+/* ---------- Claude Code Underlying Runtime Status ---------- */
+function renderClaudeStatus() {
+  const cc = STATE.claude || {};
+  const eng = cc.active_engine || "claude_code_local";
+  if (eng === "claude_code_cli") {
+    $("#claudeStatusText").textContent = "Claude CLI 已就绪";
+    $("#claudeEngineBadge").textContent = "Claude Code CLI";
+  } else if (eng === "claude_code_api") {
+    $("#claudeStatusText").textContent = `Claude API (${cc.anthropic_model || "sonnet"})`;
+    $("#claudeEngineBadge").textContent = `Claude · ${cc.anthropic_model || "sonnet"}`;
+  } else {
+    $("#claudeStatusText").textContent = "Claude Code 引擎";
+    $("#claudeEngineBadge").textContent = "Claude Code · MCP";
+  }
+
+  const isPlan = cc.permission_mode === "plan";
+  $("#btnPermToggle").textContent = isPlan ? "Plan 规划" : "Act 绘图";
+  $("#btnPermToggle").classList.toggle("btn-tinted", isPlan);
+  $("#btnPermToggle").classList.toggle("btn-gray", !isPlan);
+
+  if ($("#claudeCliStatusDesc")) {
+    $("#claudeCliStatusDesc").textContent = cc.cli_detected
+      ? `✅ 已检测到本机 Claude Code CLI：${cc.cli_binary} (${cc.cli_version || "已就绪"})`
+      : "⚪ 尚未检测到本机 claude CLI（可复制下方官方命令一键安装，或直接用 Anthropic API / 内建 MCP 编排器）";
+  }
+  if (cc.runtime_mode && $("#ccModeSelect")) $("#ccModeSelect").value = cc.runtime_mode;
+  if (cc.permission_mode && $("#ccPermSelect")) $("#ccPermSelect").value = cc.permission_mode;
+  if (cc.anthropic_model && $("#ccModelSelect")) $("#ccModelSelect").value = cc.anthropic_model;
+  if (cc.anthropic_base_url && $("#ccBaseInput")) $("#ccBaseInput").value = cc.anthropic_base_url;
+  if ($("#ccAutoExpert")) $("#ccAutoExpert").checked = cc.auto_consult_deepseek !== false;
+  if ($("#ccKeyInput")) {
+    $("#ccKeyInput").placeholder = cc.masked_api_key
+      ? `已保存密钥 ${cc.masked_api_key}（留空保持不变）`
+      : "sk-ant-xxxxxxxxxxxxxxxx（留空则优先用本机 CLI 或内建编排器）";
+  }
+}
+
+/* ---------- DeepSeek HVAC Expert KB Status ---------- */
 function renderDeepSeekStatus() {
   const ds = STATE.deepseek || {};
   if (ds.configured) {
-    $("#dsStatusText").textContent = `DeepSeek 已连通 (${ds.model})`;
-    $("#hermesModeBadge").textContent = `DeepSeek · ${ds.model}`;
+    $("#dsStatusText").textContent = `专家库已连通 (${ds.model})`;
+    if ($("#expertRoleBadge")) $("#expertRoleBadge").textContent = `已连通 · ${ds.model}`;
     $("#dsKeyInput").placeholder = ds.masked_key || "已保存密钥（留空则保持不变）";
   } else {
-    $("#dsStatusText").textContent = "配置 DeepSeek / 官网充值";
-    $("#hermesModeBadge").textContent = "本地示范引擎";
+    $("#dsStatusText").textContent = "DeepSeek 专家库 / 充值";
+    if ($("#expertRoleBadge")) $("#expertRoleBadge").textContent = "离线国标专家库 · 可配 Key";
   }
   if (ds.model) $("#dsModelSelect").value = ds.model;
   if (ds.base_url) $("#dsBaseInput").value = ds.base_url;
@@ -944,11 +1140,9 @@ function renderToolbox() {
   const q = ($("#cmdSearch").value || "").trim().toLowerCase();
   $("#toolboxFeaturedArea").style.display = q ? "none" : "block";
 
-  // Featured high-priority cards
   const feats = STATE.commands.filter((c) => c.featured).slice(0, 8);
   $("#featuredCmdGrid").innerHTML = feats.map(renderCmdCard).join("");
 
-  // Zone pills
   $("#zonePills").innerHTML = ZONES.map(([id, label]) =>
     `<button class="f-pill ${STATE.activeZone === id ? "active" : ""}" data-zone="${id}">${label}</button>`
   ).join("");
@@ -963,7 +1157,7 @@ function renderToolbox() {
   }
   $("#cmdCountTag").textContent = `${list.length} 项`;
   $("#allCmdGrid").innerHTML = list.slice(0, 90).map(renderCmdCard).join("") ||
-    `<div class="brand-sub">没有匹配命令，试试直接让左侧 Hermes AI 为您生成一个新插件！</div>`;
+    `<div class="brand-sub">没有匹配命令，试试直接让左侧 Claude Code 为您生成一个新插件！</div>`;
 }
 
 function renderCmdCard(c) {
@@ -987,13 +1181,13 @@ function renderCustomTools() {
           <div class="brand-sub">${esc(t.category || "自定义")} · <code>${esc(t.command_code)}</code></div>
         </div>
       </div>
-      <div class="custom-card-desc">${esc(t.description || "由 Hermes AI 生成或用户配置的 CAD 自动化工具")}</div>
+      <div class="custom-card-desc">${esc(t.description || "由 Claude Code 编写或用户配置的 CAD 自动化工具")}</div>
       <div class="custom-card-acts">
         <button class="btn btn-prominent btn-sm" data-runtool="${esc(t.id)}">▶ 接管运行</button>
         ${t.lisp_code ? `<button class="btn btn-gray btn-sm" data-viewlisp="${esc(t.id)}">查看 LISP</button>` : ""}
         <button class="btn btn-gray btn-sm" data-deltool="${esc(t.id)}">移除</button>
       </div>
-    </div>`).join("") || `<div class="brand-sub">暂无自定义插件，在上方输入一句话让 Hermes AI 立即为您生成一个！</div>`;
+    </div>`).join("") || `<div class="brand-sub">暂无自定义插件，在上方输入一句话让 Claude Code 立即为您生成一个！</div>`;
 }
 
 /* ---------- Tab 3: Visual Manufacturer Block Gallery (712 Real SVG Previews) ---------- */
@@ -1050,7 +1244,55 @@ function renderCalcSheet() {
   $("#calcTable").innerHTML = thead + tbody + tfoot;
 }
 
-/* ---------- Tab 5: Hermes Memory & Skills ---------- */
+/* ---------- Tab 5: DeepSeek Expert KB + GB Codes + Local Memory & Skills ---------- */
+function renderExpertConsultCard(c, openByDefault = false) {
+  const srcLabel = c.source === "deepseek_api" ? `${c.model || "deepseek-reasoner"}` : "离线国标专家库";
+  const codes = (c.code_refs || []).map((r) => `<span class="code-tag">${esc(r)}</span>`).join(" ");
+  const reasonBlock = c.reasoning
+    ? `<div class="expert-reason"><b>DeepSeek-R1 专家推理链：</b><br>${esc(c.reasoning)}</div>`
+    : "";
+  return `<details class="expert-card" ${openByDefault ? "open" : ""}>
+    <summary>
+      <span>🎓 DeepSeek 暖通专家 · ${esc(c.topic || "暖通工程咨询")}</span>
+      <span style="font-size:11px;font-weight:600;opacity:0.9">${esc(srcLabel)} · ${c.duration_ms || 0}ms</span>
+    </summary>
+    <div class="expert-body">
+      <div><b>提问：</b>${esc(c.question || "")}</div>
+      ${codes ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${codes}</div>` : ""}
+      ${reasonBlock}
+      <div>${fmtRichText(c.answer || "")}</div>
+    </div>
+  </details>`;
+}
+
+function renderExpertKB() {
+  const list = STATE.expertConsults || [];
+  $("#expertCountLabel").textContent = `${list.length} 条专家问答`;
+  $("#expertHistoryList").innerHTML = list.slice(0, 12).map((c) => `
+    <div style="display:flex;flex-direction:column;gap:4px">
+      ${renderExpertConsultCard(c, false)}
+    </div>`).join("") || `<div class="brand-sub">暂无专家咨询记录。当 Claude Code 执行设计任务或点击上方「提问专家」时，所有国标校核与推理记录都会沉淀于此。</div>`;
+
+  const codes = STATE.gbCodes || [];
+  $("#gbCodeGrid").innerHTML = codes.map((g) => `
+    <div class="gb-card">
+      <div class="mem-meta"><span class="pill-badge">${esc(g.code)}</span><span>${esc(g.category)}</span></div>
+      <div style="font-size:12.5px;font-weight:700">${esc(g.title)}</div>
+      <div class="brand-sub" style="line-height:1.5">${esc(g.summary)}</div>
+      <div style="margin-top:auto;padding-top:4px">
+        <button class="btn btn-tinted btn-sm" data-askgb="${esc(g.code + " " + g.title)}">咨询专家细则</button>
+      </div>
+    </div>`).join("");
+}
+
+async function loadExpertHistory() {
+  const q = encodeURIComponent(($("#memSearch").value || "").trim());
+  const d = await api(`/api/expert/history?q=${q}`);
+  STATE.expertConsults = d.items || [];
+  if (d.gb_codes && d.gb_codes.length) STATE.gbCodes = d.gb_codes;
+  renderExpertKB();
+}
+
 async function loadMemory() {
   const q = encodeURIComponent(($("#memSearch").value || "").trim());
   const k = encodeURIComponent(STATE.activeMemKind);
@@ -1066,38 +1308,64 @@ async function loadMemory() {
       <div style="font-size:13px;font-weight:700">${esc(m.title)}</div>
       <div class="brand-sub" style="line-height:1.55">${esc(m.summary)}</div>
       <div style="display:flex;gap:6px;margin-top:4px">
-        <button class="btn btn-tinted btn-sm" data-recallmem="${esc(m.title)}">载入 AI 继续设计</button>
+        <button class="btn btn-tinted btn-sm" data-recallmem="${esc(m.title)}">交由 Claude Code 继续</button>
         <button class="btn btn-gray btn-sm" data-delmem="${esc(m.id)}">删除</button>
       </div>
-    </div>`).join("") || `<div class="brand-sub">暂无匹配记忆。在左侧终端画图、计算或生成插件后会自动存入本地。</div>`;
+    </div>`).join("") || `<div class="brand-sub">暂无匹配记忆。Claude Code 完成画图、专家咨询或生成插件后会自动存入本地。</div>`;
 
   const skData = await api("/api/skills");
   STATE.skills = skData.skills || [];
   $("#skillsList").innerHTML = STATE.skills.map((s) => `
     <div class="mem-card">
-      <div class="mem-meta"><b>☤ ${esc(s.name)}</b><span>触发词: ${esc(s.trigger)}</span></div>
+      <div class="mem-meta"><b>✳ ${esc(s.name)}</b><span>触发词: ${esc(s.trigger)}</span></div>
       <div class="brand-sub" style="line-height:1.55">${esc(s.description)}</div>
     </div>`).join("");
 }
 
-/* ---------- Hermes Chat Sending ---------- */
+/* ---------- Claude Code Chat Feed & Dual-Brain Rendering ---------- */
 function appendMessage(role, htmlOrText, extra = {}) {
   const feed = $("#chatFeed");
   const wrap = document.createElement("div");
   wrap.className = "msg " + role;
+
+  if (extra.todos && extra.todos.length) {
+    const tb = document.createElement("div");
+    tb.className = "todo-box";
+    tb.innerHTML = `<div class="todo-hd">✳ Claude Code 任务规划清单 (TodoWrite)</div>` +
+      extra.todos.map((td) => {
+        const mark = td.status === "completed" ? "☑" : (td.status === "in_progress" ? "◐" : "☐");
+        return `<div class="todo-item ${td.status === "completed" ? "done" : ""}"><span>${mark}</span><span>${esc(td.content)}</span></div>`;
+      }).join("");
+    wrap.appendChild(tb);
+  }
+
   if (extra.toolCalls && extra.toolCalls.length) {
     const tr = document.createElement("div");
     tr.className = "tool-trace";
-    tr.innerHTML = extra.toolCalls.map((t) =>
-      `<span class="trace-pill ${t.ok ? "" : "fail"}">${t.ok ? "✓" : "✗"} ${esc(t.summary)}</span>`
-    ).join("");
+    tr.innerHTML = extra.toolCalls.map((t) => {
+      let cls = "";
+      if (!t.ok) cls = "fail";
+      else if (t.kind === "claude_plan") cls = "plan";
+      else if (t.kind === "deepseek_expert") cls = "expert";
+      return `<span class="trace-pill ${cls}">${t.ok ? "✓" : "✗"} ${esc(t.summary)}</span>`;
+    }).join("");
     wrap.appendChild(tr);
   }
+
   const bub = document.createElement("div");
   bub.className = "bubble";
   if (role === "user") bub.textContent = htmlOrText;
-  else bub.innerHTML = esc(htmlOrText).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  else bub.innerHTML = fmtRichText(htmlOrText);
   wrap.appendChild(bub);
+
+  if (extra.expertConsults && extra.expertConsults.length) {
+    extra.expertConsults.forEach((c) => {
+      const holder = document.createElement("div");
+      holder.style.width = "100%";
+      holder.innerHTML = renderExpertConsultCard(c, true);
+      wrap.appendChild(holder);
+    });
+  }
 
   if (extra.inlineSVG) {
     const sv = document.createElement("div");
@@ -1105,6 +1373,7 @@ function appendMessage(role, htmlOrText, extra = {}) {
     sv.innerHTML = extra.inlineSVG;
     wrap.appendChild(sv);
   }
+
   if (extra.artifacts && extra.artifacts.length) {
     const al = document.createElement("div");
     al.className = "artifact-list";
@@ -1115,11 +1384,12 @@ function appendMessage(role, htmlOrText, extra = {}) {
     ).join("");
     wrap.appendChild(al);
   }
+
   feed.appendChild(wrap);
   feed.scrollTop = feed.scrollHeight;
 }
 
-async function sendHermesChat(promptOverride) {
+async function sendClaudeChat(promptOverride) {
   const inp = $("#chatInput");
   const prompt = (promptOverride != null ? promptOverride : inp.value).trim();
   if (!prompt) return;
@@ -1128,19 +1398,21 @@ async function sendHermesChat(promptOverride) {
 
   const thinking = document.createElement("div");
   thinking.className = "msg ai";
-  thinking.innerHTML = `<div class="bubble">☤ Hermes 正在思考与调度工具...</div>`;
+  thinking.innerHTML = `<div class="bubble">✳ Claude Code 正在规划任务、咨询 DeepSeek 暖通专家并调度 MCP CAD 工具...</div>`;
   $("#chatFeed").appendChild(thinking);
   $("#chatFeed").scrollTop = $("#chatFeed").scrollHeight;
 
   try {
-    const res = await api("/api/hermes/chat", {
+    const res = await api("/api/claude/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt, target_hwnd: getSelectedHWND() }),
     });
     thinking.remove();
     appendMessage("ai", res.reply || res.error || "已完成", {
+      todos: res.todos,
       toolCalls: res.tool_calls,
+      expertConsults: res.expert_consults,
       inlineSVG: res.inline_svg,
       artifacts: res.artifacts,
     });
@@ -1148,9 +1420,16 @@ async function sendHermesChat(promptOverride) {
       const tData = await api("/api/custom-tools");
       STATE.customTools = tData.tools || [];
       renderCustomTools();
-      toast(`已生成并注册新插件: ${res.created_plugins[0].name}`);
+      toast(`Claude Code 已编写并注册新插件: ${res.created_plugins[0].name}`);
+    }
+    if (res.expert_consults && res.expert_consults.length) {
+      loadExpertHistory();
     }
     if (res.saved_memory_id) loadMemory();
+    if (prompt.startsWith("/plan") || prompt.startsWith("/act") || prompt.startsWith("/clear")) {
+      STATE.claude = await api("/api/claude/config");
+      renderClaudeStatus();
+    }
   } catch (err) {
     thinking.remove();
     appendMessage("ai", "请求失败: " + err.message);
@@ -1168,7 +1447,91 @@ function bindEvents() {
   // Theme toggle
   $("#btnThemeToggle").addEventListener("click", () => setTheme(STATE.theme === "dark" ? "light" : "dark"));
 
-  // DeepSeek Modal & External URL Jumps
+  // Claude Code Modal & Runtime Controls
+  $("#btnClaudeModal").addEventListener("click", async () => {
+    STATE.claude = await api("/api/claude/config");
+    renderClaudeStatus();
+    $("#claudeModal").showModal();
+  });
+  $("#btnCloseClaudeModal").addEventListener("click", () => $("#claudeModal").close());
+  $("#btnCopyClaudeInstall").addEventListener("click", async () => {
+    const cmd = "irm https://claude.ai/install.ps1 | iex";
+    try { await navigator.clipboard.writeText(cmd); } catch (_) {}
+    toast("已复制 Claude Code Windows 一键安装命令！");
+  });
+  $("#btnRegisterGlobalMCP").addEventListener("click", async () => {
+    $("#ccTestOutput").textContent = "正在向本机 Claude Code 注册全局 MCP 服务器 geeklab-cad...";
+    const r = await api("/api/claude/register-mcp", { method: "POST" });
+    $("#ccTestOutput").textContent = (r.ok ? "✅ " : "⚠️ ") + (r.message || r.command || "");
+    toast(r.ok ? "全局 MCP 服务器注册成功" : "请查看注册提示");
+  });
+  $("#btnSaveClaude").addEventListener("click", async () => {
+    const res = await api("/api/claude/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        runtime_mode: $("#ccModeSelect").value,
+        permission_mode: $("#ccPermSelect").value,
+        anthropic_api_key: $("#ccKeyInput").value.trim(),
+        anthropic_model: $("#ccModelSelect").value,
+        anthropic_base_url: $("#ccBaseInput").value.trim(),
+        auto_consult_deepseek: $("#ccAutoExpert").checked,
+      }),
+    });
+    if (res.ok) {
+      STATE.claude = res.config;
+      renderClaudeStatus();
+      $("#ccKeyInput").value = "";
+      $("#ccTestOutput").textContent = "✅ Claude Code 引擎配置已保存并生效。";
+      toast("Claude Code 引擎配置已更新");
+    }
+  });
+  $("#btnClearClaudeKey").addEventListener("click", async () => {
+    const res = await api("/api/claude/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clear_key: true }),
+    });
+    if (res.ok) {
+      STATE.claude = res.config;
+      renderClaudeStatus();
+      $("#ccTestOutput").textContent = "已清除本机保存的 Anthropic API Key。";
+    }
+  });
+  $("#btnTestClaude").addEventListener("click", async () => {
+    if ($("#ccKeyInput").value.trim()) {
+      await api("/api/claude/config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          runtime_mode: $("#ccModeSelect").value,
+          permission_mode: $("#ccPermSelect").value,
+          anthropic_api_key: $("#ccKeyInput").value.trim(),
+          anthropic_model: $("#ccModelSelect").value,
+          anthropic_base_url: $("#ccBaseInput").value.trim(),
+          auto_consult_deepseek: $("#ccAutoExpert").checked,
+        }),
+      });
+    }
+    $("#ccTestOutput").textContent = "正在检测本机 Claude Code CLI 与 Anthropic Messages API...";
+    const r = await api("/api/claude/test");
+    $("#ccTestOutput").textContent = (r.ok ? "✅ " : "⚠️ ") + r.message;
+  });
+  $("#btnPermToggle").addEventListener("click", async () => {
+    const nextPerm = (STATE.claude.permission_mode === "plan") ? "acceptEdits" : "plan";
+    const res = await api("/api/claude/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ permission_mode: nextPerm }),
+    });
+    if (res.ok) {
+      STATE.claude = res.config;
+      renderClaudeStatus();
+      toast(nextPerm === "plan" ? "已切换至 Plan 只读规划模式（不写 CAD）" : "已切换至 Act 自动绘图模式（单步 Ctrl+Z 可撤销）");
+    }
+  });
+
+  // DeepSeek Expert Modal & External URL Jumps
   $("#btnDeepSeekModal").addEventListener("click", () => $("#deepseekModal").showModal());
   $("#btnCloseDsModal").addEventListener("click", () => $("#deepseekModal").close());
   document.addEventListener("click", async (e) => {
@@ -1195,8 +1558,8 @@ function bindEvents() {
       STATE.deepseek = res.config;
       renderDeepSeekStatus();
       $("#dsKeyInput").value = "";
-      $("#dsTestOutput").textContent = "✅ 已保存密钥至本机，可点击「测试连通并查余额」验证。";
-      toast("DeepSeek 配置已保存");
+      $("#dsTestOutput").textContent = "✅ DeepSeek 专家库密钥已保存至本机，Claude Code 现可随时向专家提问。";
+      toast("DeepSeek 专家库已保存");
     }
   });
 
@@ -1209,7 +1572,7 @@ function bindEvents() {
     if (res.ok) {
       STATE.deepseek = res.config;
       renderDeepSeekStatus();
-      $("#dsTestOutput").textContent = "已清除本机保存的密钥。";
+      $("#dsTestOutput").textContent = "已清除本机保存的 DeepSeek 密钥（离线国标专家库仍可用）。";
     }
   });
 
@@ -1225,7 +1588,7 @@ function bindEvents() {
         }),
       });
     }
-    $("#dsTestOutput").textContent = "正在连接 DeepSeek 官网接口校验模型与余额...";
+    $("#dsTestOutput").textContent = "正在连接 DeepSeek 官网接口校验专家模型与余额...";
     const r = await api("/api/deepseek/test");
     $("#dsTestOutput").textContent = (r.ok ? "✅ " : "⚠️ ") + r.message;
   });
@@ -1247,7 +1610,7 @@ function bindEvents() {
     });
     toast(r.ok ? r.message : r.error);
   });
-  $("#btnScanCad").addEventListener("click", () => sendHermesChat("/scan"));
+  $("#btnScanCad").addEventListener("click", () => sendClaudeChat("/scan"));
 
   // Studio Launchers
   const launchStudio = async () => {
@@ -1257,20 +1620,19 @@ function bindEvents() {
   $("#btnOpenStudio").addEventListener("click", launchStudio);
   $("#btnLaunchStudioCard").addEventListener("click", launchStudio);
 
-  // Hermes Chat & Quick Calc
-  $("#btnSendChat").addEventListener("click", () => sendHermesChat());
+  // Claude Code Chat & Quick Calc
+  $("#btnSendChat").addEventListener("click", () => sendClaudeChat());
   $("#chatInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendHermesChat(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendClaudeChat(); }
   });
   $("#btnClearChat").addEventListener("click", async () => {
-    await api("/api/hermes/clear", { method: "POST" });
+    await api("/api/claude/clear", { method: "POST" });
     $("#chatFeed").innerHTML = "";
-    appendMessage("ai", "已清空对话上下文。本地海马斯记忆库与自定义插件不受影响。");
+    appendMessage("ai", "已清空 Claude Code 会话上下文。DeepSeek 专家库归档、本地记忆库与自定义插件不受影响。");
   });
-  $$(".chip").forEach((ch) => ch.addEventListener("click", () => sendHermesChat(ch.dataset.prompt)));
+  $$(".chip").forEach((ch) => ch.addEventListener("click", () => sendClaudeChat(ch.dataset.prompt)));
   $("#btnToggleQuickCalc").addEventListener("click", () => $("#quickCalcDrawer").classList.toggle("open"));
 
-  let lastCalcSummary = "";
   $("#btnRunQuickCalc").addEventListener("click", async () => {
     const ct = $("#qcType").value;
     const v1 = parseFloat($("#qcVal1").value) || 1400;
@@ -1280,7 +1642,6 @@ function bindEvents() {
     else if (ct === "duct_size") { body.airflow = v1; body.vmax = parseFloat(v2) || 6.5; }
     else { body.area_m2 = v1; body.room_type = v2 || "办公室"; }
     const out = await api("/api/quick-calc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    lastCalcSummary = JSON.stringify(out);
     if (ct === "plant_summary") {
       $("#qcResult").textContent = `${out.cool_kw} kW → 冷冻水 ${out.chilled_flow_m3h} m³/h (${out.chilled_pipe_dn}) · 冷却水 ${out.cooling_flow_m3h} m³/h (${out.cooling_pipe_dn})`;
     } else if (ct === "duct_size") {
@@ -1290,7 +1651,7 @@ function bindEvents() {
     }
   });
   $("#btnSendCalcToAI").addEventListener("click", () => {
-    sendHermesChat("根据刚计算的参数（" + $("#qcResult").textContent + "），帮我生成对应的系统原理图并给出施工图布置建议。");
+    sendClaudeChat("请先咨询 DeepSeek 暖通专家校核参数（" + $("#qcResult").textContent + "），再生成对应系统原理图并给出施工图布置建议。");
   });
 
   // Toolbox commands & zones
@@ -1317,9 +1678,9 @@ function bindEvents() {
   // Custom AI Plugins Forge & Manual Add
   $("#btnForgePlugin").addEventListener("click", () => {
     const desc = $("#forgePrompt").value.trim();
-    if (!desc) return toast("请先输入想要 AI 生成的 CAD 插件功能描述");
+    if (!desc) return toast("请先输入想要 Claude Code 生成的 CAD 插件功能描述");
     $("#forgePrompt").value = "";
-    sendHermesChat("请帮我生成一个纯标准 AutoLISP CAD 插件并注册到我的自定义图标工具箱：" + desc);
+    sendClaudeChat("请先向 DeepSeek 专家确认规范要求，再生成一个纯标准 AutoLISP CAD 插件并注册到我的自定义图标工具箱：" + desc);
   });
   $("#btnOpenManualToolModal").addEventListener("click", () => $("#manualToolModal").showModal());
   $("#btnCloseToolModal").addEventListener("click", () => $("#manualToolModal").close());
@@ -1410,7 +1771,6 @@ function bindEvents() {
     const key = inp.dataset.ckey;
     const col = sh.columns.find((c) => c.key === key);
     sh.rows[ri][key] = col && col.numeric ? (parseFloat(inp.value) || 0) : inp.value;
-    // Live recalculate totals in tfoot
     sh.columns.forEach((c) => {
       if (!c.sum) return;
       const cell = $(`td[data-sumcol="${c.key}"]`);
@@ -1449,9 +1809,37 @@ function bindEvents() {
     toast(r.message || "已向 CAD 派发绘制表格");
   });
 
-  // Hermes Memory
-  $("#memSearch").addEventListener("input", loadMemory);
-  $("#btnRefreshMemory").addEventListener("click", loadMemory);
+  // Direct Ask DeepSeek Expert KB & GB Code Lookup + Memory
+  const askExpertDirect = async (qOverride) => {
+    const q = (qOverride != null ? qOverride : $("#directExpertInput").value).trim();
+    if (!q) return toast("请输入要向 DeepSeek 暖通专家库咨询的问题");
+    if (qOverride == null) $("#directExpertInput").value = "";
+    const prev = $("#directExpertPreview");
+    prev.style.display = "block";
+    prev.innerHTML = `<div class="brand-sub">🎓 正在向 DeepSeek 暖通专家知识库提问...</div>`;
+    const r = await api("/api/expert/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: "设计师直问专家", question: q }),
+    });
+    if (r.ok && r.consultation) {
+      prev.innerHTML = renderExpertConsultCard(r.consultation, true);
+      loadExpertHistory();
+      loadMemory();
+      toast("DeepSeek 专家解答完成并已归档");
+    }
+  };
+  $("#btnAskExpertDirect").addEventListener("click", () => askExpertDirect());
+  $("#directExpertInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); askExpertDirect(); }
+  });
+  $("#gbCodeGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-askgb]");
+    if (b) askExpertDirect(`请详细解读 ${b.dataset.askgb} 在施工图设计中的关键限值、强条与 CAD 校核要点。`);
+  });
+
+  $("#memSearch").addEventListener("input", () => { loadMemory(); loadExpertHistory(); });
+  $("#btnRefreshMemory").addEventListener("click", () => { loadMemory(); loadExpertHistory(); });
   $("#memKindPills").addEventListener("click", (e) => {
     const p = e.target.closest("button[data-mkind]");
     if (!p) return;
@@ -1462,7 +1850,7 @@ function bindEvents() {
   $("#memoryList").addEventListener("click", async (e) => {
     const rec = e.target.closest("button[data-recallmem]");
     if (rec) {
-      $("#chatInput").value = `请基于海马斯历史记忆「${rec.dataset.recallmem}」继续优化设计并输出最新图纸或表格：`;
+      $("#chatInput").value = `请基于历史记忆「${rec.dataset.recallmem}」先咨询 DeepSeek 专家复核参数，再继续优化设计并输出最新 CAD 图纸或表格：`;
       $("#chatInput").focus();
       return;
     }
@@ -1498,8 +1886,8 @@ function bindEvents() {
   });
   $("#btnSubmitFeedback").addEventListener("click", async () => {
     const typ = $("#fbType").value;
-    const title = encodeURIComponent(`[${typ}] ${$("#fbTitle").value.trim() || "GeekLab v7.0 用户反馈"}`);
-    const body = encodeURIComponent(`**反馈类别**: ${typ}\n**软件版本**: GeekLab 暖通社 v7.0.0\n\n**详细说明**:\n${$("#fbBody").value.trim() || "请补充具体问题或建议"}\n`);
+    const title = encodeURIComponent(`[${typ}] ${$("#fbTitle").value.trim() || "GeekLab v8.0 用户反馈"}`);
+    const body = encodeURIComponent(`**反馈类别**: ${typ}\n**软件版本**: GeekLab 暖通社 v8.0.0 (Claude Code × DeepSeek)\n\n**详细说明**:\n${$("#fbBody").value.trim() || "请补充具体问题或建议"}\n`);
     const url = `https://github.com/scalibnoca1977-pixel/HVACPro-CAD/issues/new?title=${title}&body=${body}`;
     await api("/api/open-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     window.open(url, "_blank");
@@ -1546,16 +1934,22 @@ async function init() {
   STATE.customTools = data.custom_tools || [];
   STATE.calcSheets = data.calc_sheets || [];
   STATE.cads = data.cads || [];
+  STATE.claude = data.claude || {};
   STATE.deepseek = data.deepseek || {};
+  STATE.expertConsults = data.expert_consults || [];
+  STATE.gbCodes = data.gb_codes || [];
+  STATE.mcpTools = data.mcp_tools || [];
   STATE.blockGroups = data.block_groups || {};
   STATE.blockTotal = data.block_total || 0;
 
   renderCADs();
+  renderClaudeStatus();
   renderDeepSeekStatus();
   renderToolbox();
   renderCustomTools();
   renderBlockPills();
   renderCalcSheet();
+  renderExpertKB();
   loadMemory();
 
   const initTab = params.get("tab");

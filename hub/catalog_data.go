@@ -228,6 +228,6 @@ var HubCatalog = []CatalogCommand{
 	{Code: "HVMENU", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "加载顶部菜单与左侧工具栏", Desc: "打开顶部【GeekLab暖通社】经典菜单与左侧竖向工具栏", Icon: "Sparkles", Color: "purple", Featured: false},
 	{Code: "HVENC", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "UTF-8/GBK双编码切换", Desc: "诊断当前CAD编码环境并支持手动切换UTF-8或GBK", Icon: "Sparkles", Color: "purple", Featured: false},
 	{Code: "HVRELOAD", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "热重载全部25个插件模块", Desc: "免重启CAD即时热重载所有核心LISP模块", Icon: "Sparkles", Color: "purple", Featured: false},
-	{Code: "HVDIAG", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "运行环境与路径一键自检", Desc: "核查25模块、侧边拖窗、Hermes桌面中心、DeepSeek接口、358城库与712图块路径", Icon: "Sparkles", Color: "purple", Featured: false},
+	{Code: "HVDIAG", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "运行环境与路径一键自检", Desc: "核查25模块、侧边拖窗、Claude Code底层桌面中心、DeepSeek专家库、358城库与712图块路径", Icon: "Sparkles", Color: "purple", Featured: false},
 	{Code: "HVHELP", ModuleID: 10, Module: "DeepSeek AI与系统管理", Name: "打开离线使用说明书", Desc: "打开论文级PDF/离线网页说明书、实机CAD视频教程与227项命令检索", Icon: "Sparkles", Color: "purple", Featured: false},
 }

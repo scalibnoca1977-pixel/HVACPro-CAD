@@ -422,10 +422,58 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
                                 break
                     except Exception:
                         time.sleep(0.1)
-                self.assertIsNotNone(boot, "Live Hermes Hub server failed to start")
+                self.assertIsNotNone(boot, "Live Claude Code Hub server failed to start")
                 self.assertEqual(len(boot["commands"]), 227)
+                self.assertEqual(len(boot["mcp_tools"]), 14)
+                self.assertGreaterEqual(len(boot["gb_codes"]), 6)
                 if cat_path.exists():
                     self.assertGreaterEqual(boot["block_total"], 710)
+
+                # Live v8.0 /api/expert/ask + /api/claude/chat dual-brain endpoints
+                exp_req = urllib.request.Request(
+                    base_url + "/api/expert/ask",
+                    data=json.dumps({"topic": "防排烟风速", "question": "GB 51251 机械排烟金属风管最大风速是多少？"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(exp_req, timeout=10) as resp:
+                    exp_out = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(exp_out.get("ok"))
+                self.assertIn("GB 51251", exp_out["consultation"]["answer"])
+
+                cc_req = urllib.request.Request(
+                    base_url + "/api/claude/chat",
+                    data=json.dumps({"prompt": "规划2800kW制冷机房并咨询专家生成原理图"}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(cc_req, timeout=15) as resp:
+                    cc_out = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(cc_out.get("ok"))
+                self.assertGreaterEqual(len(cc_out.get("todos") or []), 2)
+                self.assertGreaterEqual(len(cc_out.get("expert_consults") or []), 1)
+                self.assertIn("<svg", cc_out.get("inline_svg", ""))
+
+                # Live compiled binary `--mcp-server` JSON-RPC 2.0 stdio subprocess verification!
+                mcp_input = (
+                    '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}\n'
+                    '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n'
+                    '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"query_hvac_gb_codes","arguments":{"query":"GB 55015 冷机"}}}\n'
+                )
+                mcp_res = subprocess.run(
+                    [str(hub_bin), "--mcp-server"],
+                    input=mcp_input,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                self.assertEqual(mcp_res.returncode, 0, f"Hub --mcp-server failed:\n{mcp_res.stderr}")
+                mcp_lines = [ln for ln in mcp_res.stdout.strip().splitlines() if ln.strip()]
+                self.assertEqual(len(mcp_lines), 3, f"Expected 3 JSON-RPC responses, got {mcp_lines}")
+                mcp_tools = json.loads(mcp_lines[1])["result"]["tools"]
+                self.assertEqual(len(mcp_tools), 14)
+                self.assertIn("GB 55015", mcp_lines[2])
 
                 # Live OpenXML .xlsx generation with real =SUM() formula verification
                 sheets = boot["calc_sheets"]
@@ -446,13 +494,14 @@ class TestV7AppleHIGAndFunctionalSuite(unittest.TestCase):
                     ET.fromstring(sheet_xml)
                     self.assertIn("<f>SUM(", sheet_xml, "Exported .xlsx missing live Excel =SUM() formula")
 
-                # Headless Chrome DOM & zero JS console errors across Light, Dark, Blocks & Author tabs
+                # Headless Chrome DOM & zero JS console errors across Light, Dark, Blocks, Expert KB & Author tabs
                 chrome_bin = shutil.which("google-chrome") or shutil.which("chromium")
                 self.assertIsNotNone(chrome_bin, "Headless Chrome not found")
                 checks = [
-                    ("light", "/?theme=light", ['data-theme="light"', "227 项", "Hermes"]),
+                    ("light", "/?theme=light", ['data-theme="light"', "227 项", "Claude Code"]),
                     ("dark", "/?theme=dark", ['data-theme="dark"', "227 项", "DeepSeek"]),
                     ("blocks", "/?theme=light&tab=blocks", ["开利", "<svg", "插入 CAD"]),
+                    ("expert", "/?theme=light&tab=memory", ["DeepSeek 暖通专家", "GB 50736", "GB 55015"]),
                     ("author", "/?theme=light&tab=author", ["彭工", "author_wechat.jpg", "GitHub"]),
                 ]
                 for label, path_q, must_have in checks:

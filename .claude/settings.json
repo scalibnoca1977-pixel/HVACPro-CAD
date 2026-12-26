@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__geeklab-cad__ask_deepseek_expert",
+      "mcp__geeklab-cad__query_hvac_gb_codes",
+      "mcp__geeklab-cad__cad_list_installations",
+      "mcp__geeklab-cad__cad_scan_drawing",
+      "mcp__geeklab-cad__cad_draw_elements",
+      "mcp__geeklab-cad__cad_insert_manufacturer_block",
+      "mcp__geeklab-cad__cad_run_command",
+      "mcp__geeklab-cad__cad_create_lisp_plugin",
+      "mcp__geeklab-cad__hvac_engineering_calc",
+      "mcp__geeklab-cad__hvac_export_excel",
+      "mcp__geeklab-cad__hvac_generate_diagram",
+      "mcp__geeklab-cad__hvac_generate_proposal",
+      "mcp__geeklab-cad__memory_search",
+      "mcp__geeklab-cad__memory_save"
+    ]
+  }
+}
